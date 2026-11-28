@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 import JournalPerformanceAnalytics
   from "./journal/components/JournalPerformanceAnalytics.jsx";
 import JournalRealStrategySections from "./journal/components/JournalRealStrategySections.jsx";
+import JournalNotExecutedTrades from "./journal/components/JournalNotExecutedTrades.jsx";
 
 import {
   API_BASE,
@@ -1827,6 +1828,20 @@ export default function JournalFull() {
             >
               ◉ ALL TRADES
             </FilterButton>
+
+            <FilterButton
+              active={
+                modeFilter ===
+                "NOT_EXECUTED"
+              }
+              onClick={() =>
+                setModeFilter(
+                  "NOT_EXECUTED"
+                )
+              }
+            >
+              ◇ NOT EXECUTED
+            </FilterButton>
           </div>
 
           <div
@@ -1900,6 +1915,10 @@ export default function JournalFull() {
           </div>
         </div>
 
+        {modeFilter === "NOT_EXECUTED" ? (
+          <JournalNotExecutedTrades />
+        ) : (
+        <>
         {/* =================================================
             SUMMARY STRIP
         ================================================= */}
@@ -2482,6 +2501,9 @@ export default function JournalFull() {
             </div>
           </section>
         ) : null}
+
+        </>
+        )}
 
         {/* =================================================
             FOOTER
