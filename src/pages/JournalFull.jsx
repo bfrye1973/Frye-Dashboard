@@ -1104,6 +1104,41 @@ export default function JournalFull() {
     }, [allTrades]);
 
   /* ---------------------------------------------------------
+     ACTIVE TRADING CONTRACT (header)
+  --------------------------------------------------------- */
+
+  const [
+    activeContract,
+    setActiveContract,
+  ] = useState({ symbol: null, price: null });
+
+  useEffect(() => {
+    let alive = true;
+    let timer = null;
+    async function pullActive() {
+      try {
+        const r = await fetch(
+          `${API_BASE}/api/v1/futures/ohlc?symbol=MES&tf=1m&limit=2&debug=1`,
+          { cache: "no-store" }
+        );
+        const j = await r.json();
+        const bars = Array.isArray(j?.bars) ? j.bars : [];
+        const last = j?.lastBar || bars[bars.length - 1];
+        const price = safeNum(last?.close);
+        if (alive && j?.resolvedSymbol) {
+          setActiveContract({ symbol: j.resolvedSymbol, price });
+        }
+      } catch (_) {
+        /* keep last good */
+      } finally {
+        if (alive) timer = setTimeout(pullActive, MARK_POLL_MS);
+      }
+    }
+    pullActive();
+    return () => { alive = false; if (timer) clearTimeout(timer); };
+  }, []);
+
+  /* ---------------------------------------------------------
      LIVE FUTURES MARKS
   --------------------------------------------------------- */
 
@@ -1453,14 +1488,14 @@ export default function JournalFull() {
       12
     );
 
+  // Header shows the contract the system trades (backend's active MES
+  // contract, e.g. MESZ6), not whichever position happens to be open.
   const headlineSymbol =
-    openSymbols[0] ||
-    "FUTURES";
+    activeContract.symbol ||
+    "MES";
 
   const headlineMark =
-    marks[
-      headlineSymbol
-    ];
+    activeContract.price;
 
   return (
     <div
