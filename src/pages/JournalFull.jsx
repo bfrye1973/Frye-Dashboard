@@ -17,7 +17,7 @@ import { Link } from "react-router-dom";
 import JournalPerformanceAnalytics
   from "./journal/components/JournalPerformanceAnalytics.jsx";
 import JournalRealStrategySections from "./journal/components/JournalRealStrategySections.jsx";
-import JournalNotExecutedTrades from "./journal/components/JournalNotExecutedTrades.jsx";
+import JournalNotExecutedTrades, { JournalPaperWinLossWithNotExecuted } from "./journal/components/JournalNotExecutedTrades.jsx";
 
 import {
   API_BASE,
@@ -2090,6 +2090,13 @@ export default function JournalFull() {
         ) : (
           <JournalPerformanceAnalytics analytics={analytics} modeFilter={modeFilter} />
         )}
+
+        {modeFilter === "PAPER" ? (
+          <JournalPaperWinLossWithNotExecuted
+            paperTrades={modeTrades}
+            getNetRealized={getNetRealized}
+          />
+        ) : null}
 
         {/* =================================================
             RECENT EXECUTIONS

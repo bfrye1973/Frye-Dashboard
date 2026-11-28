@@ -156,3 +156,58 @@ export default function JournalNotExecutedTrades() {
     </>
   );
 }
+
+// PAPER win/loss including not-executed trades (owner decision Nov 28, 2026:
+// approved trades that did not execute because of an engine error count in
+// the PAPER win/loss percentage). Executed fills stay separate and labeled.
+export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRealized }) {
+  const [rows, setRows] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    let timer = null;
+    async function pull() {
+      try {
+        for (const path of ENDPOINTS) {
+          const r = await fetch(`${API_BASE}${path}`, { cache: "no-store", headers: { accept: "application/json" } });
+          if (r.ok) { const j = await r.json(); if (alive) setRows(Array.isArray(j?.trades) ? j.trades : []); break; }
+        }
+      } catch (_) { /* keep last good */ }
+      finally { if (alive) timer = setTimeout(pull, JOURNAL_POLL_MS); }
+    }
+    pull();
+    return () => { alive = false; if (timer) clearTimeout(timer); };
+  }, []);
+
+  const executed = paperTrades
+    .filter((t) => String(t?.status || "").toUpperCase() === "CLOSED")
+    .map((t) => n(getNetRealized ? getNetRealized(t) : null))
+    .filter((v) => v != null);
+  const missed = rows.filter((t) => t.status === "CLOSED").map((t) => n(t.realizedDollars) ?? 0);
+
+  const tally = (arr) => ({
+    wins: arr.filter((v) => v > 0).length,
+    losses: arr.filter((v) => v < 0).length,
+    total: arr.length,
+    pnl: arr.reduce((s, v) => s + v, 0),
+  });
+  const e = tally(executed);
+  const m = tally(missed);
+  const c = tally([...executed, ...missed]);
+  const rate = (x) => (x.total ? `${Math.round((x.wins / x.total) * 100)}%` : "—");
+
+  return (
+    <section style={{ margin: 12, border: `1px solid ${COLORS.blueLine}`, borderRadius: 8, background: COLORS.blueSoft }}>
+      <div style={{ padding: "10px 14px", fontSize: 16, color: COLORS.blue, fontWeight: 1000 }}>
+        ▣ PAPER WIN / LOSS — INCLUDING APPROVED TRADES NOT EXECUTED (ENGINE ERROR)
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", borderTop: `1px solid ${COLORS.line}` }}>
+        <Metric label="PAPER WIN RATE" value={rate(c)} tone={COLORS.blue} />
+        <Metric label="WINS / LOSSES" value={`${c.wins} / ${c.losses}`} />
+        <Metric label="P&L (MES)" value={money(c.pnl)} tone={color(c.pnl)} />
+        <Metric label="EXECUTED W / L" value={`${e.wins} / ${e.losses}`} />
+        <Metric label="NOT EXECUTED W / L" value={`${m.wins} / ${m.losses}`} tone={COLORS.gold} />
+        <Metric label="NOT EXECUTED P&L" value={money(m.pnl)} tone={color(m.pnl)} />
+      </div>
+    </section>
+  );
+}
