@@ -1103,6 +1103,34 @@ export default function JournalFull() {
       ];
     }, [allTrades]);
 
+  const [
+    trackedTrades,
+    setTrackedTrades,
+  ] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    let timer = null;
+    async function pullTracked() {
+      try {
+        const r = await fetch(
+          `${API_BASE}/api/v1/trade-journal/not-executed`,
+          { cache: "no-store", headers: { accept: "application/json" } }
+        );
+        if (r.ok) {
+          const j = await r.json();
+          if (alive) setTrackedTrades(Array.isArray(j?.trades) ? j.trades : []);
+        }
+      } catch (_) {
+        /* keep last good */
+      } finally {
+        if (alive) timer = setTimeout(pullTracked, JOURNAL_POLL_MS);
+      }
+    }
+    pullTracked();
+    return () => { alive = false; if (timer) clearTimeout(timer); };
+  }, []);
+
   /* ---------------------------------------------------------
      ACTIVE TRADING CONTRACT (header)
   --------------------------------------------------------- */
@@ -1480,13 +1508,66 @@ export default function JournalFull() {
         )
       : null;
 
+  // Strategy 1 trades approved by Engine 6 that Engine 8 failed to send
+  // (owner decision Nov 28): shown in the PAPER executions list, labeled.
+  const trackedRows =
+    modeFilter === "PAPER" || modeFilter === "ALL"
+      ? trackedTrades.flatMap((t) => {
+          const trade = {
+            tradeId: t.tradeId,
+            direction: t.direction,
+            status: t.status,
+            symbol: t.symbol,
+            futuresContractCode: t.symbol,
+            tracked: true,
+          };
+          const sign = upper(t.direction) === "SHORT" ? -1 : 1;
+          const rows = [
+            {
+              trade,
+              event: {
+                ts: t.entryTime || t.approvalTime,
+                eventType: "ENTRY · ENGINE 8 ERROR",
+                price: t.entryPrice,
+                fillQuantity: t.contracts,
+              },
+            },
+          ];
+          for (const l of t.legs || []) {
+            if (l.exitPrice == null) continue;
+            rows.push({
+              trade,
+              event: {
+                ts: l.exitTime,
+                eventType: `EXIT ${l.leg} · ENGINE 8 ERROR`,
+                price: l.exitPrice,
+                fillQuantity: l.contracts ?? 1,
+                netEventRealizedPnL:
+                  sign * (l.exitPrice - t.entryPrice) *
+                  (l.contracts ?? 1) * (t.dollarsPerPoint ?? 5),
+              },
+            });
+          }
+          return rows;
+        })
+      : [];
+
   const recentRows =
-    buildEventRows(
-      filteredTrades
-    ).slice(
-      0,
-      12
-    );
+    [
+      ...buildEventRows(
+        filteredTrades
+      ),
+      ...trackedRows,
+    ]
+      .sort(
+        (a, b) =>
+          (Date.parse(b?.event?.ts || 0) || 0) -
+          (Date.parse(a?.event?.ts || 0) || 0)
+      )
+      .slice(
+        0,
+        30
+      );
 
   // Header shows the contract the system trades (backend's active MES
   // contract, e.g. MESZ6), not whichever position happens to be open.
@@ -1864,19 +1945,6 @@ export default function JournalFull() {
               ◉ ALL TRADES
             </FilterButton>
 
-            <FilterButton
-              active={
-                modeFilter ===
-                "NOT_EXECUTED"
-              }
-              onClick={() =>
-                setModeFilter(
-                  "NOT_EXECUTED"
-                )
-              }
-            >
-              ◇ NOT EXECUTED
-            </FilterButton>
           </div>
 
           <div
@@ -2127,10 +2195,13 @@ export default function JournalFull() {
         )}
 
         {modeFilter === "PAPER" ? (
-          <JournalPaperWinLossWithNotExecuted
-            paperTrades={modeTrades}
-            getNetRealized={getNetRealized}
-          />
+          <>
+            <JournalPaperWinLossWithNotExecuted
+              paperTrades={modeTrades}
+              getNetRealized={getNetRealized}
+            />
+            <JournalNotExecutedTrades embeddedInPaper />
+          </>
         ) : null}
 
         {/* =================================================
@@ -2247,9 +2318,11 @@ export default function JournalFull() {
                     key={`${event?.ts}-${index}`}
                     type="button"
                     onClick={() =>
-                      setSelectedTradeId(
-                        trade.tradeId
-                      )
+                      trade.tracked
+                        ? null
+                        : setSelectedTradeId(
+                            trade.tradeId
+                          )
                     }
                     style={{
                       width: "100%",
@@ -2294,9 +2367,11 @@ export default function JournalFull() {
                             : COLORS.green,
                       }}
                     >
-                      {getAccountLabel(
-                        trade
-                      )}
+                      {trade.tracked
+                        ? "PAPER (TRACKED)"
+                        : getAccountLabel(
+                            trade
+                          )}
                     </div>
 
                     <div>
