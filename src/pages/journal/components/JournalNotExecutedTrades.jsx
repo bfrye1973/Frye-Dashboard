@@ -60,9 +60,72 @@ function Metric({ label, value, tone }) {
 const th = { textAlign: "left", padding: "8px 10px", fontSize: 11, color: COLORS.muted, fontWeight: 900, borderBottom: `1px solid ${COLORS.line}`, whiteSpace: "nowrap" };
 const td = { padding: "8px 10px", fontSize: 13, color: COLORS.text, borderBottom: `1px solid ${COLORS.lineSoft}`, whiteSpace: "nowrap", verticalAlign: "top" };
 
+function reasonLabel(r) {
+  const map = {
+    TARGET_1_AT_80PCT_WIDE_GAP: "Target 1 (80% rule)",
+    NEGOTIATED_ZONE_TOUCH: "Target 1 (zone touch)",
+    TARGET_1: "Target 1",
+    TARGET_2: "Target 2 (midline)",
+    TARGET_3: "Target 3 (midline)",
+    ZONE_MIDLINE: "Zone midline",
+    PROFIT_LOCK_50PCT: "50% profit lock",
+  };
+  return map[r] || (r ? String(r).replace(/_/g, " ").toLowerCase() : "—");
+}
+
+export function buildDetailedPerformance(trades) {
+  const closed = trades
+    .filter((t) => t.status === "CLOSED")
+    .sort((a, b) => String(a.approvalTime).localeCompare(String(b.approvalTime)));
+  const usd = closed.map((t) => n(t.realizedDollars) ?? 0);
+  const winsUsd = usd.filter((v) => v > 0);
+  const lossUsd = usd.filter((v) => v < 0);
+  const legs = closed.flatMap((t) =>
+    (t.legs || []).filter((l) => n(l.pointsPerContract) != null).map((l) => ({ t, l })));
+  const legWins = legs.filter(({ l }) => l.pointsPerContract > 0).length;
+  const rValues = legs
+    .map(({ t, l }) => {
+      const risk = Math.abs((n(t.entryPrice) ?? 0) - (n(t.stopPrice) ?? NaN));
+      return risk > 0 ? l.pointsPerContract / risk : null;
+    })
+    .filter((v) => v != null && Number.isFinite(v));
+  let peak = 0, eq = 0, maxDd = 0;
+  for (const v of usd) { eq += v; peak = Math.max(peak, eq); maxDd = Math.min(maxDd, eq - peak); }
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const grossWin = sum(winsUsd), grossLoss = Math.abs(sum(lossUsd));
+  return {
+    closedCount: closed.length,
+    winRate: closed.length ? Math.round((winsUsd.length / closed.length) * 1000) / 10 : null,
+    contractWinRate: legs.length ? Math.round((legWins / legs.length) * 1000) / 10 : null,
+    contractsClosed: legs.length,
+    totalPoints: Number(sum(closed.map((t) => n(t.realizedPoints) ?? 0)).toFixed(2)),
+    totalUsd: sum(usd),
+    avgWin: winsUsd.length ? sum(winsUsd) / winsUsd.length : null,
+    avgLoss: lossUsd.length ? sum(lossUsd) / lossUsd.length : null,
+    profitFactor: grossLoss > 0 ? Math.round((grossWin / grossLoss) * 100) / 100 : (grossWin > 0 ? "NO_LOSSES" : null),
+    best: usd.length ? Math.max(...usd) : null,
+    worst: usd.length ? Math.min(...usd) : null,
+    avgPointsPerContract: legs.length ? Math.round((sum(legs.map(({ l }) => l.pointsPerContract)) / legs.length) * 100) / 100 : null,
+    avgR: rValues.length ? Math.round((sum(rValues) / rValues.length) * 100) / 100 : null,
+    maxDrawdown: maxDd,
+  };
+}
+
+function DetailCard({ label, value, note, tone }) {
+  return (
+    <div style={{ border: `1px solid ${COLORS.line}`, borderRadius: 6, background: COLORS.panelAlt, padding: "10px 12px" }}>
+      <div style={{ fontSize: 11, color: COLORS.muted, fontWeight: 900, letterSpacing: 0.4 }}>{label}</div>
+      <div style={{ fontSize: 22, fontWeight: 1000, color: tone || COLORS.text, margin: "6px 0 4px" }}>{value}</div>
+      <div style={{ fontSize: 11, color: COLORS.muted }}>{note}</div>
+    </div>
+  );
+}
+
 export default function JournalNotExecutedTrades() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [showDetail, setShowDetail] = useState(true);
+  const [open, setOpen] = useState({});
 
   useEffect(() => {
     let alive = true;
@@ -112,7 +175,37 @@ export default function JournalNotExecutedTrades() {
       </section>
 
       <section style={{ margin: 12, padding: "10px 14px", border: `1px solid ${COLORS.goldLine}`, borderRadius: 8, color: COLORS.gold, fontWeight: 800, fontSize: 13 }}>
-        These trades did not reach your PAPER account, so they are tracked here and are not part of PAPER P&L or the PAPER win rate.
+        These trades did not reach your PAPER account. They count in your PAPER win/loss (owner decision Nov 28) and are not shown as PAPER fills.
+      </section>
+
+      <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel }}>
+        <button
+          type="button"
+          onClick={() => setShowDetail(!showDetail)}
+          style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", padding: "10px 14px", fontWeight: 1000, color: COLORS.green, boxSizing: "border-box" }}
+        >
+          {showDetail ? "▾" : "▸"} DETAILED PERFORMANCE
+        </button>
+        {showDetail ? (() => {
+          const p = buildDetailedPerformance(trades);
+          const pf = p.profitFactor === "NO_LOSSES" ? "No losses" : p.profitFactor ?? "—";
+          return (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, padding: "0 14px 14px" }}>
+              <DetailCard label="WIN RATE" value={p.winRate == null ? "—" : `${p.winRate}%`} note={`${p.closedCount} closed trades`} tone={COLORS.blue} />
+              <DetailCard label="CONTRACT WIN RATE" value={p.contractWinRate == null ? "—" : `${p.contractWinRate}%`} note={`${p.contractsClosed} closed contracts`} />
+              <DetailCard label="TOTAL POINTS" value={pts(p.totalPoints)} note="All contracts added together" tone={color(p.totalPoints)} />
+              <DetailCard label="TOTAL P&L (MES)" value={money(p.totalUsd)} note="$5 per point per contract" tone={color(p.totalUsd)} />
+              <DetailCard label="AVG WIN" value={p.avgWin == null ? "—" : money(p.avgWin)} note="Per winning trade" tone={COLORS.green} />
+              <DetailCard label="AVG LOSS" value={p.avgLoss == null ? "—" : money(p.avgLoss)} note="Per losing trade" tone={p.avgLoss == null ? COLORS.text : COLORS.red} />
+              <DetailCard label="PROFIT FACTOR" value={pf} note="Gross wins ÷ gross losses" />
+              <DetailCard label="AVG POINTS / CONTRACT" value={p.avgPointsPerContract == null ? "—" : pts(p.avgPointsPerContract)} note="Average move captured per contract" tone={color(p.avgPointsPerContract)} />
+              <DetailCard label="BEST TRADE" value={p.best == null ? "—" : money(p.best)} note="Largest single trade" tone={color(p.best)} />
+              <DetailCard label="WORST TRADE" value={p.worst == null ? "—" : money(p.worst)} note="Smallest single trade" tone={color(p.worst)} />
+              <DetailCard label="AVG R PER CONTRACT" value={p.avgR == null ? "—" : `${p.avgR}R`} note="Points won ÷ stop distance" />
+              <DetailCard label="MAX DRAWDOWN" value={p.maxDrawdown < 0 ? money(p.maxDrawdown) : "$0.00"} note="Worst drop from a running high, in trade order" tone={p.maxDrawdown < 0 ? COLORS.red : COLORS.text} />
+            </div>
+          );
+        })() : null}
       </section>
 
       <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel, overflowX: "auto" }}>
@@ -129,9 +222,13 @@ export default function JournalNotExecutedTrades() {
           <tbody>
             {trades.length === 0 ? (
               <tr><td style={td} colSpan={9}>No not-executed trades.</td></tr>
-            ) : trades.map((t) => (
-              <tr key={t.tradeId}>
-                <td style={td}>{az(t.approvalTime)}</td>
+            ) : trades.map((t) => {
+              const isOpen = !!open[t.tradeId];
+              const risk = Math.abs((n(t.entryPrice) ?? 0) - (n(t.stopPrice) ?? NaN));
+              return (
+              <React.Fragment key={t.tradeId}>
+              <tr onClick={() => setOpen({ ...open, [t.tradeId]: !isOpen })} style={{ cursor: "pointer" }}>
+                <td style={td}>{isOpen ? "▾" : "▸"} {az(t.approvalTime)}</td>
                 <td style={{ ...td, color: t.direction === "LONG" ? COLORS.green : COLORS.red, fontWeight: 900 }}>{t.direction}</td>
                 <td style={td}>{t.entryPrice}</td>
                 <td style={td}>{t.stopPrice ?? "—"}</td>
@@ -140,7 +237,6 @@ export default function JournalNotExecutedTrades() {
                     <div key={l.leg}>
                       {l.leg}: {l.exitPrice ?? "open"}{" "}
                       <span style={{ color: color(l.pointsPerContract) }}>{l.pointsPerContract == null ? "" : `(${pts(l.pointsPerContract)})`}</span>
-                      {l.exitTime ? <span style={{ color: COLORS.muted }}> {az(l.exitTime)}</span> : null}
                     </div>
                   ))}
                 </td>
@@ -149,7 +245,49 @@ export default function JournalNotExecutedTrades() {
                 <td style={td}>{t.status}</td>
                 <td style={{ ...td, color: COLORS.gold }}>{engineLabel(t)}</td>
               </tr>
-            ))}
+              {isOpen ? (
+                <tr>
+                  <td colSpan={9} style={{ ...td, whiteSpace: "normal", background: COLORS.panelAlt }}>
+                    <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 12, color: COLORS.muted, marginBottom: 8 }}>
+                      <span>Contract: <b style={{ color: COLORS.text }}>{t.symbol || "—"}</b></span>
+                      <span>Entry: <b style={{ color: COLORS.text }}>{t.entryPrice}</b> {t.entryTime ? `at ${az(t.entryTime)}` : ""}</span>
+                      <span>Stop: <b style={{ color: COLORS.text }}>{t.stopPrice ?? "—"}</b>{risk > 0 ? ` (${risk} pts risk)` : ""}</span>
+                      <span>Plan: <b style={{ color: COLORS.text }}>{t.planId || "—"}</b></span>
+                    </div>
+                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                      <thead>
+                        <tr>
+                          <th style={th}>CONTRACT</th><th style={th}>ENTRY</th><th style={th}>EXIT</th><th style={th}>EXIT TIME (AZ)</th>
+                          <th style={th}>MOVE</th><th style={th}>POINTS</th><th style={th}>MES P&L</th><th style={th}>R</th><th style={th}>EXIT REASON</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(t.legs || []).map((l) => {
+                          const p = n(l.pointsPerContract);
+                          const moveUp = l.exitPrice != null && n(l.exitPrice) > n(t.entryPrice);
+                          return (
+                            <tr key={l.leg}>
+                              <td style={td}>{l.leg}</td>
+                              <td style={td}>{t.entryPrice}</td>
+                              <td style={td}>{l.exitPrice ?? "open"}</td>
+                              <td style={td}>{az(l.exitTime)}</td>
+                              <td style={td}>{l.exitPrice == null ? "—" : `${moveUp ? "▲ up" : "▼ down"} ${Math.abs(n(l.exitPrice) - n(t.entryPrice))}`}</td>
+                              <td style={{ ...td, color: color(p), fontWeight: 900 }}>{p == null ? "—" : pts(p)}</td>
+                              <td style={{ ...td, color: color(p), fontWeight: 900 }}>{p == null ? "—" : money(p * (n(l.contracts) ?? 1) * (n(t.dollarsPerPoint) ?? 5))}</td>
+                              <td style={td}>{p == null || !(risk > 0) ? "—" : `${(p / risk).toFixed(2)}R`}</td>
+                              <td style={td}>{reasonLabel(l.exitReason)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    {t.notes ? <div style={{ marginTop: 8, fontSize: 12, color: COLORS.muted }}>{t.notes}</div> : null}
+                  </td>
+                </tr>
+              ) : null}
+              </React.Fragment>
+              );
+            })}
           </tbody>
         </table>
       </section>
