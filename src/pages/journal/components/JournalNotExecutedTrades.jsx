@@ -121,7 +121,7 @@ function DetailCard({ label, value, note, tone }) {
   );
 }
 
-export default function JournalNotExecutedTrades() {
+export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {}) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [showDetail, setShowDetail] = useState(true);
@@ -138,7 +138,7 @@ export default function JournalNotExecutedTrades() {
           if (r.ok) { json = await r.json(); break; }
         }
         if (!alive) return;
-        if (json) { setData(json); setError(""); } else setError("Not-executed trades are unavailable.");
+        if (json) { setData(json); setError(""); } else setError("Tracked trades are unavailable.");
       } catch (err) {
         if (alive) setError(String(err?.message || err));
       } finally {
@@ -159,9 +159,10 @@ export default function JournalNotExecutedTrades() {
 
   return (
     <>
+      {embeddedInPaper ? null : (
       <section style={{ margin: 12, border: `1px solid ${COLORS.goldLine}`, borderRadius: 8, background: COLORS.goldSoft }}>
         <div style={{ padding: "10px 14px", fontSize: 18, color: COLORS.gold, fontWeight: 1000 }}>
-          ◇ NOT EXECUTED — APPROVED BY ENGINE 6, ENGINE ERROR
+          ◇ STRATEGY 1 TRADES — APPROVED BY ENGINE 6
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderTop: `1px solid ${COLORS.line}` }}>
           <Metric label="TRADES" value={trades.length} />
@@ -170,12 +171,13 @@ export default function JournalNotExecutedTrades() {
           <Metric label="WINS / LOSSES" value={`${wins} / ${losses}`} />
           <Metric label="WIN RATE" value={winRate} />
           <Metric label="POINTS" value={pts(Number(totalPts.toFixed(2)))} tone={color(totalPts)} />
-          <Metric label="MISSED P&L (MES)" value={money(totalUsd)} tone={color(totalUsd)} />
+          <Metric label="P&L (MES)" value={money(totalUsd)} tone={color(totalUsd)} />
         </div>
       </section>
+      )}
 
       <section style={{ margin: 12, padding: "10px 14px", border: `1px solid ${COLORS.goldLine}`, borderRadius: 8, color: COLORS.gold, fontWeight: 800, fontSize: 13 }}>
-        These trades did not reach your PAPER account. They count in your PAPER win/loss (owner decision Nov 28) and are not shown as PAPER fills.
+        Strategy 1 PAPER trades approved by Engine 6. Engine 8 failed to send these orders (Engine 8 error), so they are tracked here from the plan and counted in your PAPER win/loss.
       </section>
 
       <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel }}>
@@ -209,19 +211,19 @@ export default function JournalNotExecutedTrades() {
       </section>
 
       <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel, overflowX: "auto" }}>
-        <div style={{ padding: "10px 14px", fontWeight: 1000, color: COLORS.text }}>NOT-EXECUTED TRADES</div>
+        <div style={{ padding: "10px 14px", fontWeight: 1000, color: COLORS.text }}>STRATEGY 1 PAPER TRADES — TRACKED</div>
         {error ? <div style={{ padding: "8px 14px", color: COLORS.red }}>{error}</div> : null}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
               <th style={th}>APPROVED (AZ)</th><th style={th}>DIRECTION</th><th style={th}>ENTRY</th>
               <th style={th}>STOP</th><th style={th}>EXITS (PER CONTRACT)</th><th style={th}>POINTS</th>
-              <th style={th}>MES P&L</th><th style={th}>STATUS</th><th style={th}>REASON</th>
+              <th style={th}>MES P&L</th><th style={th}>STATUS</th><th style={th}>NOTE</th>
             </tr>
           </thead>
           <tbody>
             {trades.length === 0 ? (
-              <tr><td style={td} colSpan={9}>No not-executed trades.</td></tr>
+              <tr><td style={td} colSpan={9}>No tracked trades.</td></tr>
             ) : trades.map((t) => {
               const isOpen = !!open[t.tradeId];
               const risk = Math.abs((n(t.entryPrice) ?? 0) - (n(t.stopPrice) ?? NaN));
@@ -336,15 +338,15 @@ export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRea
   return (
     <section style={{ margin: 12, border: `1px solid ${COLORS.blueLine}`, borderRadius: 8, background: COLORS.blueSoft }}>
       <div style={{ padding: "10px 14px", fontSize: 16, color: COLORS.blue, fontWeight: 1000 }}>
-        ▣ PAPER WIN / LOSS — INCLUDING APPROVED TRADES NOT EXECUTED (ENGINE ERROR)
+        ▣ PAPER WIN / LOSS
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", borderTop: `1px solid ${COLORS.line}` }}>
         <Metric label="PAPER WIN RATE" value={rate(c)} tone={COLORS.blue} />
         <Metric label="WINS / LOSSES" value={`${c.wins} / ${c.losses}`} />
         <Metric label="P&L (MES)" value={money(c.pnl)} tone={color(c.pnl)} />
-        <Metric label="EXECUTED W / L" value={`${e.wins} / ${e.losses}`} />
-        <Metric label="NOT EXECUTED W / L" value={`${m.wins} / ${m.losses}`} tone={COLORS.gold} />
-        <Metric label="NOT EXECUTED P&L" value={money(m.pnl)} tone={color(m.pnl)} />
+        <Metric label="FILLED W / L" value={`${e.wins} / ${e.losses}`} />
+        <Metric label="TRACKED (ENGINE 8 ERROR) W / L" value={`${m.wins} / ${m.losses}`} tone={COLORS.gold} />
+        <Metric label="TRACKED P&L" value={money(m.pnl)} tone={color(m.pnl)} />
       </div>
     </section>
   );

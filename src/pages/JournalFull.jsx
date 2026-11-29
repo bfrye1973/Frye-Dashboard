@@ -1864,19 +1864,6 @@ export default function JournalFull() {
               ◉ ALL TRADES
             </FilterButton>
 
-            <FilterButton
-              active={
-                modeFilter ===
-                "NOT_EXECUTED"
-              }
-              onClick={() =>
-                setModeFilter(
-                  "NOT_EXECUTED"
-                )
-              }
-            >
-              ◇ NOT EXECUTED
-            </FilterButton>
           </div>
 
           <div
@@ -2127,10 +2114,13 @@ export default function JournalFull() {
         )}
 
         {modeFilter === "PAPER" ? (
-          <JournalPaperWinLossWithNotExecuted
-            paperTrades={modeTrades}
-            getNetRealized={getNetRealized}
-          />
+          <>
+            <JournalPaperWinLossWithNotExecuted
+              paperTrades={modeTrades}
+              getNetRealized={getNetRealized}
+            />
+            <JournalNotExecutedTrades embeddedInPaper />
+          </>
         ) : null}
 
         {/* =================================================
