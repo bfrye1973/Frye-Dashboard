@@ -506,6 +506,33 @@ function submicroW4Display(shadow, transition) {
 // Unified, read-only risk strip for all seven degrees.
 // Warning is separate from a wave-count boundary and from trade permission.
 function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
+  const nov29=(degree==="micro"||degree==="submicro") &&
+    wavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1"
+    ? wavelength.ownerNov29LowerDegree[degree] : null;
+  if (nov29 && Number.isFinite(nov29.structuralReference)) {
+    return (
+      <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+          <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>W2 DOWN DEVELOPING</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
+          <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fbbf24"}}>EARLY WARNING</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fde68a"}}>NOT SET</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>No early-warning rule approved</div>
+          </div>
+          <div style={{padding:6,borderRadius:6,background:"#1b1013",border:"1px solid #7f1d1d",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fca5a5"}}>STRUCTURAL REFERENCE</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fecaca"}}>{wavePrice(nov29.structuralReference)}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.structuralReferenceLabel || "W1 origin"}</div>
+          </div>
+        </div>
+        <div style={{fontSize:9,color:"#94a3b8"}}>Below W1 origin breaks the W2 count • review only, not a trade stop</div>
+        <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
+      </div>
+    );
+  }
   if ((degree==="micro" && wavelength?.degrees?.micro?.ownerMicroW4Down) ||
       (degree==="submicro" && wavelength?.degrees?.submicro?.ownerSubmicroADownInsideMicroW4)) {
     const readiness=invalidations?.degrees?.[degree]?.invalidationReadiness;
@@ -869,7 +896,7 @@ function Engine22DegreeCard({
           <div style={{color:"#cbd5e1",fontSize:10}}>A move above the owner B high requires recount review. Not a confirmed invalidation, stop, or trade permission.</div>
         </div>
       ) : null}
-      {waveDegree && degree!=="minor" && !w4 && !ownerW2Correction ? (
+      {waveDegree && degree!=="minor" && !w4 && !ownerW2Correction && !state?.hideLegacyFib ? (
         <div style={{border: "1px solid #344156", borderRadius: 8, padding: 6, display: "grid", gap: 4}}>
           <div style={{color: "#bfdbfe", fontWeight: 900, fontSize: 11}}>FIB EXTENSIONS — {waveDegree.activeWave || "—"}</div>
           <Engine22Line label="State" value={waveDegree.state} tone="watch" />
@@ -1037,6 +1064,31 @@ export default function Engine22MarketStructureCard({
   const clearedMinorState=currentCleared("minor");
   const clearedMinuteState=currentCleared("minute");
   const clearedSubminuteState=currentCleared("subminute");
+  // Owner Nov 29 lower-degree research: Micro + Submicro W2 DOWN developing, Intermediate-card layout.
+  const nov29=currentWavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1" &&
+    currentWavelength.ownerNov29LowerDegree.noExecution===true ? currentWavelength.ownerNov29LowerDegree : null;
+  const nov29State=(degree,parentText)=>{
+    const w=nov29?.[degree]; if(!w) return null;
+    const label=degree.charAt(0).toUpperCase()+degree.slice(1);
+    const at=p=>wavePrice(p.price)+" ("+p.dateAz.slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz:"")+" AZ)";
+    return {
+      degree,label,active:true,direction:"DOWN",badge:"W2 DOWN?",hideLegacyFib:true,
+      subtitle:"Owner Nov 29 research — W2 pullback developing, research only",
+      headline:`${degree.toUpperCase()} W2 DOWN DEVELOPING — W2 LOW NOT ESTABLISHED`,
+      fibTitle:`${degree.toUpperCase()} W2 DOWN — RETRACEMENT SUPPORT (NOT W2 END)`,
+      rows:[
+        {label:"Parent",value:parentText},
+        {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+        {label:"Method",value:"RETRACE "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS); WICK EXTREMES"},
+        {label:"Current",value:"W2 DOWN DEVELOPING — NOT COMPLETE (OWNER 11/29)"},
+        {label:"Next",value:"CONFIRM W2 LOW BEFORE ANY W3 PROJECTION"},
+        {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+      ],levels:w.levels||[],
+      rules:["Potential support only; completed "+label+" W2 low is unknown."]
+    };
+  };
+  const nov29MicroState=nov29State("micro","MINOR W3 UP (FROM MINOR W2 LOW 6982.75)");
+  const nov29SubmicroState=nov29State("submicro","MICRO W2 DOWN");
   const recountedMicroState=recount?.micro ? {
     degree:"micro",label:"Micro",active:true,badge:"W1 UP?",direction:"UP",
     subtitle:"Owner research — new upward impulse candidate, not confirmed",
@@ -1938,6 +1990,8 @@ export default function Engine22MarketStructureCard({
             state={degree === "minor" && clearedMinorState ? clearedMinorState :
               degree === "minute" && clearedMinuteState ? clearedMinuteState :
               degree === "subminute" && clearedSubminuteState ? clearedSubminuteState :
+              degree === "micro" && nov29MicroState ? nov29MicroState :
+              degree === "submicro" && nov29SubmicroState ? nov29SubmicroState :
               degree === "micro" && recountedMicroState ? recountedMicroState :
               degree === "submicro" && recountedSubmicroState ? recountedSubmicroState :
               degree === "primary" && primaryW5OwnerState ? primaryW5OwnerState :
