@@ -4,6 +4,9 @@
 import React from "react";
 import {WAVE_NODE_DEGREES,waveNodeDisplayStyle} from "./waveNodePresentation";
 
+// Ironbeam Level 2 test overlay is retired; keep the code, hide the menu item.
+export const SHOW_IRONBEAM_LEVEL2_TEST=false;
+
 function ColorInput({ value, onChange }) {
   return (
     <input
@@ -406,6 +409,8 @@ export default function IndicatorsToolbar({
               <div style={{color:"#fbbf24",fontSize:12,fontWeight:800,margin:"6px 0"}}>
                 Engine 18 — Liquidity Intelligence (Demo)
               </div>
+              {/* Ironbeam retired (owner, Nov 26/30): the old Level 2 test item is hidden, code kept. */}
+              {SHOW_IRONBEAM_LEVEL2_TEST?(<>
               <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12}}>
                 <input type="checkbox" checked={!!engine18LiquidityZones}
                   onChange={e=>onChange?.({engine18LiquidityZones:e.target.checked})}/>
@@ -415,6 +420,7 @@ export default function IndicatorsToolbar({
                 Experimental ES visible depth · price levels only when feed is fresh and approved for display.
                 Read-only. No hidden stops or Level 3 claims.
               </div>
+              </>):null}
               <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:8}}>
                 <input type="checkbox" checked={!!engine18LiquidityMap}
                   onChange={e=>{const on=e.target.checked;

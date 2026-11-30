@@ -74,7 +74,14 @@ export function mapLineNumbers(l) {
   const parts = [];
   const touches = Math.max(0, ...hist.map((h) => Number(h.touches)).filter(Number.isFinite));
   if (touches > 0) parts.push(`defended ${touches}×`);
-  const sweeps = hist.filter((h) => /SWEEP/i.test(String(h.type || "")) || h.state === "SWEPT_AND_HELD").length;
+  // Backend counts (Nov 30): counted sweeps (>=1 pt through, >=5 min apart) and raw pokes, when present.
+  if (Number.isFinite(Number(l?.sweepsCounted)) && l?.sweepsCounted != null) {
+    const sc = Number(l.sweepsCounted), pk = Number(l.pokes) || 0;
+    if (sc > 0) parts.push(`swept ${sc}×${pk > 0 ? ` (+${pk} pokes)` : ""}`);
+    else if (pk > 0) parts.push(`${pk} pokes`);
+    return parts;
+  }
+  const sweeps = hist.filter((h) => !h.poke && (/SWEEP/i.test(String(h.type || "")) || h.state === "SWEPT_AND_HELD")).length;
   if (sweeps > 0) parts.push(`swept ${sweeps}×`);
   return parts;
 }
@@ -191,7 +198,9 @@ export function watchedActionParts(w) {
   const sweeps = Array.isArray(w?.sweeps) ? w.sweeps : [];
   const parts = [];
   const swept = w?.sweepCount == null ? NaN : Number(w.sweepCount);
-  if (Number.isFinite(swept) && swept > 0) parts.push(`swept ${swept}×`);
+  const pokes = Number(w?.pokeCount) || 0;
+  if (Number.isFinite(swept) && swept > 0) parts.push(`swept ${swept}×${pokes > 0 ? ` (+${pokes} pokes)` : ""}`);
+  else if (pokes > 0) parts.push(`${pokes} pokes`);
   const ext = w?.sweepExtreme == null ? NaN : Number(w.sweepExtreme);
   if (Number.isFinite(ext)) parts.push(`${w.side === "SUPPORT" ? "low" : "high"} ${ext}`);
   const a = w?.actionSummary;
@@ -255,4 +264,29 @@ export function tierStyle(tier) {
   if (tier === "EXTREME") return { color: "#f87171", fontWeight: 700 };
   if (tier === "HEAVY") return { color: "#f0b44c", fontWeight: 600 };
   return {};
+}
+
+// Session volume profile (snapshot.profile from the live worker, backend PR #468): fixed price bins with
+// buy/sell split, POC, value area and air pockets. Drawn exactly as sent; nothing re-computed here.
+export function buildProfileSpec(snapshot) {
+  const p = snapshot?.profile;
+  const bins = Array.isArray(p?.bins) ? p.bins.filter((b) => Number.isFinite(Number(b?.price)) && Number(b?.volume) >= 0) : [];
+  if (!bins.length) return null;
+  const maxVol = Math.max(...bins.map((b) => Number(b.volume) || 0));
+  if (!(maxVol > 0)) return null;
+  const binPts = Number(p.binPts) > 0 ? Number(p.binPts) : 1;
+  return {
+    bins: bins.map((b) => ({ price: Number(b.price), volume: Number(b.volume) || 0, buy: Number(b.buyAtAsk) || 0, sell: Number(b.sellAtBid) || 0 })),
+    maxVol, binPts,
+    poc: Number.isFinite(Number(p.poc)) ? Number(p.poc) : null,
+    vah: Number.isFinite(Number(p.vah)) ? Number(p.vah) : null,
+    val: Number.isFinite(Number(p.val)) ? Number(p.val) : null,
+    airPockets: Array.isArray(p.airPockets) ? p.airPockets.filter((a) => Number.isFinite(Number(a?.lo)) && Number.isFinite(Number(a?.hi))) : [],
+    approxShare: Number.isFinite(Number(p.approxShare)) ? Number(p.approxShare) : null,
+  };
+}
+// Find the profile bin under a price (for hover). Returns null when outside the profile.
+export function profileBinAt(spec, price) {
+  if (!spec || !Number.isFinite(price)) return null;
+  return spec.bins.find((b) => price >= b.price && price < b.price + spec.binPts) || null;
 }

@@ -19,7 +19,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createChart } from "lightweight-charts";
 import Controls from "./Controls";
-import IndicatorsToolbar from "./IndicatorsToolbar";
+import IndicatorsToolbar, {SHOW_IRONBEAM_LEVEL2_TEST} from "./IndicatorsToolbar";
 
 import { getOHLC, subscribeStream, getFuturesRecentOHLCWithIdentity } from "../../../lib/ohlcClient";
 import { fetchEngine11ContinuousUnadjusted2020PlusPage } from "./engine11HistoricalAdapter";
@@ -3024,7 +3024,7 @@ export default function RowChart({
           )}
 
           <Engine18LiquidityZonesOverlay
-            visible={!!state.engine18LiquidityZones && normalizeSymbol(state.symbol)==="ES"}
+            visible={SHOW_IRONBEAM_LEVEL2_TEST && !!state.engine18LiquidityZones && normalizeSymbol(state.symbol)==="ES"}
             chart={chartRef.current}
             priceSeries={seriesRef.current}
             symbol={normalizeSymbol(state.symbol)}

@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import LiquidityLinesOverlay from "../../../engine18/liquidity/LiquidityLinesOverlay";
 import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -36,6 +36,7 @@ function pushData(ov,view,selected){
   const {specs}=buildLineSpecs(s);
   const watched=buildWatchedSpecs(s);
   ov.setData({specs:[...specs,...watched.specs],markers:watched.markers,airPockets:s?collectAirPockets(s):[],zones:[],
+    profile:s?buildProfileSpec(s):null,
     selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.id):null});
 }
 const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNECTED:"#f87171"};
@@ -44,6 +45,7 @@ const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED
 export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl}){
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
+  const [hover,setHover]=useState(null);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
   const selRef=useRef(selected);selRef.current=selected;
@@ -81,7 +83,16 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
       if(hit)setSelected(hit.level);
     };
     host.addEventListener("click",onClick);
-    return()=>{host.removeEventListener("click",onClick);ov.destroy();overlayRef.current=null;};
+    // Hover over the volume profile -> price, volume, buy/sell.
+    const onMove=e=>{
+      const rect=host.getBoundingClientRect();
+      const bin=ov.profileHitTest?.(e.clientX-rect.left,e.clientY-rect.top);
+      setHover(bin?{bin,x:e.clientX-rect.left,y:e.clientY-rect.top}:null);
+    };
+    const onLeave=()=>setHover(null);
+    host.addEventListener("mousemove",onMove);host.addEventListener("mouseleave",onLeave);
+    return()=>{host.removeEventListener("click",onClick);host.removeEventListener("mousemove",onMove);
+      host.removeEventListener("mouseleave",onLeave);ov.destroy();overlayRef.current=null;setHover(null);};
   },[visible,chart,priceSeries]);
 
   // Push data to the canvas. Stale or disconnected -> no lines (fail closed).
@@ -108,10 +119,16 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
         {view.status==="LIVE"&&!s?.lines?.length?(
           <div style={{marginTop:2,color:"#94a3b8"}}>No qualifying lines right now ({String(s?.noLineReason||"").replace(/_/g," ").toLowerCase()})</div>):null}
         {prof?(
-          <div style={{marginTop:2,color:"#94a3b8"}}>Profile: POC {prof.poc} · VA {prof.val}–{prof.vah}</div>):null}
+          <div style={{marginTop:2,color:"#94a3b8"}}>Volume profile: POC {prof.poc} · VA {prof.val}–{prof.vah}
+            {Number(prof.approxShare)>0?` · ${Math.round(Number(prof.approxShare)*100)}% from warm-start minutes (approx)`:""}</div>):null}
         {book?<div style={{marginTop:2,color:"#94a3b8"}}>{book}</div>:null}
         {view.status==="LIVE"&&s?.time?<div style={{marginTop:2,color:"#64748b"}}>as of {s.time}</div>:null}
       </div>
+      {hover?(
+        <div data-testid="e18-profile-hover" style={{position:"absolute",left:Math.max(0,hover.x-190),top:Math.max(0,hover.y-44),zIndex:96,
+          padding:"4px 8px",fontSize:12,borderRadius:6,color:"#e2e8f0",background:"rgba(15,23,42,0.92)",border:"1px solid #475569",pointerEvents:"none"}}>
+          <b>{hover.bin.price}</b> · vol {fmtK(hover.bin.volume)} · buy {fmtK(hover.bin.buy)} / sell {fmtK(hover.bin.sell)}
+        </div>):null}
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
           {selected.kind==="WATCHED"
