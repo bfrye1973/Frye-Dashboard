@@ -194,17 +194,27 @@ export function watchedActionParts(w) {
   if (Number.isFinite(swept) && swept > 0) parts.push(`swept ${swept}×`);
   const ext = w?.sweepExtreme == null ? NaN : Number(w.sweepExtreme);
   if (Number.isFinite(ext)) parts.push(`${w.side === "SUPPORT" ? "low" : "high"} ${ext}`);
-  const flows = sweeps.map((x) => x?.flowWhileBeyond).filter(Boolean);
-  const sum = (k) => {
-    const vals = flows.map((f) => (f[k] == null ? NaN : Number(f[k]))).filter(Number.isFinite);
-    return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
-  };
-  const vol = sum("volume"), buy = sum("buyAtAsk"), sell = sum("sellAtBid");
-  let delta = sum("delta");
-  if (delta == null && buy != null && sell != null) delta = buy - sell;
-  if (vol != null) parts.push(`vol ${fmtK(vol)}`);
-  if (buy != null && sell != null) parts.push(`buy ${fmtK(buy)} / sell ${fmtK(sell)}`);
-  if (delta != null) parts.push(fmtDelta(delta));
+  const a = w?.actionSummary;
+  if (a && a.volPerMin != null) {
+    // Backend-rated totals (all of today's sweeps): rate vs normal, dominant side, absorption hint.
+    parts.push(`vol ${fmtK(a.volume)}`);
+    parts.push(a.xNormal != null ? `${fmtK(a.volPerMin)}/min = ${a.xNormal}× normal${a.tier && a.tier !== "NORMAL" ? ` ${a.tier}` : ""}` : `${fmtK(a.volPerMin)}/min`);
+    if (a.dominant?.side) parts.push(`${a.dominant.side} ${a.dominant.pct}%${a.oneSided ? " one-sided" : ""}`);
+    if (a.delta != null) parts.push(fmtDelta(a.delta));
+    if (a.absorbed) parts.push("absorbed");
+  } else {
+    const flows = sweeps.map((x) => x?.flowWhileBeyond).filter(Boolean);
+    const sum = (k) => {
+      const vals = flows.map((f) => (f[k] == null ? NaN : Number(f[k]))).filter(Number.isFinite);
+      return vals.length ? vals.reduce((x, y) => x + y, 0) : null;
+    };
+    const vol = sum("volume"), buy = sum("buyAtAsk"), sell = sum("sellAtBid");
+    let delta = sum("delta");
+    if (delta == null && buy != null && sell != null) delta = buy - sell;
+    if (vol != null) parts.push(`vol ${fmtK(vol)}`);
+    if (buy != null && sell != null) parts.push(`buy ${fmtK(buy)} / sell ${fmtK(sell)}`);
+    if (delta != null) parts.push(fmtDelta(delta));
+  }
   const dist = w?.distancePts == null ? NaN : Number(w.distancePts);
   if ((w?.state === "APPROACHING" || w?.state === "ARMED") && Number.isFinite(dist)) parts.push(`${dist} pts away`);
   return parts;
@@ -238,4 +248,11 @@ export function buildWatchedSpecs(snapshot) {
     }
   }
   return { specs, markers };
+}
+
+// Color for a volume tier (plain / yellow / red-bold).
+export function tierStyle(tier) {
+  if (tier === "EXTREME") return { color: "#f87171", fontWeight: 700 };
+  if (tier === "HEAVY") return { color: "#f0b44c", fontWeight: 600 };
+  return {};
 }

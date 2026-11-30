@@ -69,3 +69,16 @@ test("card sweep table shows per-sweep numbers; labels stack without overlap",()
   expect(out[1].top).toBeGreaterThanOrEqual(out[0].top+20);
   expect(out[2].top).toBe(300-22);
 });
+
+test("relative ratings from backend: label shows x normal tier, dominant side, absorbed; card shows baseline",()=>{
+  const rated={...B,actionSummary:{volPerMin:2722,xNormal:1.52,tier:"HEAVY",imbalancePct:0,oneSided:null,dominant:{side:"sellers",pct:50},
+    absorbed:true,volume:19054,buyAtAsk:9492,sellAtBid:9562,delta:-70,minutesBeyond:7,
+    baseline:{volMedPerMin:1789,minutes:60,basis:"median 1-min volume of the prior 60 session minutes"}},
+    sweeps:B.sweeps.map((s,i)=>({...s,relative:i?{xNormal:1.24,tier:"NORMAL",dominant:{side:"sellers",pct:51},absorbed:false}
+      :{xNormal:2.39,tier:"HEAVY",dominant:{side:"buyers",pct:51},absorbed:true}}))};
+  expect(buildWatchedSpecs({watchedLevels:[rated]}).specs[0].label)
+    .toBe("B 7374.5 · swept & held (E22) · swept 2× · high 7379.5 · vol 19.1K · 2.7K/min = 1.52× normal HEAVY · sellers 50% · Δ −70 · absorbed");
+  const html=renderToStaticMarkup(<WatchedLevelCard level={rated}/>);
+  expect(html).toMatch(/2.39× HEAVY/);expect(html).toMatch(/buyers 51% · absorbed/);
+  expect(html).toMatch(/Normal = 1.8K\/min, median 1-min volume of the prior 60 session minutes/);
+});

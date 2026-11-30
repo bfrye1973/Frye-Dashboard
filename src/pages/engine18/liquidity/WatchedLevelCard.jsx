@@ -1,6 +1,6 @@
 // Card for one Engine 22 / owner WATCHED level (Engine 18 watched-levels channel). Confirmation only.
 import React from "react";
-import { watchedStateText, fmtK, watchedActionParts } from "./liquidityIndicatorModel";
+import { watchedStateText, fmtK, watchedActionParts, tierStyle } from "./liquidityIndicatorModel";
 
 const box = {
   background: "#0f1420",
@@ -41,7 +41,7 @@ export function SweepTable({ sweeps }) {
       <thead>
         <tr>
           <th style={{ ...th, textAlign: "left" }}>Time</th><th style={{ ...th, textAlign: "left" }}>What</th><th style={th}>Extreme</th>
-          <th style={th}>Sec beyond</th><th style={th}>Volume</th><th style={th}>Buy</th><th style={th}>Sell</th><th style={th}>Δ</th>
+          <th style={th}>Sec beyond</th><th style={th}>Volume</th><th style={th}>Buy</th><th style={th}>Sell</th><th style={th}>Δ</th><th style={th}>×normal</th><th style={th}>Side</th>
         </tr>
       </thead>
       <tbody>
@@ -58,6 +58,13 @@ export function SweepTable({ sweeps }) {
               <td style={td}>{fmtK(f.buyAtAsk) ?? "–"}</td>
               <td style={td}>{fmtK(f.sellAtBid) ?? "–"}</td>
               <td style={{ ...td, color: d > 0 ? "#34d399" : d < 0 ? "#f87171" : undefined }}>{Number.isFinite(d) ? `${d > 0 ? "+" : ""}${d}` : "–"}</td>
+              <td style={{ ...td, ...tierStyle(s.relative?.tier) }}>
+                {s.relative?.xNormal != null ? `${s.relative.xNormal}×${s.relative.tier && s.relative.tier !== "NORMAL" ? ` ${s.relative.tier}` : ""}` : "–"}
+              </td>
+              <td style={td}>
+                {s.relative?.dominant?.side ? `${s.relative.dominant.side} ${s.relative.dominant.pct}%` : "–"}
+                {s.relative?.absorbed ? " · absorbed" : ""}
+              </td>
             </tr>
           );
         })}
@@ -91,6 +98,13 @@ export default function WatchedLevelCard({ level, onClose }) {
         </div>
       )}
       {sweeps.length ? <SweepTable sweeps={sweeps} /> : <div><span style={k}>History</span>No touch yet</div>}
+      {level.actionSummary?.baseline && (
+        <div style={{ fontSize: 12, color: "#8b95a8" }} data-testid="e18-baseline">
+          Normal = {level.actionSummary.baseline.volMedPerMin != null ? `${fmtK(level.actionSummary.baseline.volMedPerMin)}/min, ` : ""}
+          {level.actionSummary.baseline.basis === "NOT_ENOUGH_SESSION_MINUTES" ? "not enough session minutes yet" : level.actionSummary.baseline.basis}.
+          HEAVY ≥ 1.5×, EXTREME ≥ 3×. One-sided = |Δ| ≥ 20% of volume. "Absorbed" = heavy volume with little price progress. Descriptive only.
+        </div>
+      )}
       {ownerReadings.length > 0 && <div><span style={k}>Your full-body rule</span>{ownerReadings.join(" · ")}</div>}
       <div>
         <span style={k}>Resting orders</span>
