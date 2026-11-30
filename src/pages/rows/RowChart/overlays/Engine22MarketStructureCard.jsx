@@ -611,7 +611,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
     :degree==="submicro" && submicroW3Nov9?.version==="engine22.submicroW3Nov9Research.v1"?"W1 origin • W3-up research review"
     :degree==="submicro" && submicroNov6?.version==="engine22.submicroNov6AbcResearch.v1"?"B high • C-down research review"
     :degree==="subminute" && subNov5?.version==="engine22.subminuteNov5AbcResearch.v1"?"B high • Subminute C research review":minute && minuteABC?.version==="engine22.minuteAbcDownNov5Research.v1"?"B high • C-down recount review":minute?"W1 origin • W2 count":minor && minorW3Owner?.version==="engine22.minorW3Nov9Research.v1"?"W2 low • W3 UP owner-count review":minor && minorResearch?.version==="engine22.minorW2ResearchCardNov5.v1"?"W1 origin • W2 research review":minor?"W4 origin • W5 review"
-    :higher?(primary?"Primary W4 low":"Intermediate W2 low")
+    :higher?(higherRead?.structuralReferenceLabel||(primary?"Primary W4 low":"Intermediate W2 low"))
     :submicroFiveUp?"W5 UP • W4 low review":microW3?"W3 UP • W2 low review":subminuteD?"D UP • C low review":lowerB!==null?"C down • B-high recount":"No approved hard invalidation";
   const warningValue=higher?"7200.00":"NOT SET";
   const warningDetail=higher?(primary?"Daily close below":"4H close below"):"No early-warning rule approved";
