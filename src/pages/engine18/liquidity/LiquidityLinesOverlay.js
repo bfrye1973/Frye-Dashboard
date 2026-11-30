@@ -1,0 +1,122 @@
+// Engine 18 Liquidity Map — canvas overlay for a lightweight-charts chart (PREVIEW only).
+// Draws: owner zones (read-only), air pockets (light shading), fixed liquidity lines with labels.
+// Lines are drawn at the snapshot's fixed prices; nothing here moves or re-picks them.
+import { COLORS } from "./liquidityIndicatorModel";
+
+const FONT = "12px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+
+export default function LiquidityLinesOverlay({ chart, priceSeries, container }) {
+  if (!chart || !priceSeries || !container) return { setData() {}, hitTest() { return null; }, destroy() {} };
+  let canvas = document.createElement("canvas");
+  Object.assign(canvas.style, { position: "absolute", inset: 0, pointerEvents: "none", zIndex: 14 });
+  container.appendChild(canvas);
+  let data = { specs: [], airPockets: [], zones: [], selectedId: null };
+  let raf = 0;
+
+  const y = (p) => {
+    const v = priceSeries.priceToCoordinate(Number(p));
+    return Number.isFinite(v) ? v : null;
+  };
+
+  function draw() {
+    raf = 0;
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width || 1));
+    const h = Math.max(1, Math.floor(rect.height || 1));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    const ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const plotW = Math.max(1, w - 70); // leave the price scale alone
+
+    // Owner zones (read-only context)
+    for (const z of data.zones) {
+      const yt = y(z.hi);
+      const yb = y(z.lo);
+      if (yt == null || yb == null) continue;
+      ctx.fillStyle = z.kind === "NEG" ? COLORS.OWNER_NEG : COLORS.OWNER_PARENT;
+      ctx.fillRect(0, Math.min(yt, yb), plotW, Math.abs(yb - yt));
+      ctx.strokeStyle = z.kind === "NEG" ? COLORS.OWNER_NEG_EDGE : COLORS.OWNER_PARENT_EDGE;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      ctx.strokeRect(0.5, Math.min(yt, yb) + 0.5, plotW - 1, Math.abs(yb - yt));
+    }
+
+    // Air pockets (fast-travel zones)
+    for (const a of data.airPockets) {
+      const yt = y(a.hi);
+      const yb = y(a.lo);
+      if (yt == null || yb == null) continue;
+      ctx.fillStyle = COLORS.AIR_POCKET;
+      ctx.fillRect(0, Math.min(yt, yb), plotW, Math.max(1, Math.abs(yb - yt)));
+    }
+
+    // Liquidity lines
+    ctx.font = FONT;
+    for (const s of data.specs) {
+      if (s.hidden) continue;
+      const yy = y(s.price);
+      if (yy == null) continue;
+      ctx.globalAlpha = s.alpha;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width + (s.id === data.selectedId ? 1.5 : 0);
+      ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      ctx.moveTo(0, yy);
+      ctx.lineTo(plotW, yy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const tw = ctx.measureText(s.label).width + 10;
+      const lx = Math.max(4, plotW - tw - 8);
+      ctx.fillStyle = "rgba(10, 14, 22, 0.85)";
+      ctx.fillRect(lx, yy - 18, tw, 16);
+      ctx.fillStyle = s.color;
+      ctx.fillText(s.label, lx + 5, yy - 6);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  const schedule = () => {
+    if (!raf) raf = (window.requestAnimationFrame || ((f) => setTimeout(f, 16)))(draw);
+  };
+  const ts = chart.timeScale();
+  ts.subscribeVisibleLogicalRangeChange?.(schedule);
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+  ro?.observe(container);
+
+  return {
+    setData(next) {
+      data = { ...data, ...next };
+      schedule();
+    },
+    redraw: schedule,
+    // Returns the line nearest to a y pixel (within tolerance), or null.
+    hitTest(py, tol = 7) {
+      let best = null;
+      let bd = Infinity;
+      for (const s of data.specs) {
+        if (s.hidden) continue;
+        const yy = y(s.price);
+        if (yy == null) continue;
+        const d = Math.abs(yy - py);
+        if (d <= tol && d < bd) {
+          best = s;
+          bd = d;
+        }
+      }
+      return best;
+    },
+    destroy() {
+      ts.unsubscribeVisibleLogicalRangeChange?.(schedule);
+      ro?.disconnect();
+      canvas?.remove();
+      canvas = null;
+    },
+  };
+}
