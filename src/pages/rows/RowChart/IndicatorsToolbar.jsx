@@ -225,15 +225,10 @@ export default function IndicatorsToolbar({
   fibSubminuteStyle,
   fibSubmicroStyle, 
 
-  engine17Overlay = true,
-  engine17Timeline = true,
-  engine17Badges = true,
-  engine17StateOverlay = true,
-  engine17Signals = true,
+  // Owner Nov 30: Engine 17 overlay/state/timeline/pills/signals and Engine 23 card
+  // removed from the menu (off by default in RowChart). Trigger Line + Debug remain.
   engine17TriggerLine = true,
   engine17DebugPanel = false,
-
-  engine23BehaviorCard = true,
 
   engine26TradeGeometryTool = false,
 
@@ -525,59 +520,11 @@ export default function IndicatorsToolbar({
               </div>
 
               <div style={{ display: "grid", gap: 6 }}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine17Overlay}
-                    onChange={(e) => onChange?.({ engine17Overlay: e.target.checked })}
-                  />{" "}
-                  Enable Engine 17
-                </label>
 
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine17StateOverlay}
-                    onChange={(e) => onChange?.({ engine17StateOverlay: e.target.checked })}
-                  />{" "}
-                  State Overlay
-                </label>
 
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine17Timeline}
-                    onChange={(e) => onChange?.({ engine17Timeline: e.target.checked })}
-                  />{" "}
-                  Decision Timeline
-                </label>
 
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine23BehaviorCard}
-                    onChange={(e) => onChange?.({ engine23BehaviorCard: e.target.checked })}
-                  />{" "}
-                  Engine 23 — Wave Behavior Read
-                </label>
 
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine17Badges}
-                    onChange={(e) => onChange?.({ engine17Badges: e.target.checked })}
-                  />{" "}
-                  Top-Right Pills
-                </label>
 
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!engine17Signals}
-                    onChange={(e) => onChange?.({ engine17Signals: e.target.checked })}
-                  />{" "}
-                  Signal Markers
-                </label>
 
                 <label>
                   <input

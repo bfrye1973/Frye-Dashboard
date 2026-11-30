@@ -1093,15 +1093,15 @@ export default function RowChart({
     accDistLevels: false,
     wickPaZones: false,
 
-    engine17Overlay: true,
-    engine17Timeline: true,
-    engine17Badges: true,
+    engine17Overlay: false,
+    engine17Timeline: false,
+    engine17Badges: false,
     engine17StateOverlay: false,
-    engine17Signals: true,
+    engine17Signals: false,
     engine17TriggerLine: true,
     engine17DebugPanel: false,
 
-    engine23BehaviorCard: true,
+    engine23BehaviorCard: false,
 
     engine26TradeGeometryTool: false,
 
@@ -2755,11 +2755,11 @@ export default function RowChart({
     fibSubmicroScenario: "option1",
     fibSubminuteScenario: "wick",
 
-      engine17Overlay: true,
-      engine17Timeline: true,
-      engine17Badges: true,
+      engine17Overlay: false,
+      engine17Timeline: false,
+      engine17Badges: false,
       engine17StateOverlay: false,
-      engine17Signals: true,
+      engine17Signals: false,
       engine17TriggerLine: true,
       engine17DebugPanel: false,
 
