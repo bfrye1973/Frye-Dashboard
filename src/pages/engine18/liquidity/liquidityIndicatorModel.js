@@ -17,6 +17,7 @@ export const COLORS = {
   OWNER_PARENT_EDGE: "rgba(255, 210, 0, 0.55)",
   OWNER_NEG: "rgba(0, 200, 120, 0.12)",
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
+  WATCHED: "rgba(192, 132, 252, 1)",
 };
 
 // Line styles by level state (master plan §6d display rules).
@@ -143,4 +144,50 @@ export function levelCard(level) {
       level.invalidation ||
       `Defense fails on a full-body candle close ${level.side === "BUY" ? "below" : "above"} ${level.price} (open and close beyond)`,
   };
+}
+
+// Engine 22 / owner WATCHED levels (snapshot.watchedLevels, backend PR #463). A separate channel from the
+// map lines: purple, labeled with the Engine 22 name, never limited by the 2+2 rule. Confirmation only.
+const WATCHED_STATE_TEXT = {
+  ARMED: "watching",
+  PENDING_ARM: "armed soon",
+  APPROACHING: "approaching",
+  PENETRATED: "price beyond",
+  RECLAIM_PENDING: "reclaim pending",
+  SWEPT_AND_HELD: "swept & held",
+  BROKEN_FLIP: "broken",
+  ACCEPTED_BEYOND_THEN_BACK: "accepted beyond, back",
+  EXPIRED: "expired",
+};
+export function watchedStateText(state) {
+  return WATCHED_STATE_TEXT[state] || String(state || "").replace(/_/g, " ").toLowerCase();
+}
+export function buildWatchedSpecs(snapshot) {
+  const list = Array.isArray(snapshot?.watchedLevels) ? snapshot.watchedLevels : [];
+  const specs = [];
+  const markers = [];
+  for (const w of list) {
+    const price = Number(w?.price);
+    if (!Number.isFinite(price) || w.state === "EXPIRED") continue;
+    const dash = w.state === "BROKEN_FLIP" ? [3, 5] : w.state === "SWEPT_AND_HELD" ? [] : [6, 4];
+    const src = String(w.source || "").startsWith("E22") ? "E22" : "owner";
+    specs.push({
+      id: `W:${w.id}`,
+      kind: "WATCHED",
+      side: w.side,
+      price,
+      width: w.state === "SWEPT_AND_HELD" ? 2.5 : 1.5,
+      color: COLORS.WATCHED,
+      dash,
+      alpha: w.state === "BROKEN_FLIP" ? 0.5 : 1,
+      hidden: false,
+      label: `${w.label || w.id} ${price} · ${watchedStateText(w.state)} (${src})${w.restingOrders?.hugeOrderLevel ? " · HUGE ORDER LEVEL" : ""}`,
+      level: { ...w, kind: "WATCHED" },
+    });
+    const ext = Number(w.sweepExtreme);
+    if (Number.isFinite(ext) && ext !== price) {
+      markers.push({ id: `M:${w.id}`, price: ext, color: COLORS.WATCHED, label: `sweep ${w.side === "RESISTANCE" ? "high" : "low"} ${ext}` });
+    }
+  }
+  return { specs, markers };
 }
