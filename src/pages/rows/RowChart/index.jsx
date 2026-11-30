@@ -68,6 +68,7 @@ import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
 import OwnerWaveAnchorsOverlay from "./overlays/OwnerWaveAnchorsOverlay";
 import Engine16SubmicroResearchOverlay from "./overlays/Engine16SubmicroResearchOverlay";
 import Engine18LiquidityZonesOverlay from "./overlays/Engine18LiquidityZonesOverlay";
+import Engine18LiquidityMapLiveOverlay from "./overlays/Engine18LiquidityMapLiveOverlay";
 import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentation";
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
@@ -2749,6 +2750,7 @@ export default function RowChart({
     fibSubmicro: false,
       engine16SubmicroResearch: false,
      engine18LiquidityZones: false,
+     engine18LiquidityMap: (()=>{try{return window.localStorage?.getItem("engine18LiquidityMapV1")==="on";}catch{return false;}})(),
     fibSubminute: false,
     fibSubmicroScenario: "option1",
     fibSubminuteScenario: "wick",
@@ -2816,6 +2818,7 @@ export default function RowChart({
     engine29CrossMarketPanel: state.engine29CrossMarketPanel,
     traderViewPanel: state.traderViewPanel,
     engine18LiquidityZones: state.engine18LiquidityZones,
+    engine18LiquidityMap: state.engine18LiquidityMap,
 
     showPremarketFibs: state.showPremarketFibs,
 
@@ -3025,6 +3028,12 @@ export default function RowChart({
             chart={chartRef.current}
             priceSeries={seriesRef.current}
             symbol={normalizeSymbol(state.symbol)}
+          />
+
+          <Engine18LiquidityMapLiveOverlay
+            visible={!!state.engine18LiquidityMap && normalizeSymbol(state.symbol)==="ES"}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
           />
 
           <Engine16SubmicroResearchOverlay

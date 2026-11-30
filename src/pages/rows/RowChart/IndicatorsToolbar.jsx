@@ -240,6 +240,7 @@ export default function IndicatorsToolbar({
   engine29CrossMarketPanel = false,
   traderViewPanel = true,
   engine18LiquidityZones = false,
+  engine18LiquidityMap = false,
   
   showPremarketFibs = false,
 
@@ -413,6 +414,17 @@ export default function IndicatorsToolbar({
               <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
                 Experimental ES visible depth · price levels only when feed is fresh and approved for display.
                 Read-only. No hidden stops or Level 3 claims.
+              </div>
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:8}}>
+                <input type="checkbox" checked={!!engine18LiquidityMap}
+                  onChange={e=>{const on=e.target.checked;
+                    try{window.localStorage?.setItem("engine18LiquidityMapV1",on?"on":"off");}catch{}
+                    onChange?.({engine18LiquidityMap:on});}}/>
+                Liquidity Map (Rithmic · live test)
+              </label>
+              <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
+                Fixed liquidity lines from the Engine 18 live worker (trades + best bid/ask; order book later).
+                Click a line for its card. Confirmation only — never buy/sell.
               </div>
               {divider}
 
