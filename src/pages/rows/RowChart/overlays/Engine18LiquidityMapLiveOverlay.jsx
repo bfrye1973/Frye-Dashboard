@@ -1,0 +1,118 @@
+import React,{useEffect,useRef,useState} from "react";
+import LiquidityLinesOverlay from "../../../engine18/liquidity/LiquidityLinesOverlay";
+import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
+import {buildLineSpecs,collectAirPockets,bookBadge} from "../../../engine18/liquidity/liquidityIndicatorModel";
+
+// Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
+// Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
+// (no client-side re-picking). Never touches Engine 11 candles, Engine 22 nodes or the price series.
+// Toggle default OFF. Fails closed: on any error only the status badge is shown.
+export const ENGINE18_LIVE_URL="https://frye-engine18-rithmic-test-probe.onrender.com/engine18/live";
+export const POLL_MS=20000;
+export const STALE_MS=180000;
+
+// Pure: decide what to show from a fetched packet.
+export function readLivePacket(packet,now=Date.now()){
+  if(!packet||typeof packet!=="object")return {status:"DISCONNECTED",snapshot:null,reason:"NO_DATA"};
+  if(packet.status==="WARMING_UP")return {status:"WARMING_UP",snapshot:null,reason:"WARMING_UP"};
+  const s=packet.snapshot;
+  if(packet.status!=="LIVE"||!s||s.schema!=="engine18.live.v1"||!Array.isArray(s.lines))
+    return {status:"DISCONNECTED",snapshot:null,reason:"BAD_SCHEMA"};
+  const ageMs=Number.isFinite(s.t)?now-s.t*1000:Infinity;
+  const h=packet.health||{};
+  if(ageMs>STALE_MS||h.connected===false)return {status:"STALE",snapshot:s,reason:h.phase||"OLD_SNAPSHOT",ageMs};
+  return {status:"LIVE",snapshot:s,reason:null,ageMs};
+}
+// The live worker sends currentFlowRead as a list; the card expects one {read}.
+export function cardLevel(level){
+  if(!level)return null;
+  const f=level.currentFlowRead;
+  return Array.isArray(f)?{...level,currentFlowRead:f.length?{read:f.map(x=>x.read).join(" · ")}:null}:level;
+}
+
+function pushData(ov,view,selected){
+  const s=view?.status==="LIVE"?view.snapshot:null;
+  const {specs}=buildLineSpecs(s);
+  ov.setData({specs,airPockets:s?collectAirPockets(s):[],zones:[],selectedId:selected?.id??null});
+}
+const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNECTED:"#f87171"};
+const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED:"Disconnected"};
+
+export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl}){
+  const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
+  const [selected,setSelected]=useState(null);
+  const overlayRef=useRef(null);
+  const viewRef=useRef(view);viewRef.current=view;
+  const selRef=useRef(selected);selRef.current=selected;
+
+  // Poll the read-only endpoint while visible.
+  useEffect(()=>{
+    if(!visible){setView({status:"WARMING_UP",snapshot:null});setSelected(null);return;}
+    let alive=true,timer=0;
+    const f=fetchImpl||(typeof fetch==="function"?fetch:null);
+    const load=async()=>{
+      try{
+        if(!f)throw new Error("no fetch");
+        const r=await f(url,{cache:"no-store"});
+        if(!r.ok)throw new Error("http "+r.status);
+        const j=await r.json();
+        if(alive)setView(readLivePacket(j));
+      }catch{ if(alive)setView({status:"DISCONNECTED",snapshot:null}); }
+      if(alive)timer=setTimeout(load,POLL_MS);
+    };
+    load();
+    return()=>{alive=false;clearTimeout(timer);};
+  },[visible,url,fetchImpl]);
+
+  // Canvas overlay lifecycle.
+  useEffect(()=>{
+    if(!visible||!chart||!priceSeries)return;
+    const host=chart.chartElement?.()?.parentElement;
+    if(!host)return;
+    const ov=LiquidityLinesOverlay({chart,priceSeries,container:host});
+    overlayRef.current=ov;
+    pushData(ov,viewRef.current,selRef.current);
+    const onClick=e=>{
+      const rect=host.getBoundingClientRect();
+      const hit=ov.hitTest(e.clientY-rect.top);
+      if(hit)setSelected(hit.level);
+    };
+    host.addEventListener("click",onClick);
+    return()=>{host.removeEventListener("click",onClick);ov.destroy();overlayRef.current=null;};
+  },[visible,chart,priceSeries]);
+
+  // Push data to the canvas. Stale or disconnected -> no lines (fail closed).
+  useEffect(()=>{
+    const ov=overlayRef.current;if(ov)pushData(ov,view,selected);
+  },[view,selected]);
+
+  if(!visible)return null;
+  const s=view.snapshot;
+  const book=view.status==="LIVE"?bookBadge(s):null;
+  const color=BADGE_COLORS[view.status]||"#94a3b8";
+  const prof=view.status==="LIVE"?s?.profile:null;
+  return(
+    <>
+      <div data-testid="e18-live-badge"
+        style={{position:"absolute",top:76,left:60,zIndex:91,padding:"4px 8px",fontSize:11,borderRadius:6,
+          color:"#e2e8f0",background:"rgba(15,23,42,0.88)",border:`1px solid ${color}`,maxWidth:420}}>
+        <span style={{color,fontWeight:700}}>● Engine 18 Liquidity · {BADGE_TEXT[view.status]||view.status}</span>
+        <span style={{color:"#94a3b8"}}> · confirmation only</span>
+        {view.status==="LIVE"&&s?.currentRead?.line?(
+          <div style={{marginTop:2,color:s.currentRead.tone==="WARNING"?"#fbbf24":"#cbd5e1"}}>
+            {s.currentRead.tone==="WARNING"?"⚠ ":""}{s.currentRead.line}
+          </div>):null}
+        {view.status==="LIVE"&&!s?.lines?.length?(
+          <div style={{marginTop:2,color:"#94a3b8"}}>No qualifying lines right now ({String(s?.noLineReason||"").replace(/_/g," ").toLowerCase()})</div>):null}
+        {prof?(
+          <div style={{marginTop:2,color:"#94a3b8"}}>Profile: POC {prof.poc} · VA {prof.val}–{prof.vah}</div>):null}
+        {book?<div style={{marginTop:2,color:"#94a3b8"}}>{book}</div>:null}
+        {view.status==="LIVE"&&s?.time?<div style={{marginTop:2,color:"#64748b"}}>as of {s.time}</div>:null}
+      </div>
+      {selected?(
+        <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
+          <LiquidityLevelCard level={cardLevel(selected)} onClose={()=>setSelected(null)}/>
+        </div>):null}
+    </>
+  );
+}
