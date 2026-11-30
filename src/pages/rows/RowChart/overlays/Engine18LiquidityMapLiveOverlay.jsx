@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from "react";
 import LiquidityLinesOverlay from "../../../engine18/liquidity/LiquidityLinesOverlay";
 import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
-import {buildLineSpecs,collectAirPockets,bookBadge} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -33,7 +34,9 @@ export function cardLevel(level){
 function pushData(ov,view,selected){
   const s=view?.status==="LIVE"?view.snapshot:null;
   const {specs}=buildLineSpecs(s);
-  ov.setData({specs,airPockets:s?collectAirPockets(s):[],zones:[],selectedId:selected?.id??null});
+  const watched=buildWatchedSpecs(s);
+  ov.setData({specs:[...specs,...watched.specs],markers:watched.markers,airPockets:s?collectAirPockets(s):[],zones:[],
+    selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.id):null});
 }
 const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNECTED:"#f87171"};
 const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED:"Disconnected"};
@@ -111,7 +114,9 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
       </div>
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
-          <LiquidityLevelCard level={cardLevel(selected)} onClose={()=>setSelected(null)}/>
+          {selected.kind==="WATCHED"
+            ?<WatchedLevelCard level={selected} onClose={()=>setSelected(null)}/>
+            :<LiquidityLevelCard level={cardLevel(selected)} onClose={()=>setSelected(null)}/>}
         </div>):null}
     </>
   );

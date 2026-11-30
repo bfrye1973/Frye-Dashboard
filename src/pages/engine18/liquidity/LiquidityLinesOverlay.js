@@ -10,7 +10,7 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
   let canvas = document.createElement("canvas");
   Object.assign(canvas.style, { position: "absolute", inset: 0, pointerEvents: "none", zIndex: 14 });
   container.appendChild(canvas);
-  let data = { specs: [], airPockets: [], zones: [], selectedId: null };
+  let data = { specs: [], airPockets: [], zones: [], markers: [], selectedId: null };
   let raf = 0;
 
   const y = (p) => {
@@ -78,6 +78,27 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       ctx.fillRect(lx, yy - 18, tw, 16);
       ctx.fillStyle = s.color;
       ctx.fillText(s.label, lx + 5, yy - 6);
+      ctx.globalAlpha = 1;
+    }
+    drawMarkers(ctx, plotW);
+  }
+
+  function drawMarkers(ctx, plotW) {
+    // Short dotted ticks at the right edge (e.g. a sweep extreme), with a small label.
+    for (const m of data.markers || []) {
+      const yy = y(m.price);
+      if (yy == null) continue;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(plotW - 160, yy);
+      ctx.lineTo(plotW, yy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = m.color;
+      ctx.fillText(`▲ ${m.label}`, plotW - 158, yy - 4);
       ctx.globalAlpha = 1;
     }
   }
