@@ -26,6 +26,7 @@ const ControlsPage = React.lazy(() => import("./pages/redline/ControlsPage"));
 const TraderViewPage = React.lazy(() => import("./pages/traderView/TraderViewPage"));
 // Engine 18 live panel v1 — hidden preview route (not in nav, not on the LIVE chart) until Brian approves.
 const Engine18LivePreviewPage = React.lazy(() => import("./pages/engine18/Engine18LivePreviewPage"));
+const Engine18LiquidityPreviewPage = React.lazy(() => import("./pages/engine18/liquidity/Engine18LiquidityPreviewPage"));
 
 const Engine25FullDashboard = React.lazy(() =>
   import("./pages/engine25/Engine25FullDashboard")
@@ -353,6 +354,11 @@ export default function App() {
             <Route
               path="/engine18-live-preview"
               element={<Engine18LivePreviewPage />}
+            />
+
+            <Route
+              path="/engine18-liquidity-preview"
+              element={<Engine18LiquidityPreviewPage />}
             />
 
             <Route
