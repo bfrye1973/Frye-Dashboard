@@ -1,7 +1,9 @@
 // Engine 18 Liquidity Map — canvas overlay for a lightweight-charts chart (PREVIEW only).
 // Draws: owner zones (read-only), air pockets (light shading), fixed liquidity lines with labels.
 // Lines are drawn at the snapshot's fixed prices; nothing here moves or re-picks them.
-import { COLORS } from "./liquidityIndicatorModel";
+import { COLORS, profileBinAt } from "./liquidityIndicatorModel";
+
+export const PROFILE_WIDTH_FRAC = 0.18;
 
 const FONT = "bold 13px system-ui, -apple-system, Segoe UI, Roboto, Arial";
 const LABEL_H = 20;
@@ -24,7 +26,8 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
   let canvas = document.createElement("canvas");
   Object.assign(canvas.style, { position: "absolute", inset: 0, pointerEvents: "none", zIndex: 14 });
   container.appendChild(canvas);
-  let data = { specs: [], airPockets: [], zones: [], markers: [], selectedId: null };
+  let data = { specs: [], airPockets: [], zones: [], markers: [], selectedId: null, profile: null };
+  let lastPlotW = 0;
   let raf = 0;
 
   const y = (p) => {
@@ -48,6 +51,8 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const plotW = Math.max(1, w - 70); // leave the price scale alone
+    lastPlotW = plotW;
+    drawProfile(ctx, plotW);
 
     // Owner zones (read-only context)
     for (const z of data.zones) {
@@ -108,6 +113,54 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
     drawMarkers(ctx, plotW);
   }
 
+  // Session volume profile: horizontal bars at the right of the price area, behind the lines.
+  // Bar length = volume / max volume; split buy (teal) / sell (red); value area lighter band; POC amber.
+  function drawProfile(ctx, plotW) {
+    const p = data.profile;
+    if (!p) return;
+    const histW = Math.max(60, plotW * PROFILE_WIDTH_FRAC);
+    const x0 = plotW - histW;
+    // value area band + air pockets inside the histogram column
+    if (p.vah != null && p.val != null) {
+      const yt = y(p.vah), yb = y(p.val);
+      if (yt != null && yb != null) { ctx.fillStyle = "rgba(148, 163, 184, 0.07)"; ctx.fillRect(x0, Math.min(yt, yb), histW, Math.abs(yb - yt)); }
+    }
+    for (const a of p.airPockets) {
+      const yt = y(a.hi), yb = y(a.lo);
+      if (yt == null || yb == null) continue;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.fillRect(x0, Math.min(yt, yb), histW, Math.max(1, Math.abs(yb - yt)));
+    }
+    for (const b of p.bins) {
+      if (!(b.volume > 0)) continue;
+      const yt = y(b.price + p.binPts), yb = y(b.price);
+      if (yt == null || yb == null) continue;
+      const top = Math.min(yt, yb), hh = Math.max(1, Math.abs(yb - yt) - (Math.abs(yb - yt) > 3 ? 1 : 0));
+      const len = (b.volume / p.maxVol) * histW;
+      const inVA = p.vah != null && p.val != null && b.price >= p.val && b.price < p.vah;
+      const a = inVA ? 0.42 : 0.24;
+      const split = b.buy + b.sell;
+      const buyLen = split > 0 ? len * (b.buy / split) : len;
+      ctx.fillStyle = `rgba(45, 212, 191, ${a})`;
+      ctx.fillRect(plotW - len, top, buyLen, hh);
+      ctx.fillStyle = `rgba(248, 113, 113, ${a})`;
+      ctx.fillRect(plotW - len + buyLen, top, len - buyLen, hh);
+      if (p.poc != null && b.price === p.poc) {
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.95)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(plotW - len + 0.5, top + 0.5, Math.max(1, len - 1), Math.max(1, hh - 1));
+      }
+    }
+    if (p.poc != null) {
+      const yy = y(p.poc + p.binPts / 2);
+      if (yy != null) {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.95)";
+        ctx.font = "bold 11px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+        ctx.fillText(`POC ${p.poc}`, x0 + 4, yy - 4);
+      }
+    }
+  }
+
   function roundRect(ctx, x, yy, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, yy);
@@ -144,6 +197,8 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
   };
   const ts = chart.timeScale();
   ts.subscribeVisibleLogicalRangeChange?.(schedule);
+  // Vertical (price-scale) changes don't fire the time-scale event; redraw on crosshair moves too.
+  chart.subscribeCrosshairMove?.(schedule);
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
   ro?.observe(container);
 
@@ -169,8 +224,18 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       }
       return best;
     },
+    // Profile bin under a pixel (hover), only inside the histogram column; null otherwise.
+    profileHitTest(px, py) {
+      const p = data.profile;
+      if (!p || !lastPlotW) return null;
+      const histW = Math.max(60, lastPlotW * PROFILE_WIDTH_FRAC);
+      if (px < lastPlotW - histW || px > lastPlotW) return null;
+      const price = priceSeries.coordinateToPrice ? priceSeries.coordinateToPrice(py) : null;
+      return profileBinAt(p, Number(price));
+    },
     destroy() {
       ts.unsubscribeVisibleLogicalRangeChange?.(schedule);
+      chart.unsubscribeCrosshairMove?.(schedule);
       ro?.disconnect();
       canvas?.remove();
       canvas = null;
