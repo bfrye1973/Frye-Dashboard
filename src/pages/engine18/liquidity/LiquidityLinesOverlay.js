@@ -3,7 +3,21 @@
 // Lines are drawn at the snapshot's fixed prices; nothing here moves or re-picks them.
 import { COLORS } from "./liquidityIndicatorModel";
 
-const FONT = "12px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+const FONT = "bold 13px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+const LABEL_H = 20;
+
+// Stack labels so two that would overlap are pushed apart (keeps each near its own line).
+export function layoutLabels(items, h = LABEL_H) {
+  const sorted = [...items].sort((a, b) => a.y - b.y);
+  let prevBottom = -Infinity;
+  for (const it of sorted) {
+    let top = it.y - h - 2;
+    if (top < prevBottom + 2) top = prevBottom + 2;
+    it.top = top;
+    prevBottom = top + h;
+  }
+  return sorted;
+}
 
 export default function LiquidityLinesOverlay({ chart, priceSeries, container }) {
   if (!chart || !priceSeries || !container) return { setData() {}, hitTest() { return null; }, destroy() {} };
@@ -59,6 +73,7 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
 
     // Liquidity lines
     ctx.font = FONT;
+    const labels = [];
     for (const s of data.specs) {
       if (s.hidden) continue;
       const yy = y(s.price);
@@ -72,15 +87,35 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       ctx.lineTo(plotW, yy);
       ctx.stroke();
       ctx.setLineDash([]);
-      const tw = ctx.measureText(s.label).width + 10;
+      ctx.globalAlpha = 1;
+      labels.push({ s, y: yy });
+    }
+    for (const it of layoutLabels(labels)) {
+      const { s } = it;
+      const tw = ctx.measureText(s.label).width + 14;
       const lx = Math.max(4, plotW - tw - 8);
-      ctx.fillStyle = "rgba(10, 14, 22, 0.85)";
-      ctx.fillRect(lx, yy - 18, tw, 16);
+      ctx.globalAlpha = Math.max(0.75, s.alpha);
+      ctx.fillStyle = "rgba(8, 11, 18, 0.88)";
+      roundRect(ctx, lx, it.top, tw, LABEL_H, 5);
+      ctx.fill();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
       ctx.fillStyle = s.color;
-      ctx.fillText(s.label, lx + 5, yy - 6);
+      ctx.fillText(s.label, lx + 7, it.top + 14);
       ctx.globalAlpha = 1;
     }
     drawMarkers(ctx, plotW);
+  }
+
+  function roundRect(ctx, x, yy, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, yy);
+    ctx.arcTo(x + w, yy, x + w, yy + h, r);
+    ctx.arcTo(x + w, yy + h, x, yy + h, r);
+    ctx.arcTo(x, yy + h, x, yy, r);
+    ctx.arcTo(x, yy, x + w, yy, r);
+    ctx.closePath();
   }
 
   function drawMarkers(ctx, plotW) {
@@ -98,7 +133,8 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = m.color;
-      ctx.fillText(`▲ ${m.label}`, plotW - 158, yy - 4);
+      ctx.font = FONT;
+      ctx.fillText(`▲ ${m.label}`, plotW - 158, yy - 5);
       ctx.globalAlpha = 1;
     }
   }
@@ -118,7 +154,7 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
     },
     redraw: schedule,
     // Returns the line nearest to a y pixel (within tolerance), or null.
-    hitTest(py, tol = 7) {
+    hitTest(py, tol = 9) {
       let best = null;
       let bd = Infinity;
       for (const s of data.specs) {

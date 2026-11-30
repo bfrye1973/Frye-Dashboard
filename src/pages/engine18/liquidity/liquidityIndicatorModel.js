@@ -55,6 +55,30 @@ export function lineWidthForStrength(strength) {
   return Math.max(1, Math.min(5, 1 + (s - 1) * 1.5));
 }
 
+// Compact number: 19130 -> "19.1K", 950 -> "950". Non-finite -> null (never invented).
+export function fmtK(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return null;
+  const a = Math.abs(v);
+  if (a >= 1000) return `${(v / 1000).toFixed(a >= 100000 ? 0 : 1)}K`;
+  return String(Math.round(v));
+}
+function fmtDelta(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return null;
+  return `Δ ${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtK(Math.abs(v))}`;
+}
+// Numbers already in a map line's snapshot (defense history), appended only when present.
+export function mapLineNumbers(l) {
+  const hist = Array.isArray(l?.defenseHistory) ? l.defenseHistory : [];
+  const parts = [];
+  const touches = Math.max(0, ...hist.map((h) => Number(h.touches)).filter(Number.isFinite));
+  if (touches > 0) parts.push(`defended ${touches}×`);
+  const sweeps = hist.filter((h) => /SWEEP/i.test(String(h.type || "")) || h.state === "SWEPT_AND_HELD").length;
+  if (sweeps > 0) parts.push(`swept ${sweeps}×`);
+  return parts;
+}
+
 export function buildLineSpecs(snapshot) {
   const lines = Array.isArray(snapshot?.lines) ? snapshot.lines : [];
   const specs = [];
@@ -69,7 +93,7 @@ export function buildLineSpecs(snapshot) {
       price,
       strength: Number(l.strength) || sources.length,
       width: lineWidthForStrength(Number(l.strength) || sources.length),
-      label: `${l.side} ${price} · ${sources.map((s) => SHORT_SOURCE[s] || s.toLowerCase()).join(" + ")}${l.state ? ` · ${humanState(l.state)}` : ""}`,
+      label: [`${l.side} ${price} · ${sources.map((s) => SHORT_SOURCE[s] || s.toLowerCase()).join(" + ")}${l.state ? ` · ${humanState(l.state)}` : ""}`, ...mapLineNumbers(l)].join(" · "),
       ...st,
       level: l,
     });
@@ -162,6 +186,39 @@ const WATCHED_STATE_TEXT = {
 export function watchedStateText(state) {
   return WATCHED_STATE_TEXT[state] || String(state || "").replace(/_/g, " ").toLowerCase();
 }
+// Action numbers for a watched level, from its sweep history only (all of today's sweeps combined).
+export function watchedActionParts(w) {
+  const sweeps = Array.isArray(w?.sweeps) ? w.sweeps : [];
+  const parts = [];
+  const swept = w?.sweepCount == null ? NaN : Number(w.sweepCount);
+  if (Number.isFinite(swept) && swept > 0) parts.push(`swept ${swept}×`);
+  const ext = w?.sweepExtreme == null ? NaN : Number(w.sweepExtreme);
+  if (Number.isFinite(ext)) parts.push(`${w.side === "SUPPORT" ? "low" : "high"} ${ext}`);
+  const a = w?.actionSummary;
+  if (a && a.volPerMin != null) {
+    // Backend-rated totals (all of today's sweeps): rate vs normal, dominant side, absorption hint.
+    parts.push(`vol ${fmtK(a.volume)}`);
+    parts.push(a.xNormal != null ? `${fmtK(a.volPerMin)}/min = ${a.xNormal}× normal${a.tier && a.tier !== "NORMAL" ? ` ${a.tier}` : ""}` : `${fmtK(a.volPerMin)}/min`);
+    if (a.dominant?.side) parts.push(`${a.dominant.side} ${a.dominant.pct}%${a.oneSided ? " one-sided" : ""}`);
+    if (a.delta != null) parts.push(fmtDelta(a.delta));
+    if (a.absorbed) parts.push("absorbed");
+  } else {
+    const flows = sweeps.map((x) => x?.flowWhileBeyond).filter(Boolean);
+    const sum = (k) => {
+      const vals = flows.map((f) => (f[k] == null ? NaN : Number(f[k]))).filter(Number.isFinite);
+      return vals.length ? vals.reduce((x, y) => x + y, 0) : null;
+    };
+    const vol = sum("volume"), buy = sum("buyAtAsk"), sell = sum("sellAtBid");
+    let delta = sum("delta");
+    if (delta == null && buy != null && sell != null) delta = buy - sell;
+    if (vol != null) parts.push(`vol ${fmtK(vol)}`);
+    if (buy != null && sell != null) parts.push(`buy ${fmtK(buy)} / sell ${fmtK(sell)}`);
+    if (delta != null) parts.push(fmtDelta(delta));
+  }
+  const dist = w?.distancePts == null ? NaN : Number(w.distancePts);
+  if ((w?.state === "APPROACHING" || w?.state === "ARMED") && Number.isFinite(dist)) parts.push(`${dist} pts away`);
+  return parts;
+}
 export function buildWatchedSpecs(snapshot) {
   const list = Array.isArray(snapshot?.watchedLevels) ? snapshot.watchedLevels : [];
   const specs = [];
@@ -181,13 +238,21 @@ export function buildWatchedSpecs(snapshot) {
       dash,
       alpha: w.state === "BROKEN_FLIP" ? 0.5 : 1,
       hidden: false,
-      label: `${w.label || w.id} ${price} · ${watchedStateText(w.state)} (${src})${w.restingOrders?.hugeOrderLevel ? " · HUGE ORDER LEVEL" : ""}`,
+      label: [`${w.label || w.id} ${price} · ${watchedStateText(w.state)} (${src})`, ...watchedActionParts(w)].join(" · ") +
+        (w.restingOrders?.hugeOrderLevel ? " · HUGE ORDER LEVEL" : ""),
       level: { ...w, kind: "WATCHED" },
     });
-    const ext = Number(w.sweepExtreme);
+    const ext = w.sweepExtreme == null ? NaN : Number(w.sweepExtreme);
     if (Number.isFinite(ext) && ext !== price) {
       markers.push({ id: `M:${w.id}`, price: ext, color: COLORS.WATCHED, label: `sweep ${w.side === "RESISTANCE" ? "high" : "low"} ${ext}` });
     }
   }
   return { specs, markers };
+}
+
+// Color for a volume tier (plain / yellow / red-bold).
+export function tierStyle(tier) {
+  if (tier === "EXTREME") return { color: "#f87171", fontWeight: 700 };
+  if (tier === "HEAVY") return { color: "#f0b44c", fontWeight: 600 };
+  return {};
 }
