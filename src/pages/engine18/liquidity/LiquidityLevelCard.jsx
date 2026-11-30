@@ -8,7 +8,7 @@ const box = {
   borderRadius: 8,
   padding: "10px 12px",
   color: "#d8deea",
-  fontSize: 13,
+  fontSize: 14,
   lineHeight: 1.45,
   minWidth: 260,
 };

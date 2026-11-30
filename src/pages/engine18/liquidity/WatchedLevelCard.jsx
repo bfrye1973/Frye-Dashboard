@@ -1,6 +1,6 @@
 // Card for one Engine 22 / owner WATCHED level (Engine 18 watched-levels channel). Confirmation only.
 import React from "react";
-import { watchedStateText } from "./liquidityIndicatorModel";
+import { watchedStateText, fmtK, watchedActionParts } from "./liquidityIndicatorModel";
 
 const box = {
   background: "#0f1420",
@@ -8,10 +8,10 @@ const box = {
   borderRadius: 8,
   padding: "10px 12px",
   color: "#d8deea",
-  fontSize: 13,
-  lineHeight: 1.45,
-  minWidth: 280,
-  maxWidth: 420,
+  fontSize: 14,
+  lineHeight: 1.5,
+  minWidth: 320,
+  maxWidth: 560,
 };
 const k = { color: "#8b95a8", marginRight: 6 };
 
@@ -29,6 +29,43 @@ export function sweepLine(s) {
   return `${s.penetratedAt || s.approachedAt || "?"}${s.resolvedAt ? `–${s.resolvedAt}` : ""} ${what}${s.extreme != null ? ` (extreme ${s.extreme})` : ""}${flow}`;
 }
 
+const th = { textAlign: "right", color: "#8b95a8", fontWeight: 500, padding: "2px 6px", fontSize: 12 };
+const td = { textAlign: "right", padding: "2px 6px", fontVariantNumeric: "tabular-nums" };
+function sweepWhat(s) {
+  return s.classification === "SWEEP_RECLAIMED" ? "swept & reclaimed" : s.classification === "ACCEPTED_BEYOND" ? "accepted beyond" : String(s.state || "").replace(/_/g, " ").toLowerCase();
+}
+export function SweepTable({ sweeps }) {
+  const v = (x) => (x == null || !Number.isFinite(Number(x)) ? "–" : x);
+  return (
+    <table style={{ borderCollapse: "collapse", margin: "6px 0", width: "100%" }} data-testid="e18-sweep-table">
+      <thead>
+        <tr>
+          <th style={{ ...th, textAlign: "left" }}>Time</th><th style={{ ...th, textAlign: "left" }}>What</th><th style={th}>Extreme</th>
+          <th style={th}>Sec beyond</th><th style={th}>Volume</th><th style={th}>Buy</th><th style={th}>Sell</th><th style={th}>Δ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sweeps.map((s, i) => {
+          const f = s.flowWhileBeyond || {};
+          const d = Number(f.delta);
+          return (
+            <tr key={i}>
+              <td style={{ ...td, textAlign: "left" }}>{s.penetratedAt || s.approachedAt || "?"}{s.resolvedAt ? `–${s.resolvedAt}` : ""}</td>
+              <td style={{ ...td, textAlign: "left" }}>{sweepWhat(s)}</td>
+              <td style={td}>{v(s.extreme)}</td>
+              <td style={td}>{v(s.secondsBeyond)}</td>
+              <td style={td}>{fmtK(f.volume) ?? "–"}</td>
+              <td style={td}>{fmtK(f.buyAtAsk) ?? "–"}</td>
+              <td style={td}>{fmtK(f.sellAtBid) ?? "–"}</td>
+              <td style={{ ...td, color: d > 0 ? "#34d399" : d < 0 ? "#f87171" : undefined }}>{Number.isFinite(d) ? `${d > 0 ? "+" : ""}${d}` : "–"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 export default function WatchedLevelCard({ level, onClose }) {
   if (!level) return null;
   const sweeps = Array.isArray(level.sweeps) ? level.sweeps : [];
@@ -37,7 +74,7 @@ export default function WatchedLevelCard({ level, onClose }) {
   return (
     <div style={box} data-testid="e18-watched-card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <strong style={{ color: "#c084fc", fontSize: 15 }}>
+        <strong style={{ color: "#c084fc", fontSize: 17 }}>
           {level.label || level.id} {level.price} · {watchedStateText(level.state)}
         </strong>
         {onClose && (
@@ -48,7 +85,12 @@ export default function WatchedLevelCard({ level, onClose }) {
       </div>
       <div><span style={k}>From</span>{level.source}{level.degree ? ` · ${level.degree}` : ""} · {level.side === "RESISTANCE" ? "resistance" : "support"} · watched since {level.armedAt}</div>
       {level.sweepExtreme != null && <div><span style={k}>Sweep extreme</span>{level.sweepExtreme} ({level.sweepCount} sweep{level.sweepCount === 1 ? "" : "s"})</div>}
-      <div><span style={k}>History</span>{sweeps.length ? sweeps.map(sweepLine).join(" · ") : "No touch yet"}</div>
+      {watchedActionParts(level).length > 0 && (
+        <div style={{ fontSize: 15, fontWeight: 600, margin: "4px 0" }} data-testid="e18-watched-totals">
+          {watchedActionParts(level).join(" · ")}
+        </div>
+      )}
+      {sweeps.length ? <SweepTable sweeps={sweeps} /> : <div><span style={k}>History</span>No touch yet</div>}
       {ownerReadings.length > 0 && <div><span style={k}>Your full-body rule</span>{ownerReadings.join(" · ")}</div>}
       <div>
         <span style={k}>Resting orders</span>
