@@ -2751,6 +2751,7 @@ export default function RowChart({
       engine16SubmicroResearch: false,
      engine18LiquidityZones: false,
      engine18LiquidityMap: (()=>{try{return window.localStorage?.getItem("engine18LiquidityMapV1")==="on";}catch{return false;}})(),
+     engine18ZoneCards: (()=>{try{return window.localStorage?.getItem("engine18ZoneCardsV1")!=="off";}catch{return true;}})(),
     fibSubminute: false,
     fibSubmicroScenario: "option1",
     fibSubminuteScenario: "wick",
@@ -2819,6 +2820,7 @@ export default function RowChart({
     traderViewPanel: state.traderViewPanel,
     engine18LiquidityZones: state.engine18LiquidityZones,
     engine18LiquidityMap: state.engine18LiquidityMap,
+    engine18ZoneCards: state.engine18ZoneCards,
 
     showPremarketFibs: state.showPremarketFibs,
 
@@ -3034,6 +3036,7 @@ export default function RowChart({
             visible={!!state.engine18LiquidityMap && normalizeSymbol(state.symbol)==="ES"}
             chart={chartRef.current}
             priceSeries={seriesRef.current}
+            showZones={state.engine18ZoneCards!==false}
           />
 
           <Engine16SubmicroResearchOverlay

@@ -239,6 +239,7 @@ export default function IndicatorsToolbar({
   traderViewPanel = true,
   engine18LiquidityZones = false,
   engine18LiquidityMap = false,
+  engine18ZoneCards = true,
   
   showPremarketFibs = false,
 
@@ -423,6 +424,14 @@ export default function IndicatorsToolbar({
                     onChange?.({engine18LiquidityMap:on});}}/>
                 Liquidity Map (Rithmic · live test)
               </label>
+              {engine18LiquidityMap?(
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:18}}>
+                <input type="checkbox" checked={!!engine18ZoneCards}
+                  onChange={e=>{const on=e.target.checked;
+                    try{window.localStorage?.setItem("engine18ZoneCardsV1",on?"on":"off");}catch{}
+                    onChange?.({engine18ZoneCards:on});}}/>
+                Zone cards (Zone Watcher)
+              </label>):null}
               <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
                 Fixed liquidity lines from the Engine 18 live worker (trades + best bid/ask; order book later).
                 Click a line for its card. Confirmation only — never buy/sell.

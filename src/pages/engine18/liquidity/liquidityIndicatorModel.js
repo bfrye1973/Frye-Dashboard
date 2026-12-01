@@ -18,6 +18,7 @@ export const COLORS = {
   OWNER_NEG: "rgba(0, 200, 120, 0.12)",
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
   WATCHED: "rgba(192, 132, 252, 1)",
+  ZONE_MID: "rgba(56, 189, 248, 1)",
 };
 
 // Line styles by level state (master plan §6d display rules).
@@ -289,4 +290,40 @@ export function buildProfileSpec(snapshot) {
 export function profileBinAt(spec, price) {
   if (!spec || !Number.isFinite(price)) return null;
   return spec.bins.find((b) => price >= b.price && price < b.price + spec.binPts) || null;
+}
+
+// Zone Watcher (backend #486/#489): one compact label + thin dashed midline per owner NEG zone card.
+// Only real snapshot fields are shown; missing fields are omitted. Owner zones are read-only.
+const voteShort = (v) => (v ? String(v).split("/")[0] : null);
+export function zoneLabel(c) {
+  const parts = [`NEG ${c.lo}–${c.hi}`, `mid ${c.mid}`];
+  if (c.sizeClass) parts.push(c.sizeClass);
+  const mv = voteShort(c.edges?.mid?.vote);
+  if (mv) parts.push(mv);
+  if (c.tests?.xNormal != null) parts.push(`vol ${c.tests.xNormal}×`);
+  if (c.tests?.buyPct != null && c.tests?.sellPct != null)
+    parts.push(c.tests.buyPct >= c.tests.sellPct ? `buyers ${c.tests.buyPct}%` : `sellers ${c.tests.sellPct}%`);
+  return (Array.isArray(c.spacingWarning) && c.spacingWarning.length ? "⚠ " : "") + parts.join(" · ");
+}
+export function buildZoneSpecs(snapshot) {
+  const neg = Array.isArray(snapshot?.zones?.neg) ? snapshot.zones.neg : [];
+  const specs = [];
+  for (const c of neg) {
+    const mid = Number(c?.mid);
+    if (!Number.isFinite(mid)) continue;
+    specs.push({
+      id: `Z:${c.id}`,
+      kind: "ZONE",
+      side: c.position === "BELOW" ? "RESISTANCE" : "SUPPORT",
+      price: mid,
+      width: 1,
+      color: COLORS.ZONE_MID,
+      dash: [4, 4],
+      alpha: 0.85,
+      hidden: false,
+      label: zoneLabel(c),
+      level: { ...c, kind: "ZONE" },
+    });
+  }
+  return specs;
 }

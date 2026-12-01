@@ -2,7 +2,8 @@ import React,{useEffect,useRef,useState} from "react";
 import LiquidityLinesOverlay from "../../../engine18/liquidity/LiquidityLinesOverlay";
 import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import ZoneCard from "../../../engine18/liquidity/ZoneCard";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -33,24 +34,26 @@ export function cardLevel(level){
   return Array.isArray(f)?{...level,currentFlowRead:f.length?{read:f.map(x=>x.read).join(" · ")}:null}:level;
 }
 
-function pushData(ov,view,selected){
+function pushData(ov,view,selected,showZones=true){
   const s=view?.status==="LIVE"?view.snapshot:null;
   const {specs}=buildLineSpecs(s);
   const watched=buildWatchedSpecs(s);
-  ov.setData({specs:[...specs,...watched.specs],markers:watched.markers,airPockets:s?collectAirPockets(s):[],zones:[],
+  const zoneSpecs=showZones&&s?buildZoneSpecs(s):[];
+  ov.setData({specs:[...specs,...watched.specs,...zoneSpecs],markers:watched.markers,airPockets:s?collectAirPockets(s):[],zones:[],
     profile:s?buildProfileSpec(s):null,
-    selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.id):null});
+    selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.id):null});
 }
 const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNECTED:"#f87171"};
 const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED:"Disconnected"};
 
-export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl}){
+export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl,showZones=true}){
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
   const selRef=useRef(selected);selRef.current=selected;
+  const zonesRef=useRef(showZones);zonesRef.current=showZones;
 
   // Poll the read-only endpoint while visible.
   useEffect(()=>{
@@ -78,7 +81,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
     if(!host)return;
     const ov=LiquidityLinesOverlay({chart,priceSeries,container:host});
     overlayRef.current=ov;
-    pushData(ov,viewRef.current,selRef.current);
+    pushData(ov,viewRef.current,selRef.current,zonesRef.current);
     const onClick=e=>{
       const rect=host.getBoundingClientRect();
       const hit=ov.hitTest(e.clientY-rect.top);
@@ -99,8 +102,8 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
 
   // Push data to the canvas. Stale or disconnected -> no lines (fail closed).
   useEffect(()=>{
-    const ov=overlayRef.current;if(ov)pushData(ov,view,selected);
-  },[view,selected]);
+    const ov=overlayRef.current;if(ov)pushData(ov,view,selected,showZones);
+  },[view,selected,showZones]);
 
   if(!visible)return null;
   const s=view.snapshot;
@@ -133,7 +136,9 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
         </div>):null}
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
-          {selected.kind==="WATCHED"
+          {selected.kind==="ZONE"
+            ?<ZoneCard zone={selected} onClose={()=>setSelected(null)}/>
+            :selected.kind==="WATCHED"
             ?<WatchedLevelCard level={selected} onClose={()=>setSelected(null)}/>
             :<LiquidityLevelCard level={cardLevel(selected)} onClose={()=>setSelected(null)}/>}
         </div>):null}
