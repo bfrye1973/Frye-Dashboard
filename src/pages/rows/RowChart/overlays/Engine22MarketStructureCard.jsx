@@ -172,15 +172,18 @@ function Engine22TargetGrid({ title, levels }) {
             typeof level.touchEvidenceType === "string";
           const verified = level.status === "TOUCHED" &&
             level.touchEvidence?.verified === true;
-          const pending = !ownerObserved && !observedTouch && !verified;
-          const color = pending ? "#fbbf24" : "#86efac";
+          // A12: a locked W2 level reached below the W2 low after W2 is a count break (red), never green.
+          const countBreak = level.status === "BELOW_W2_LOW" || level.status === "LIVE_BELOW_W2_LOW";
+          const pending = !ownerObserved && !observedTouch && !verified && !countBreak;
+          const color = countBreak ? "#fca5a5" : pending ? "#fbbf24" : "#86efac";
           return (
             <div
               key={`${level.key || level.label || "level"}-${index}`}
               style={{
-                border: pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
+                // A12: the level nearest to the live price is highlighted (blue frame).
+                border: level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
                 borderRadius: 8,
-                background: pending ? "#19150b" : "#081509",
+                background: countBreak ? "#1b1013" : pending ? "#19150b" : "#081509",
                 padding: "5px 6px",
                 minWidth: 0,
               }}
@@ -193,8 +196,12 @@ function Engine22TargetGrid({ title, levels }) {
               </div>
               {pending ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>WATCH</div> : null}
               {ownerObserved ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · OWNER CHART</div> : null}
-              {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}</div> : null}
+              {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "OWNER_W2_LOW_ANCHOR" ? "TOUCHED · W2 (OWNER W2 LOW)" :
+                level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}
+                {level.touchPhase === "W3_PULLBACK" ? " · W3 PULLBACK" : ""}</div> : null}
+              {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>{level.status === "LIVE_BELOW_W2_LOW" ? "BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)" : "BELOW W2 LOW · COUNT BREAK"}</div> : null}
               {verified ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
+              {level.nearest === true ? <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>NEAREST TO PRICE</div> : null}
             </div>
           );
         })}
@@ -1135,7 +1142,6 @@ export default function Engine22MarketStructureCard({
           {label:"Reference",value:Number.isFinite(ca.structuralReference)?wavePrice(ca.structuralReference)+" — STRUCTURAL REFERENCE":"NOT SET"},
           {label:"Targets",value:"NONE — W3 TARGETS WITHDRAWN UNTIL THE RECOUNT"},
           {label:"Next",value:"OWNER TO MARK THE RECOUNT"},
-          ...watchRow,
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:[],
         rules:["The owner confirmed this "+label+" count is invalid; nothing is projected until the recount."]
@@ -1145,19 +1151,32 @@ export default function Engine22MarketStructureCard({
       const w2ok=w.w2Low&&Number.isFinite(w.w2Low.price)&&typeof w.w2Low.dateAz==="string";
       const tag=ownerTag(w.w2CompletedOwnerDecisionDate);
       const ratios=(w.levels||[]).map(l=>Number(l?.ratio)).filter(Number.isFinite).map(r=>r.toFixed(3));
-      const own={key:"own",title:"W3 UP — EXTENSION TARGETS (NOT W3 END)",levels:w.levels||[]};
+      // A12: both maps of the Engine 22 method when the backend sends them (locked W2 retracement +
+      // provisional W3 extension), each ordered by price (high to low), nearest to the live price highlighted.
+      const dual=Array.isArray(w.retracementLevels)&&w.retracementLevels.length>0;
+      // Review F1: only a real live price (finite number > 0) is used; nearest among the rendered levels only.
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const rendered=l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0;
+      const byPrice=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>b.price-a.price);
+      const all=dual?[...(w.levels||[]),...w.retracementLevels].filter(rendered):[];
+      const nearest=livePrice!==null&&all.length?all.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const mark=ls=>byPrice(ls).map(l=>l===nearest?{...l,nearest:true}:l);
+      const own=dual?{key:"own",title:"W3 EXTENSION (PROVISIONAL)",levels:mark(w.levels)}:{key:"own",title:"W3 UP — EXTENSION TARGETS (NOT W3 END)",levels:w.levels||[]};
+      const ret=dual?[{key:"ret",title:"W2 RETRACEMENT (LOCKED)",levels:mark(w.retracementLevels)}]:[];
       return {
         degree,label,active:true,direction:"UP",badge:alt?(alt.kind==="NESTING"?"W3 DONE?":"COUNT BROKEN?"):"W3 UP",hideLegacyFib:true,
         subtitle:"Owner"+(tag?tag.replace(" (OWNER","").replace(")",""):"")+" — W2 complete, W3 up developing, research only",
         headline:alt?(alt.kind==="NESTING"?`${degree.toUpperCase()} W3 COMPLETE? — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:`${degree.toUpperCase()} W3 COUNT INVALIDATED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`):
           w2ok?`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)}${tag}`:`${degree.toUpperCase()} W3 UP — W2 LOW DATA INCOMPLETE`,
         fibTitle:own.title,
-        ...(altGroups.length?{fibGroups:[own,...altGroups]}:{}),
+        ...(altGroups.length||ret.length?{fibGroups:[own,...ret,...altGroups]}:{}),
         rows:[
           {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
           {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
           {label:"W2 low",value:w2ok?at(w.w2Low)+" — W2 COMPLETE"+tag:"W2 LOW DATA INCOMPLETE — CHECK OWNER ANCHORS"},
-          {label:"Method",value:"W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
+          {label:"Method",value:dual?"W2 RETRACEMENT FROM W1 HIGH (LOCKED) + W3 EXTENSION FROM W2 LOW, W1 "+wavePrice(w.w1.length)+" PTS × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")+"; NEAR LEVELS 0.382 / 0.500 / 0.618":
+            "W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
           {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
           ...altRows,
           ...confirmRow,

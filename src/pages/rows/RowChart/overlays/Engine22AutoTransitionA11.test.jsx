@@ -124,3 +124,72 @@ test("owner-confirmed W2_EXTENDING: W2-developing view keeps the watch levels 71
   for(const t of ["SUBMICRO W2 EXTENDING (OWNER 12/02) — W3 NOT STARTED","W2 EXTENDING — OWNER WATCH LEVELS","0.618 7133.25 / 0.786 7077.00","BELOW 7005.25 (W1 ORIGIN)",
     "SUBMICRO W2 DOWN — RETRACEMENT SUPPORT (NOT W2 END)"]) expect(html).toContain(t);
 });
+
+test("A12 dual Fib maps: W2 RETRACEMENT (LOCKED) + W3 EXTENSION (PROVISIONAL), ordered by price, nearest highlighted",()=>{
+  const L=(prices,ratios,prefix,type)=>prices.map((price,i)=>({key:prefix+i,ratio:ratios[i],label:ratios[i].toFixed(3),price,status:"WATCH",levelType:type}));
+  const ext=L([7141.5,7190.5,7239.25,7398,7511,7654.5,7813.25],[.382,.5,.618,1,1.272,1.618,2],"e","W3_UP_EXTENSION_PROVISIONAL");
+  const ret=L([7216.25,7155.5,7106.75,7057.75,6987.75],[.236,.382,.5,.618,.786],"r","W2_RETRACEMENT_LOCKED");
+  ext[3]={...ext[3],status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"ES_10M_COMPLETED_OHLC"};
+  const m=w3("micro",6899,M,{w1:{low:{price:6899,dateAz:"2026-11-20",timeAz:null},high:{price:7314.25,dateAz:"2026-11-23",timeAz:"08:30"},length:415.25},
+    w2Low:{price:6982.75,dateAz:"2026-11-25",timeAz:"07:30"},levels:ext,retracementLevels:ret,structuralReference:6982.75,earlyWarning:null});
+  const html=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{currentPrice:7380,ownerNov29LowerDegree:{...pack(m,w3("submicro",7005.25,S)),submicro:undefined},degrees:{}}}/>).toUpperCase();
+  for(const t of ["W3 EXTENSION (PROVISIONAL)","W2 RETRACEMENT (LOCKED)","NEAR LEVELS 0.382 / 0.500 / 0.618","NEAREST TO PRICE"]) expect(html).toContain(t);
+  // Ordered by price high -> low inside each group.
+  const at=s=>html.indexOf(s);
+  expect(at("7813.25")).toBeLessThan(at("7654.50"));
+  expect(at("7654.50")).toBeLessThan(at("7141.50"));
+  expect(at("7216.25")).toBeLessThan(at("6987.75"));
+  // Nearest to 7380 is 7398.00: exactly one highlight, next to it.
+  expect(html.split("NEAREST TO PRICE").length-1).toBe(1);
+  const i=at("NEAREST TO PRICE");
+  expect(html.lastIndexOf("7398.00",i)).toBeGreaterThan(html.lastIndexOf("7239.25",i));
+  expect(html.slice(html.lastIndexOf("7398.00",i),i)).not.toContain("7511.00");
+});
+
+test("COUNT_INVALID card hides the watch row",()=>{
+  const ci={alternateType:"COUNT_INVALID",label:"Micro count invalid",decidedOn:"2026-12-02",structuralReference:6899,watchLevels:[],recountPending:true,noExecution:true};
+  const m=w3("micro",6982.75,M,{transitionState:"CONFIRMED",ownerCountStatus:"INVALIDATED_CONFIRMED",confirmedAlternate:ci,levels:[],structuralReference:6899,watching:false,watchStatus:"NO_KILL_RULE_REGISTERED"});
+  const html=render(pack(m,w3("submicro",7005.25,S)));
+  expect(html).toContain("COUNT INVALID (OWNER 12/02) — RECOUNT PENDING");
+  expect(html).not.toContain("NOT WATCHED");
+});
+
+describe("A12 review fixes",()=>{
+  const L=(prices,ratios,prefix)=>prices.map((price,i)=>({key:prefix+i,ratio:ratios[i],label:ratios[i].toFixed(3),price,status:"WATCH"}));
+  const card=(cp,extra={})=>{
+    const ret=L([7216.25,7155.5,7106.75,7057.75,6987.75],[.236,.382,.5,.618,.786],"r").map(l=>({...l,status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"OWNER_W2_LOW_ANCHOR",touchPhase:"W2"}));
+    const m=w3("micro",6899,M,{w1:{low:{price:6899,dateAz:"2026-11-20",timeAz:null},high:{price:7314.25,dateAz:"2026-11-23",timeAz:"08:30"},length:415.25},
+      w2Low:{price:6982.75,dateAz:"2026-11-25",timeAz:"07:30"},levels:L([7141.5,7190.5,7239.25,7398,7511,7654.5,7813.25],[.382,.5,.618,1,1.272,1.618,2],"e"),
+      retracementLevels:ret,structuralReference:6982.75,earlyWarning:null,...extra});
+    return renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+      degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{currentPrice:cp,ownerNov29LowerDegree:{...pack(m,null),submicro:undefined},degrees:{}}}/>).toUpperCase();
+  };
+  test("F1: a null or empty-string price highlights nothing (6987.75 is never picked as 'nearest to 0')",()=>{
+    for(const cp of [null,"",undefined,0,-5,"7380",NaN]) expect(card(cp).includes("NEAREST TO PRICE")).toBe(false);
+    expect(card(7380).split("NEAREST TO PRICE").length-1).toBe(1);
+  });
+  test("F1: nearest is picked among rendered levels only",()=>{
+    const html=card(7000,{retracementLevels:[{key:"bad",ratio:.786,label:"0.786",price:null,status:"WATCH"},{key:"r618",ratio:.618,label:"0.618",price:7057.75,status:"WATCH"}]});
+    const i=html.indexOf("NEAREST TO PRICE");
+    expect(i).toBeGreaterThan(-1);
+    expect(html.lastIndexOf("7057.75",i)).toBeGreaterThan(-1);
+  });
+  test("owner W2-anchor touches, W3 pullbacks and count breaks are labeled",()=>{
+    const html=card(7380);
+    expect(html).toContain("TOUCHED · W2 (OWNER W2 LOW)");
+    const brk=card(7380,{retracementLevels:[{key:"r382",ratio:.382,label:"0.382",price:7212.5,status:"BELOW_W2_LOW",countBreak:true},
+      {key:"r236",ratio:.236,label:"0.236",price:7261.5,status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"ES_10M_COMPLETED_OHLC",touchPhase:"W3_PULLBACK"}]});
+    expect(brk).toContain("BELOW W2 LOW · COUNT BREAK");
+    expect(brk).toContain("TOUCHED · ES PRICE · W3 PULLBACK");
+  });
+});
+
+test("A12 re-review: a live-quote break is labeled separately from a closed-bar count break",()=>{
+  const m=w3("micro",6899,M,{retracementLevels:[{key:"r382",ratio:.382,label:"0.382",price:7212.5,status:"LIVE_BELOW_W2_LOW",countBreak:true}],
+    levels:[{key:"e382",ratio:.382,label:"0.382",price:7141.5,status:"WATCH"}]});
+  const html=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{currentPrice:7205,ownerNov29LowerDegree:{...pack(m,null),submicro:undefined},degrees:{}}}/>).toUpperCase();
+  expect(html).toContain("BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)");
+  expect(html).not.toContain("COUNT BREAK");
+});
