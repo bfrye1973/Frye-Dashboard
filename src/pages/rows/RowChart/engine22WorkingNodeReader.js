@@ -24,6 +24,8 @@ export function validatedEngine22WorkingNodeAnchors(packet,degree){
     if(n.degree!==degree||n.approvalStatus!=="RESEARCH" ||
        n.selectedForResearchDisplay!==true||
        !(n.sourcePath?.startsWith("currentWavelength.degrees."+degree+".")||
+         // A11: owner-approved Micro/Submicro W3 UP count (W1 low/high, W2 low).
+         (["micro","submicro"].includes(degree)&&n.sourcePath==="currentWavelength.ownerNov29LowerDegree."+degree)||
          (["primary","intermediate","minor"].includes(degree)&&n.sourcePath==="degreeStates."+degree))||
        typeof n.nodeId!=="string"||!n.nodeId||
        typeof n.modelVersion!=="string"||!n.modelVersion||
