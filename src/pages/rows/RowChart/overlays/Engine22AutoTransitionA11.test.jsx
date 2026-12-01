@@ -154,3 +154,33 @@ test("COUNT_INVALID card hides the watch row",()=>{
   expect(html).toContain("COUNT INVALID (OWNER 12/02) — RECOUNT PENDING");
   expect(html).not.toContain("NOT WATCHED");
 });
+
+describe("A12 review fixes",()=>{
+  const L=(prices,ratios,prefix)=>prices.map((price,i)=>({key:prefix+i,ratio:ratios[i],label:ratios[i].toFixed(3),price,status:"WATCH"}));
+  const card=(cp,extra={})=>{
+    const ret=L([7216.25,7155.5,7106.75,7057.75,6987.75],[.236,.382,.5,.618,.786],"r").map(l=>({...l,status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"OWNER_W2_LOW_ANCHOR",touchPhase:"W2"}));
+    const m=w3("micro",6899,M,{w1:{low:{price:6899,dateAz:"2026-11-20",timeAz:null},high:{price:7314.25,dateAz:"2026-11-23",timeAz:"08:30"},length:415.25},
+      w2Low:{price:6982.75,dateAz:"2026-11-25",timeAz:"07:30"},levels:L([7141.5,7190.5,7239.25,7398,7511,7654.5,7813.25],[.382,.5,.618,1,1.272,1.618,2],"e"),
+      retracementLevels:ret,structuralReference:6982.75,earlyWarning:null,...extra});
+    return renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+      degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{currentPrice:cp,ownerNov29LowerDegree:{...pack(m,null),submicro:undefined},degrees:{}}}/>).toUpperCase();
+  };
+  test("F1: a null or empty-string price highlights nothing (6987.75 is never picked as 'nearest to 0')",()=>{
+    for(const cp of [null,"",undefined,0,-5,"7380",NaN]) expect(card(cp).includes("NEAREST TO PRICE")).toBe(false);
+    expect(card(7380).split("NEAREST TO PRICE").length-1).toBe(1);
+  });
+  test("F1: nearest is picked among rendered levels only",()=>{
+    const html=card(7000,{retracementLevels:[{key:"bad",ratio:.786,label:"0.786",price:null,status:"WATCH"},{key:"r618",ratio:.618,label:"0.618",price:7057.75,status:"WATCH"}]});
+    const i=html.indexOf("NEAREST TO PRICE");
+    expect(i).toBeGreaterThan(-1);
+    expect(html.lastIndexOf("7057.75",i)).toBeGreaterThan(-1);
+  });
+  test("owner W2-anchor touches, W3 pullbacks and count breaks are labeled",()=>{
+    const html=card(7380);
+    expect(html).toContain("TOUCHED · W2 (OWNER W2 LOW)");
+    const brk=card(7380,{retracementLevels:[{key:"r382",ratio:.382,label:"0.382",price:7212.5,status:"BELOW_W2_LOW",countBreak:true},
+      {key:"r236",ratio:.236,label:"0.236",price:7261.5,status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"ES_10M_COMPLETED_OHLC",touchPhase:"W3_PULLBACK"}]});
+    expect(brk).toContain("BELOW W2 LOW · COUNT BREAK");
+    expect(brk).toContain("TOUCHED · ES PRICE · W3 PULLBACK");
+  });
+});

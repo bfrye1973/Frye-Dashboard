@@ -172,16 +172,18 @@ function Engine22TargetGrid({ title, levels }) {
             typeof level.touchEvidenceType === "string";
           const verified = level.status === "TOUCHED" &&
             level.touchEvidence?.verified === true;
-          const pending = !ownerObserved && !observedTouch && !verified;
-          const color = pending ? "#fbbf24" : "#86efac";
+          // A12: a locked W2 level reached below the W2 low after W2 is a count break (red), never green.
+          const countBreak = level.status === "BELOW_W2_LOW";
+          const pending = !ownerObserved && !observedTouch && !verified && !countBreak;
+          const color = countBreak ? "#fca5a5" : pending ? "#fbbf24" : "#86efac";
           return (
             <div
               key={`${level.key || level.label || "level"}-${index}`}
               style={{
                 // A12: the level nearest to the live price is highlighted (blue frame).
-                border: level.nearest === true ? "2px solid #60a5fa" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
+                border: level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
                 borderRadius: 8,
-                background: pending ? "#19150b" : "#081509",
+                background: countBreak ? "#1b1013" : pending ? "#19150b" : "#081509",
                 padding: "5px 6px",
                 minWidth: 0,
               }}
@@ -194,7 +196,10 @@ function Engine22TargetGrid({ title, levels }) {
               </div>
               {pending ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>WATCH</div> : null}
               {ownerObserved ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · OWNER CHART</div> : null}
-              {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}</div> : null}
+              {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "OWNER_W2_LOW_ANCHOR" ? "TOUCHED · W2 (OWNER W2 LOW)" :
+                level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}
+                {level.touchPhase === "W3_PULLBACK" ? " · W3 PULLBACK" : ""}</div> : null}
+              {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>BELOW W2 LOW · COUNT BREAK</div> : null}
               {verified ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
               {level.nearest === true ? <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>NEAREST TO PRICE</div> : null}
             </div>
@@ -1149,10 +1154,13 @@ export default function Engine22MarketStructureCard({
       // A12: both maps of the Engine 22 method when the backend sends them (locked W2 retracement +
       // provisional W3 extension), each ordered by price (high to low), nearest to the live price highlighted.
       const dual=Array.isArray(w.retracementLevels)&&w.retracementLevels.length>0;
-      const livePrice=Number(currentWavelength?.currentPrice);
-      const byPrice=ls=>[...(ls||[])].filter(l=>Number.isFinite(Number(l?.price))).sort((a,b)=>Number(b.price)-Number(a.price));
-      const all=dual?[...(w.levels||[]),...w.retracementLevels]:[];
-      const nearest=Number.isFinite(livePrice)&&all.length?all.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      // Review F1: only a real live price (finite number > 0) is used; nearest among the rendered levels only.
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const rendered=l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0;
+      const byPrice=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>b.price-a.price);
+      const all=dual?[...(w.levels||[]),...w.retracementLevels].filter(rendered):[];
+      const nearest=livePrice!==null&&all.length?all.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
       const mark=ls=>byPrice(ls).map(l=>l===nearest?{...l,nearest:true}:l);
       const own=dual?{key:"own",title:"W3 EXTENSION (PROVISIONAL)",levels:mark(w.levels)}:{key:"own",title:"W3 UP — EXTENSION TARGETS (NOT W3 END)",levels:w.levels||[]};
       const ret=dual?[{key:"ret",title:"W2 RETRACEMENT (LOCKED)",levels:mark(w.retracementLevels)}]:[];
