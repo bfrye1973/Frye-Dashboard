@@ -3,7 +3,8 @@ import LiquidityLinesOverlay from "../../../engine18/liquidity/LiquidityLinesOve
 import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -34,26 +35,32 @@ export function cardLevel(level){
   return Array.isArray(f)?{...level,currentFlowRead:f.length?{read:f.map(x=>x.read).join(" · ")}:null}:level;
 }
 
-function pushData(ov,view,selected,showZones=true){
+// opts: showMap (liquidity lines/profile), showZones (owner zone cards), zoneMode NEAR|ALL,
+// showFinder (Zone Finder AI proposals), finderMode NEAR|ALL.
+function pushData(ov,view,selected,opts={}){
+  const {showMap=true,showZones=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR"}=opts;
   const s=view?.status==="LIVE"?view.snapshot:null;
-  const {specs}=buildLineSpecs(s);
-  const watched=buildWatchedSpecs(s);
-  const zoneSpecs=showZones&&s?buildZoneSpecs(s):[];
-  ov.setData({specs:[...specs,...watched.specs,...zoneSpecs],markers:watched.markers,airPockets:s?collectAirPockets(s):[],zones:[],
-    profile:s?buildProfileSpec(s):null,
-    selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.id):null});
+  const {specs}=showMap?buildLineSpecs(s):{specs:[]};
+  const watched=showMap?buildWatchedSpecs(s):{specs:[],markers:[]};
+  const zoneSpecs=showMap&&showZones&&s?buildZoneSpecs(s,{mode:zoneMode}):[];
+  const finderSpecs=showFinder&&s?buildZoneFinderSpecs(s,{mode:finderMode}):[];
+  ov.setData({specs:[...specs,...watched.specs,...zoneSpecs,...finderSpecs],markers:watched.markers,airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
+    profile:showMap&&s?buildProfileSpec(s):null,
+    selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.kind==="ZONE_FINDER"?`F:${selected.id}`:selected.id):null});
 }
 const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNECTED:"#f87171"};
 const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED:"Disconnected"};
 
-export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl,showZones=true}){
+export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl,showZones=true,
+  showMap=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR"}){
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
   const selRef=useRef(selected);selRef.current=selected;
-  const zonesRef=useRef(showZones);zonesRef.current=showZones;
+  const opts={showMap,showZones,zoneMode,showFinder,finderMode};
+  const optsRef=useRef(opts);optsRef.current=opts;
 
   // Poll the read-only endpoint while visible.
   useEffect(()=>{
@@ -81,7 +88,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
     if(!host)return;
     const ov=LiquidityLinesOverlay({chart,priceSeries,container:host});
     overlayRef.current=ov;
-    pushData(ov,viewRef.current,selRef.current,zonesRef.current);
+    pushData(ov,viewRef.current,selRef.current,optsRef.current);
     const onClick=e=>{
       const rect=host.getBoundingClientRect();
       const hit=ov.hitTest(e.clientY-rect.top);
@@ -102,8 +109,8 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
 
   // Push data to the canvas. Stale or disconnected -> no lines (fail closed).
   useEffect(()=>{
-    const ov=overlayRef.current;if(ov)pushData(ov,view,selected,showZones);
-  },[view,selected,showZones]);
+    const ov=overlayRef.current;if(ov)pushData(ov,view,selected,optsRef.current);
+  },[view,selected,showMap,showZones,zoneMode,showFinder,finderMode]);
 
   if(!visible)return null;
   const s=view.snapshot;
@@ -136,7 +143,9 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
         </div>):null}
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
-          {selected.kind==="ZONE"
+          {selected.kind==="ZONE_FINDER"
+            ?<ZoneFinderCard zone={selected} onClose={()=>setSelected(null)}/>
+            :selected.kind==="ZONE"
             ?<ZoneCard zone={selected} onClose={()=>setSelected(null)}/>
             :selected.kind==="WATCHED"
             ?<WatchedLevelCard level={selected} onClose={()=>setSelected(null)}/>
