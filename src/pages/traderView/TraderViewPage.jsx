@@ -53,6 +53,7 @@ function factValue(section, label) {
 
 function verdictClass(state) {
   if (state === "PAPER_ALLOWED") return "tv-verdict--allowed";
+  if (state === "IN_TRADE") return "tv-verdict--intrade";
   if (state === "NO_TRADE") return "tv-verdict--no";
   return "tv-verdict--unknown";
 }
@@ -270,7 +271,7 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
         </div>
 
         <div className={`tv-verdict ${verdictClass(verdict.state)}`} data-testid="verdict">
-          <span aria-hidden="true">{verdict.state === "PAPER_ALLOWED" ? "✓" : "⊗"}</span>
+          <span aria-hidden="true">{verdict.state === "PAPER_ALLOWED" || verdict.state === "IN_TRADE" ? "✓" : "⊗"}</span>
           <div>
             <div className="tv-verdict-label">{verdict.label || "VERDICT UNAVAILABLE"}</div>
             <div className="tv-verdict-sub">{verdict.plainEnglish || `Source: ${verdict.source || "Engine 6"}`}</div>
@@ -307,7 +308,7 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
           <div className="tv-rightnow-text">{data.rightNow?.plainEnglish || "No summary available."}</div>
         </TraderSection>
 
-        <TraderSection eyebrow="What turns this into a trade">
+        <TraderSection eyebrow={data.checklistTitle || "What turns this into a trade"}>
           <ol className="tv-checklist">
             {(data.checklist || []).map((c) => (
               <li key={c.step} className={`tv-check ${c.done ? "tv-check--done" : ""}`} data-done={c.done ? "1" : "0"}>

@@ -85,6 +85,7 @@
 .tv-verdict-sub { font-size: 12px; color: var(--tv-muted); }
 .tv-verdict--no { color: var(--tv-blocked); background: var(--tv-blocked-bg); border-color: var(--tv-blocked-border); }
 .tv-verdict--allowed { color: var(--tv-allowed); background: var(--tv-allowed-bg); border-color: var(--tv-allowed-border); }
+.tv-verdict--intrade { color: var(--tv-allowed); background: var(--tv-allowed-bg); border-color: var(--tv-allowed-border); }
 .tv-verdict--unknown { color: var(--tv-info); background: var(--tv-info-bg); border-color: var(--tv-info-border); }
 
 .tv-dir--bullish { color: var(--tv-allowed); }
@@ -120,6 +121,7 @@
 }
 .tv-chip--READY { color: var(--tv-ready); background: var(--tv-ready-bg); border-color: var(--tv-ready-border); }
 .tv-chip--WAITING { color: var(--tv-waiting); background: var(--tv-waiting-bg); border-color: var(--tv-waiting-border); }
+.tv-chip--STAND_DOWN { color: #93c5fd; background: #0b1e3a; border-color: #1d4ed8; }
 .tv-chip--BLOCKED { color: var(--tv-blocked); background: var(--tv-blocked-bg); border-color: var(--tv-blocked-border); }
 .tv-chip--INFO,
 .tv-chip--UNAVAILABLE { color: var(--tv-info); background: var(--tv-info-bg); border-color: var(--tv-info-border); }
