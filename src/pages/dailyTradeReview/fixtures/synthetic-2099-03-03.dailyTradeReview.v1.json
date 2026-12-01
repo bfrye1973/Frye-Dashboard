@@ -1,0 +1,630 @@
+{
+ "ok": true,
+ "schema": "engine28.dailyTradeReview.v1",
+ "mode": "DISPLAY_ONLY_PAPER",
+ "strategyId": "intraday_scalp@10m",
+ "date": "2099-03-03",
+ "session": {
+  "tradeDate": "2099-03-03",
+  "tradingDay": true,
+  "startUtc": "2099-03-02T22:00:00.000Z",
+  "endUtc": "2099-03-03T22:00:00.000Z",
+  "startAz": "2099-03-02 15:00",
+  "endAz": "2099-03-03 15:00",
+  "definition": "Prior day 16:00 America/Chicago close to this day's 16:00 close (15:00 AZ in winter).",
+  "finished": true,
+  "reviewedThroughUtc": "2099-03-03T22:00:00.000Z"
+ },
+ "generatedAt": "2099-03-04T00:00:00.000Z",
+ "coverage": {
+  "cyclesRead": 13,
+  "cyclesWithDoctor": 13,
+  "cyclesMissingDoctor": 0,
+  "skippedClosedMarket": 1,
+  "firstCycleAz": "2099-03-02 16:01:05",
+  "lastCycleAz": "2099-03-03 10:00:05"
+ },
+ "definitions": {
+  "approval": "Contiguous cycles where Engine 6 allowed the same direction (Pipeline Doctor engine6 stage).",
+  "fill": "Exact: Engine 8 stage tradeId, then Engine 9 planId = journal openingPlan.planId (only when Engine 8 passed). Fallback: same-direction journal entry 5 min before to 15 min after the approval.",
+  "engine3Flip": "Engine 3 direction LONG<->SHORT (NEUTRAL ignored) with at most 30 minutes between the last cycle of the old direction and the first of the new one.",
+  "zone": "Engine 26A status at the approval cycles: IN_ZONE (INSIDE_LOCATION), OUT_OF_ZONE, MIXED, or UNKNOWN when the status is missing.",
+  "tradeResult": "A trade's win/loss, points and $ count in the session where it closed; on the opening day an overnight trade shows as CARRIED.",
+  "actualPoints": "Best per-contract move of the trade's exits."
+ },
+ "summary": {
+  "trades": 1,
+  "closedTrades": 1,
+  "wins": 1,
+  "losses": 0,
+  "carriedTrades": 0,
+  "openTrades": 0,
+  "actualPoints": 69,
+  "totalPoints": 194,
+  "dollars": 970,
+  "approvals": 3,
+  "approvalsNotFilled": 2,
+  "outOfZoneApprovals": 2,
+  "zoneUnknownApprovals": 0,
+  "engine3Flips": 2,
+  "trackedNotExecuted": 2
+ },
+ "tradesTaken": [
+  {
+   "tradeId": "TRD-SYN-1",
+   "status": "CLOSED",
+   "sessionStatus": "CLOSED",
+   "direction": "LONG",
+   "symbol": "ES",
+   "instrument": "MES",
+   "contracts": 3,
+   "entry": {
+    "timeUtc": "2099-03-03T03:01:04.000Z",
+    "timeAz": "2099-03-02 20:01",
+    "price": 1000,
+    "inSession": true
+   },
+   "stopPrice": 955,
+   "exits": [
+    {
+     "label": "P1",
+     "eventType": "BLOCK_1_EXIT",
+     "timeUtc": "2099-03-03T18:51:00.000Z",
+     "timeAz": "2099-03-03 11:51",
+     "price": 1069,
+     "contracts": 1,
+     "reason": "OWNER_ADJUSTMENT",
+     "ownerAdjustment": true,
+     "pointsPerContract": 69,
+     "points": 69,
+     "inSession": true
+    },
+    {
+     "label": "P2",
+     "eventType": "BLOCK_2_EXIT",
+     "timeUtc": "2099-03-03T20:58:25.000Z",
+     "timeAz": "2099-03-03 13:58",
+     "price": 1062.5,
+     "contracts": 1,
+     "reason": "OWNER_ADJUSTMENT",
+     "ownerAdjustment": true,
+     "pointsPerContract": 62.5,
+     "points": 62.5,
+     "inSession": true
+    },
+    {
+     "label": "P3",
+     "eventType": "FINAL_EXIT",
+     "timeUtc": "2099-03-03T20:58:36.000Z",
+     "timeAz": "2099-03-03 13:58",
+     "price": 1062.5,
+     "contracts": 1,
+     "reason": "OWNER_ADJUSTMENT",
+     "ownerAdjustment": true,
+     "pointsPerContract": 62.5,
+     "points": 62.5,
+     "inSession": true
+    }
+   ],
+   "priorSessionExits": 0,
+   "actualPoints": 69,
+   "totalPoints": 194,
+   "sessionClosedPoints": 194,
+   "dollarsPerPoint": 5,
+   "dollars": 970,
+   "result": "WIN",
+   "ownerAdjusted": true
+  }
+ ],
+ "trackedNotExecuted": [
+  {
+   "tradeId": "MISSED-SYN-0816",
+   "direction": "SHORT",
+   "status": "CLOSED",
+   "approvalTimeUtc": "2099-03-03T15:16:30Z",
+   "approvalTimeAz": "2099-03-03 08:16",
+   "failedEngine": "ENGINE8_EXECUTION_ERROR",
+   "failureReason": "Synthetic engine error",
+   "entryPrice": 1012,
+   "contracts": 3,
+   "realizedPoints": 30,
+   "realizedDollars": 150,
+   "legs": [],
+   "matchedApprovalId": "AP-02"
+  },
+  {
+   "tradeId": "MISSED-SYN-OTHER",
+   "direction": "LONG",
+   "status": "CLOSED",
+   "approvalTimeUtc": "2099-03-03T19:00:00Z",
+   "approvalTimeAz": "2099-03-03 12:00",
+   "failedEngine": "ENGINE8_EXECUTION_ERROR",
+   "failureReason": "Synthetic engine error",
+   "entryPrice": 1050,
+   "contracts": 3,
+   "realizedPoints": 9,
+   "realizedDollars": 45,
+   "legs": [],
+   "matchedApprovalId": null
+  }
+ ],
+ "approvals": [
+  {
+   "id": "AP-01",
+   "startUtc": "2099-03-03T03:01:00.000Z",
+   "endUtc": "2099-03-03T03:01:00.000Z",
+   "startAz": "20:01",
+   "endAz": "20:01",
+   "cycles": 1,
+   "direction": "LONG",
+   "priceLow": 1002,
+   "priceHigh": 1002,
+   "price": 1002,
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "outcome": "FILLED",
+   "tradeId": "TRD-SYN-1",
+   "fillMatch": "ENGINE9_PLAN_ID",
+   "refusedBy": null,
+   "refusalRootCause": null,
+   "engine8Status": "READY_TO_CREATE_PAPER_ORDER",
+   "engine8Blockers": [],
+   "openTradeAtApproval": null,
+   "trackedTradeId": null,
+   "zone": "OUT_OF_ZONE",
+   "outOfZone": true,
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneUnknownCycles": 0
+  },
+  {
+   "id": "AP-02",
+   "startUtc": "2099-03-03T15:16:00.000Z",
+   "endUtc": "2099-03-03T15:19:00.000Z",
+   "startAz": "08:16",
+   "endAz": "08:19",
+   "cycles": 2,
+   "direction": "SHORT",
+   "priceLow": 1012,
+   "priceHigh": 1018,
+   "price": 1012,
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "outcome": "NOT_FILLED",
+   "tradeId": null,
+   "fillMatch": null,
+   "refusedBy": "engine8",
+   "refusalRootCause": "ENGINE8_NOT_EXECUTABLE",
+   "engine8Status": "DUPLICATE_ORDER_BLOCKED",
+   "engine8Blockers": [
+    "OPEN_TRADE_ALREADY_EXISTS_FOR_STRATEGY"
+   ],
+   "openTradeAtApproval": {
+    "tradeId": "TRD-SYN-1",
+    "direction": "LONG",
+    "entryPrice": 1000
+   },
+   "trackedTradeId": "MISSED-SYN-0816",
+   "zone": "IN_ZONE",
+   "outOfZone": false,
+   "zoneStatuses": [
+    "INSIDE_LOCATION"
+   ],
+   "zoneUnknownCycles": 1
+  },
+  {
+   "id": "AP-03",
+   "startUtc": "2099-03-03T15:46:00.000Z",
+   "endUtc": "2099-03-03T15:46:00.000Z",
+   "startAz": "08:46",
+   "endAz": "08:46",
+   "cycles": 1,
+   "direction": "LONG",
+   "priceLow": 1054,
+   "priceHigh": 1054,
+   "price": 1054,
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "outcome": "NOT_FILLED",
+   "tradeId": null,
+   "fillMatch": null,
+   "refusedBy": "engine8",
+   "refusalRootCause": "ENGINE8_NOT_EXECUTABLE",
+   "engine8Status": "DUPLICATE_ORDER_BLOCKED",
+   "engine8Blockers": [
+    "OPEN_TRADE_ALREADY_EXISTS_FOR_STRATEGY"
+   ],
+   "openTradeAtApproval": {
+    "tradeId": "TRD-SYN-1",
+    "direction": "LONG",
+    "entryPrice": 1000
+   },
+   "trackedTradeId": null,
+   "zone": "OUT_OF_ZONE",
+   "outOfZone": true,
+   "zoneStatuses": [
+    "LOCATION_DETECTED"
+   ],
+   "zoneUnknownCycles": 0
+  }
+ ],
+ "engine3Flips": {
+  "flips": [
+   {
+    "from": "LONG",
+    "to": "SHORT",
+    "fromLastUtc": "2099-03-03T15:10:00.000Z",
+    "toUtc": "2099-03-03T15:16:00.000Z",
+    "fromLastAz": "08:10",
+    "toAz": "08:16",
+    "gapMinutes": 6,
+    "price": 1012
+   },
+   {
+    "from": "SHORT",
+    "to": "LONG",
+    "fromLastUtc": "2099-03-03T15:22:00.000Z",
+    "toUtc": "2099-03-03T15:31:00.000Z",
+    "fromLastAz": "08:22",
+    "toAz": "08:31",
+    "gapMinutes": 9,
+    "price": 1027
+   }
+  ],
+  "windows": [
+   {
+    "startUtc": "2099-03-03T15:10:00.000Z",
+    "startAz": "08:10",
+    "endUtc": "2099-03-03T15:31:00.000Z",
+    "endAz": "08:31",
+    "flips": 2
+   }
+  ],
+  "windowMinutes": 30
+ },
+ "episodes": [
+  {
+   "id": "EP-001",
+   "startUtc": "2099-03-02T23:01:00.000Z",
+   "endUtc": "2099-03-02T23:01:00.000Z",
+   "startAz": "16:01",
+   "endAz": "16:01",
+   "cycles": 1,
+   "priceLow": 1000,
+   "priceHigh": 1000,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "NEUTRAL",
+   "engine3State": "REACTION_WAITING",
+   "engine3Quality": "GOOD",
+   "engine4State": null,
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine3",
+   "rootCause": "ENGINE3_STRATEGY1_NOT_QUALIFIED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-002",
+   "startUtc": "2099-03-03T02:57:00.000Z",
+   "endUtc": "2099-03-03T02:57:00.000Z",
+   "startAz": "19:57",
+   "endAz": "19:57",
+   "cycles": 1,
+   "priceLow": 1001,
+   "priceHigh": 1001,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "LONG",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "WAITING",
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine4",
+   "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-003",
+   "startUtc": "2099-03-03T03:01:00.000Z",
+   "endUtc": "2099-03-03T03:01:00.000Z",
+   "startAz": "20:01",
+   "endAz": "20:01",
+   "cycles": 1,
+   "priceLow": 1002,
+   "priceHigh": 1002,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "LONG",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "PARTICIPATION_CONFIRMED",
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "engine6Allowed": true,
+   "firstFailingEngine": null,
+   "rootCause": null,
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": "AP-01",
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": true,
+    "filledTradeId": "TRD-SYN-1",
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-004",
+   "startUtc": "2099-03-03T03:04:00.000Z",
+   "endUtc": "2099-03-03T15:10:00.000Z",
+   "startAz": "20:04",
+   "endAz": "08:10",
+   "cycles": 3,
+   "priceLow": 1003,
+   "priceHigh": 1040,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "LONG",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "WAITING",
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine4",
+   "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-005",
+   "startUtc": "2099-03-03T15:13:00.000Z",
+   "endUtc": "2099-03-03T15:13:00.000Z",
+   "startAz": "08:13",
+   "endAz": "08:13",
+   "cycles": 1,
+   "priceLow": 1036,
+   "priceHigh": 1036,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "NEUTRAL",
+   "engine3State": "REACTION_WAITING",
+   "engine3Quality": "GOOD",
+   "engine4State": null,
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine3",
+   "rootCause": "ENGINE3_STRATEGY1_NOT_QUALIFIED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-006",
+   "startUtc": "2099-03-03T15:16:00.000Z",
+   "endUtc": "2099-03-03T15:16:00.000Z",
+   "startAz": "08:16",
+   "endAz": "08:16",
+   "cycles": 1,
+   "priceLow": 1012,
+   "priceHigh": 1012,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "SHORT",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "PARTICIPATION_CONFIRMED",
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "engine6Allowed": true,
+   "firstFailingEngine": "engine8",
+   "rootCause": "ENGINE8_NOT_EXECUTABLE",
+   "zoneStatuses": [
+    "INSIDE_LOCATION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": "AP-02",
+   "flags": {
+    "approvedNotFilled": true,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": true
+   }
+  },
+  {
+   "id": "EP-007",
+   "startUtc": "2099-03-03T15:19:00.000Z",
+   "endUtc": "2099-03-03T15:19:00.000Z",
+   "startAz": "08:19",
+   "endAz": "08:19",
+   "cycles": 1,
+   "priceLow": 1018,
+   "priceHigh": 1018,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "SHORT",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "PARTICIPATION_CONFIRMED",
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "engine6Allowed": true,
+   "firstFailingEngine": null,
+   "rootCause": null,
+   "zoneStatuses": [],
+   "zoneId": "Z-SYN",
+   "approvalId": "AP-02",
+   "flags": {
+    "approvedNotFilled": true,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-008",
+   "startUtc": "2099-03-03T15:22:00.000Z",
+   "endUtc": "2099-03-03T15:22:00.000Z",
+   "startAz": "08:22",
+   "endAz": "08:22",
+   "cycles": 1,
+   "priceLow": 1020,
+   "priceHigh": 1020,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "SHORT",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "WAITING",
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine4",
+   "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
+   "zoneStatuses": [
+    "INSIDE_LOCATION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-009",
+   "startUtc": "2099-03-03T15:31:00.000Z",
+   "endUtc": "2099-03-03T15:31:00.000Z",
+   "startAz": "08:31",
+   "endAz": "08:31",
+   "cycles": 1,
+   "priceLow": 1027,
+   "priceHigh": 1027,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "LONG",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "WAITING",
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine4",
+   "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": true
+   }
+  },
+  {
+   "id": "EP-010",
+   "startUtc": "2099-03-03T15:46:00.000Z",
+   "endUtc": "2099-03-03T15:46:00.000Z",
+   "startAz": "08:46",
+   "endAz": "08:46",
+   "cycles": 1,
+   "priceLow": 1054,
+   "priceHigh": 1054,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "LONG",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "PARTICIPATION_CONFIRMED",
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "engine6Allowed": true,
+   "firstFailingEngine": "engine8",
+   "rootCause": "ENGINE8_NOT_EXECUTABLE",
+   "zoneStatuses": [
+    "LOCATION_DETECTED"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": "AP-03",
+   "flags": {
+    "approvedNotFilled": true,
+    "outOfZone": true,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-011",
+   "startUtc": "2099-03-03T17:00:00.000Z",
+   "endUtc": "2099-03-03T17:00:00.000Z",
+   "startAz": "10:00",
+   "endAz": "10:00",
+   "cycles": 1,
+   "priceLow": 1050,
+   "priceHigh": 1050,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "SHORT",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
+   "engine4State": "WAITING",
+   "engine6Decision": null,
+   "engine6Allowed": false,
+   "firstFailingEngine": "engine4",
+   "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
+   "zoneStatuses": [
+    "OBSERVING_ZONE_REACTION"
+   ],
+   "zoneId": "Z-SYN",
+   "approvalId": null,
+   "flags": {
+    "approvedNotFilled": false,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  }
+ ],
+ "lessons": {
+  "status": "PHASE_2_PENDING",
+  "owner": "Coach (#438)",
+  "items": []
+ },
+ "defaultDate": "2099-03-03"
+}

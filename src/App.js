@@ -18,6 +18,8 @@ const FullChart = React.lazy(() => import("./pages/FullChart"));
 const StrategiesFull = React.lazy(() => import("./pages/StrategiesFull"));
 const JournalFull = React.lazy(() => import("./pages/JournalFull"));
 const ManualPaperAccounts=React.lazy(()=>import("./pages/ManualPaperAccounts"));
+// Engine 28 Daily Trade Review (display only, PAPER) — backend #493.
+const DailyTradeReviewPage = React.lazy(() => import("./pages/dailyTradeReview/DailyTradeReviewPage"));
 const MarketMeterPage = React.lazy(() => import("./pages/redline/MarketMeterPage"));
 const IndexSectorsPage = React.lazy(() => import("./pages/redline/IndexSectorsPage"));
 const WaveDegreesPage = React.lazy(() => import("./pages/redline/WaveDegreesPage"));
@@ -474,6 +476,19 @@ export default function App() {
                   <ScaledDashboardShell>
                     <JournalFull />
                   </ScaledDashboardShell>
+                </RedlineAppShell>
+              }
+            />
+
+            <Route
+              path="/daily-trade-review"
+              element={
+                <RedlineAppShell>
+                  <RedlineModuleHeader
+                    title="DAILY TRADE REVIEW"
+                    subtitle="After each ES session: what we traded, what we missed, why, and what we learned. PAPER, display only."
+                  />
+                  <DailyTradeReviewPage />
                 </RedlineAppShell>
               }
             />
