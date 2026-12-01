@@ -102,3 +102,25 @@ test("12/01 kill-rule alternates: Submicro W2 extending (watch levels) and Micro
   const armed=render(pack(w3("micro",6982.75,M,{transitionState:"CURRENT",watching:true,watchStatus:"WATCHING"}),w3("submicro",7005.25,S,{transitionState:"CONFIRMED",watching:true,watchStatus:"WATCHING"})));
   expect(armed.split("KILL RULE ARMED").length-1).toBe(2);
 });
+
+test("owner-confirmed COUNT_INVALID: COUNT INVALID (OWNER mm/dd) — RECOUNT PENDING, 6899, no W3 targets",()=>{
+  const ci={alternateType:"COUNT_INVALID",label:"Micro count invalid; Primary ⑤ in question, back to the 6899 structural reference",decidedOn:"2026-12-02",
+    structuralReference:6899,watchLevels:[],recountPending:true,noExecution:true};
+  const m=w3("micro",6982.75,M,{transitionState:"CONFIRMED",ownerCountStatus:"INVALIDATED_CONFIRMED",confirmedAlternate:ci,levels:[],structuralReference:6899,
+    earlyWarning:null,watching:false,watchStatus:"NO_KILL_RULE_REGISTERED"});
+  const html=render(pack(m,w3("submicro",7005.25,S)));
+  for(const t of ["MICRO COUNT INVALID (OWNER 12/02) — RECOUNT PENDING","6899.00 — STRUCTURAL REFERENCE","NONE — W3 TARGETS WITHDRAWN UNTIL THE RECOUNT",
+    "OWNER TO MARK THE RECOUNT","COUNT INVALID — RECOUNT PENDING","MICRO COUNT INVALID; PRIMARY ⑤ IN QUESTION"]) expect(html).toContain(t);
+  for(const t of ["7398.00","7654.50","8069.75","MICRO W3 UP — W2 COMPLETE AT 6982.75"]) expect(html).not.toContain(t);
+});
+
+test("owner-confirmed W2_EXTENDING: W2-developing view keeps the watch levels 7133.25 / 7077.00",()=>{
+  const ext={alternateType:"W2_EXTENDING",label:"Submicro W2 extending deeper (W3 not started)",decidedOn:"2026-12-02",structuralReference:7005.25,
+    watchLevels:[{key:"r0618",ratio:.618,label:"0.618",price:7133.25,status:"WATCH"},{key:"r0786",ratio:.786,label:"0.786",price:7077,status:"WATCH"}],recountPending:false,noExecution:true};
+  const s={degree:"submicro",activeWave:"W2",direction:"DOWN",stage:"W2_DOWN_DEVELOPING_NOT_COMPLETE",w1:{low:{price:7005.25,dateAz:"2026-11-25",timeAz:"09:30"},high:{price:7340.5,dateAz:"2026-11-27",timeAz:"01:50"},length:335.25},
+    levels:[7261.5,7212.5,7173,7133.25,7077,7005.25].map((price,i)=>({key:"r"+i,ratio:[.236,.382,.5,.618,.786,1][i],label:[.236,.382,.5,.618,.786,1][i].toFixed(3),price,status:"WATCH"})),
+    structuralReference:7005.25,transitionState:"CONFIRMED",ownerCountStatus:"CURRENT",confirmedAlternate:ext,watching:false,watchStatus:"NO_KILL_RULE_REGISTERED",noExecution:true};
+  const html=render(pack(w3("micro",6982.75,M),s));
+  for(const t of ["SUBMICRO W2 EXTENDING (OWNER 12/02) — W3 NOT STARTED","W2 EXTENDING — OWNER WATCH LEVELS","0.618 7133.25 / 0.786 7077.00","BELOW 7005.25 (W1 ORIGIN)",
+    "SUBMICRO W2 DOWN — RETRACEMENT SUPPORT (NOT W2 END)"]) expect(html).toContain(t);
+});
