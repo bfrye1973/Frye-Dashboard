@@ -107,8 +107,8 @@ test("helpers", () => {
   expect(zoneLabel({ zone: "IN_ZONE", zoneCheck: { side: "INSIDE", distancePoints: 0, band: 7.99 } })).toBe("in zone");
   expect(zoneLabel({ zone: "NEAR_ZONE", zoneCheck: { side: "ABOVE", distancePoints: 4.25, band: 7.99 } })).toBe("near zone (counts as in zone) · 4.25 pts above top, band 7.99");
   expect(zoneLabel({ zone: "OUT_OF_ZONE", zoneCheck: { side: "ABOVE", distancePoints: 27.75, band: 7.99 } })).toBe("out of zone · 27.75 pts above top, band 7.99");
-  expect(zoneLabel({ zone: "OUT_OF_ZONE", zoneCheck: { side: "BELOW", distancePoints: 3, band: 6 } })).toBe("out of zone · 3 pts below bottom, band 6.0");
-  expect(zoneLabel({ zone: "MIXED", zoneCheck: { side: "ABOVE", distancePoints: 10, band: 6 } })).toBe("mixed zone · farthest 10 pts above top, band 6.0");
+  expect(zoneLabel({ zone: "OUT_OF_ZONE", zoneCheck: { side: "BELOW", distancePoints: 3, band: 6 } })).toBe("out of zone · 3 pts below bottom, band 6.00");
+  expect(zoneLabel({ zone: "MIXED", zoneCheck: { side: "ABOVE", distancePoints: 10, band: 6 } })).toBe("mixed zone · farthest 10 pts above top, band 6.00");
 });
 
 test("sidebar puts Daily Trade Review right after Journal and App routes it", () => {
