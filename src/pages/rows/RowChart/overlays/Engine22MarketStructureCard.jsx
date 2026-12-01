@@ -509,6 +509,31 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
   const nov29=(degree==="micro"||degree==="submicro") &&
     wavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1"
     ? wavelength.ownerNov29LowerDegree[degree] : null;
+  if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && Number.isFinite(nov29.structuralReference)) {
+    const warn=Number.isFinite(nov29.earlyWarning);
+    return (
+      <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+          <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>W3 UP DEVELOPING</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
+          <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fbbf24"}}>EARLY WARNING</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fde68a"}}>{warn?wavePrice(nov29.earlyWarning):"NOT SET"}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{warn?"Owner early warning — W3 at risk below":"No early-warning rule approved"}</div>
+          </div>
+          <div style={{padding:6,borderRadius:6,background:"#1b1013",border:"1px solid #7f1d1d",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fca5a5"}}>STRUCTURAL REFERENCE</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fecaca"}}>{wavePrice(nov29.structuralReference)}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.structuralReferenceLabel || "W2 low"}</div>
+          </div>
+        </div>
+        <div style={{fontSize:9,color:"#94a3b8"}}>Below the W2 low breaks the W3 count • review only, not a trade stop</div>
+        <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
+      </div>
+    );
+  }
   if (nov29 && Number.isFinite(nov29.structuralReference)) {
     return (
       <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
@@ -1071,6 +1096,22 @@ export default function Engine22MarketStructureCard({
     const w=nov29?.[degree]; if(!w) return null;
     const label=degree.charAt(0).toUpperCase()+degree.slice(1);
     const at=p=>wavePrice(p.price)+" ("+p.dateAz.slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz:"")+" AZ)";
+    // Owner 2026-12-01 (A11): W2 complete, W3 UP. Same Intermediate-style layout.
+    if(w.stage==="W3_UP_DEVELOPING" && w.w2Low && Number.isFinite(w.w2Low.price)) return {
+      degree,label,active:true,direction:"UP",badge:"W3 UP",hideLegacyFib:true,
+      subtitle:"Owner 12/01 — W2 complete, W3 up developing, research only",
+      headline:`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)} (OWNER 12/01)`,
+      fibTitle:"W3 UP — EXTENSION TARGETS (NOT W3 END)",
+      rows:[
+        {label:"Parent",value:degree==="micro"?parentText:"MICRO W3 UP"},
+        {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+        {label:"W2 low",value:at(w.w2Low)+" — W2 COMPLETE (OWNER 12/01)"},
+        {label:"Method",value:"W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × 1.000 / 1.272 / 1.618"},
+        {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
+        {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+      ],levels:w.levels||[],
+      rules:["W3 extension targets only; the completed "+label+" W3 high is unknown."]
+    };
     return {
       degree,label,active:true,direction:"DOWN",badge:"W2 DOWN?",hideLegacyFib:true,
       subtitle:"Owner Nov 29 research — W2 pullback developing, research only",
