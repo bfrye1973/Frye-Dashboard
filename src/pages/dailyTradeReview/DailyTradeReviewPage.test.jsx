@@ -41,7 +41,7 @@ test("Missed section: one row per approval run, Engine 8 open-trade guard, zone,
   expect(view).toMatch(/data-missed="08:16".*?Tracked in the journal as MISSED-SYN-0816.*?in zone/);
   expect(view).not.toContain('data-tracked="MISSED-SYN-0816"');
   expect(view).toContain('data-tracked="MISSED-SYN-OTHER"');
-  expect(view).toMatch(/data-missed="08:46".*?out of zone · location detected/);
+  expect(view).toMatch(/data-missed="08:46".*?out of zone · 24 pts above top, band 6\.0.*?zone 990\.00–1,030\.00/);
   expect(view).not.toContain('data-missed="20:01"'); // filled approval is not "missed"
 });
 
@@ -104,7 +104,11 @@ test("helpers", () => {
   expect(refusalText({ refusedBy: null, engine8Status: "READY_TO_CREATE_PAPER_ORDER", engine8Blockers: [] })).toBe("Engine 8 was ready to create paper order but no fill is in the journal");
   expect(refusalText({})).toBe("No refusal recorded and no fill in the journal");
   expect(zoneLabel({ zone: "UNKNOWN" })).toBe("zone unknown");
-  expect(zoneLabel({ zone: "MIXED", zoneStatuses: ["INSIDE_LOCATION", "APPROACHING_LOCATION"] })).toBe("mixed zone · approaching location");
+  expect(zoneLabel({ zone: "IN_ZONE", zoneCheck: { side: "INSIDE", distancePoints: 0, band: 7.99 } })).toBe("in zone");
+  expect(zoneLabel({ zone: "NEAR_ZONE", zoneCheck: { side: "ABOVE", distancePoints: 4.25, band: 7.99 } })).toBe("near zone (counts as in zone) · 4.25 pts above top, band 8.0");
+  expect(zoneLabel({ zone: "OUT_OF_ZONE", zoneCheck: { side: "ABOVE", distancePoints: 27.75, band: 7.99 } })).toBe("out of zone · 27.75 pts above top, band 8.0");
+  expect(zoneLabel({ zone: "OUT_OF_ZONE", zoneCheck: { side: "BELOW", distancePoints: 3, band: 6 } })).toBe("out of zone · 3 pts below bottom, band 6.0");
+  expect(zoneLabel({ zone: "MIXED", zoneCheck: { side: "ABOVE", distancePoints: 10, band: 6 } })).toBe("mixed zone · farthest 10 pts above top, band 6.0");
 });
 
 test("sidebar puts Daily Trade Review right after Journal and App routes it", () => {

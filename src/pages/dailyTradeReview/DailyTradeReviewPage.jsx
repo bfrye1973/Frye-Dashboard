@@ -62,17 +62,29 @@ export function refusalText(a) {
   return "No refusal recorded and no fill in the journal";
 }
 
+// Owner §8 near-zone rule: 15% of the zone width on the approach side counts as in zone.
 const ZONE_CHIP = {
   IN_ZONE: ["in zone", "blue"],
+  NEAR_ZONE: ["near zone (counts as in zone)", "blue"],
   OUT_OF_ZONE: ["out of zone", "gold"],
   MIXED: ["mixed zone", "gold"],
   UNKNOWN: ["zone unknown", "muted"],
 };
 
+const fmtDist = (v) => num(v)?.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+export function zoneDistanceText(k) {
+  if (!k || k.distancePoints == null || k.side === "INSIDE" || !k.side) return null;
+  const where = k.side === "ABOVE" ? "above top" : "below bottom";
+  const band = num(k.band) == null ? "" : `, band ${num(k.band).toFixed(1)}`;
+  return `${fmtDist(k.distancePoints)} pts ${where}${band}`;
+}
+
 export function zoneLabel(a) {
   const [label] = ZONE_CHIP[a?.zone] || ZONE_CHIP.UNKNOWN;
-  const st = (a?.zoneStatuses || []).filter((x) => x !== "INSIDE_LOCATION").map(human);
-  return a?.zone === "OUT_OF_ZONE" || a?.zone === "MIXED" ? `${label}${st.length ? ` · ${st.join(", ")}` : ""}` : label;
+  const dist = zoneDistanceText(a?.zoneCheck);
+  if (a?.zone === "MIXED") return dist ? `${label} · farthest ${dist}` : label;
+  return dist ? `${label} · ${dist}` : label;
 }
 
 const S = {
@@ -225,6 +237,11 @@ function Missed({ approvals, tracked, cyclesRead }) {
                   </td>
                   <td style={S.td}>
                     <span style={S.chip(COLORS[c] || COLORS.muted)}>{zoneLabel(a)}</span>
+                    {a.zoneCheck && a.zoneCheck.zoneLow != null ? (
+                      <div style={{ color: COLORS.muted, fontSize: 11, marginTop: 2 }}>
+                        zone {fmtPrice(a.zoneCheck.zoneLow)}–{fmtPrice(a.zoneCheck.zoneHigh)}
+                      </div>
+                    ) : null}
                   </td>
                 </tr>
               );

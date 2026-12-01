@@ -28,7 +28,7 @@
   "approval": "Contiguous cycles where Engine 6 allowed the same direction (Pipeline Doctor engine6 stage).",
   "fill": "Exact: Engine 8 stage tradeId, then Engine 9 planId = journal openingPlan.planId (only when Engine 8 passed). Fallback: same-direction journal entry 5 min before to 15 min after the approval.",
   "engine3Flip": "Engine 3 direction LONG<->SHORT (NEUTRAL ignored) with at most 30 minutes between the last cycle of the old direction and the first of the new one.",
-  "zone": "Engine 26A status at the approval cycles: IN_ZONE (INSIDE_LOCATION), OUT_OF_ZONE, MIXED, or UNKNOWN when the status is missing.",
+  "zone": "Owner §8: each approval cycle's price vs that cycle's Engine 26 zone (entryZoneLow/High). IN_ZONE inside the lines; NEAR_ZONE within 15% of the zone width on the approach side (LONG above the top, SHORT below the bottom) — counts as in zone; OUT_OF_ZONE beyond that band or beyond the far edge; MIXED when cycles disagree; UNKNOWN without zone bounds or price.",
   "tradeResult": "A trade's win/loss, points and $ count in the session where it closed; on the opening day an overnight trade shows as CARRIED.",
   "actualPoints": "Best per-contract move of the trade's exits."
  },
@@ -44,7 +44,8 @@
   "dollars": 970,
   "approvals": 3,
   "approvalsNotFilled": 2,
-  "outOfZoneApprovals": 2,
+  "outOfZoneApprovals": 1,
+  "nearZoneApprovals": 0,
   "zoneUnknownApprovals": 0,
   "engine3Flips": 2,
   "trackedNotExecuted": 2
@@ -170,11 +171,22 @@
    "engine8Blockers": [],
    "openTradeAtApproval": null,
    "trackedTradeId": null,
-   "zone": "OUT_OF_ZONE",
-   "outOfZone": true,
-   "zoneStatuses": [
+   "engine26AStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
+   "zone": "IN_ZONE",
+   "outOfZone": false,
+   "zoneCheck": {
+    "price": 1002,
+    "zoneLow": 990,
+    "zoneHigh": 1030,
+    "width": 40,
+    "band": 6,
+    "approachSide": "ABOVE",
+    "zone": "IN_ZONE",
+    "distancePoints": 0,
+    "side": "INSIDE"
+   },
    "zoneUnknownCycles": 0
   },
   {
@@ -204,11 +216,22 @@
     "entryPrice": 1000
    },
    "trackedTradeId": "MISSED-SYN-0816",
-   "zone": "IN_ZONE",
-   "outOfZone": false,
-   "zoneStatuses": [
+   "engine26AStatuses": [
     "INSIDE_LOCATION"
    ],
+   "zone": "IN_ZONE",
+   "outOfZone": false,
+   "zoneCheck": {
+    "price": 1012,
+    "zoneLow": 990,
+    "zoneHigh": 1030,
+    "width": 40,
+    "band": 6,
+    "approachSide": "BELOW",
+    "zone": "IN_ZONE",
+    "distancePoints": 0,
+    "side": "INSIDE"
+   },
    "zoneUnknownCycles": 1
   },
   {
@@ -238,11 +261,22 @@
     "entryPrice": 1000
    },
    "trackedTradeId": null,
-   "zone": "OUT_OF_ZONE",
-   "outOfZone": true,
-   "zoneStatuses": [
+   "engine26AStatuses": [
     "LOCATION_DETECTED"
    ],
+   "zone": "OUT_OF_ZONE",
+   "outOfZone": true,
+   "zoneCheck": {
+    "price": 1054,
+    "zoneLow": 990,
+    "zoneHigh": 1030,
+    "width": 40,
+    "band": 6,
+    "approachSide": "ABOVE",
+    "zone": "OUT_OF_ZONE",
+    "distancePoints": 24,
+    "side": "ABOVE"
+   },
    "zoneUnknownCycles": 0
   }
  ],
@@ -369,7 +403,7 @@
    "approvalId": "AP-01",
    "flags": {
     "approvedNotFilled": false,
-    "outOfZone": true,
+    "outOfZone": false,
     "filledTradeId": "TRD-SYN-1",
     "engine3Flip": false
    }
