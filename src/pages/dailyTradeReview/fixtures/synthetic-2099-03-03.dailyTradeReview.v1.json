@@ -17,24 +17,27 @@
  },
  "generatedAt": "2099-03-04T00:00:00.000Z",
  "coverage": {
-  "cyclesRead": 12,
-  "cyclesWithDoctor": 12,
+  "cyclesRead": 13,
+  "cyclesWithDoctor": 13,
   "cyclesMissingDoctor": 0,
   "skippedClosedMarket": 1,
   "firstCycleAz": "2099-03-02 16:01:05",
   "lastCycleAz": "2099-03-03 10:00:05"
  },
  "definitions": {
-  "approval": "Engine 6 stage allowed=true in the Pipeline Doctor (consecutive cycles = one approval).",
-  "approvedNotFilled": "Engine 6 allowed, no Strategy 1 PAPER journal entry in that direction within 5 min before / 15 min after; refusal from the Pipeline Doctor's first failing engine.",
+  "approval": "Contiguous cycles where Engine 6 allowed the same direction (Pipeline Doctor engine6 stage).",
+  "fill": "Exact: Engine 8 stage tradeId, then Engine 9 planId = journal openingPlan.planId (only when Engine 8 passed). Fallback: same-direction journal entry 5 min before to 15 min after the approval.",
   "engine3Flip": "Engine 3 direction LONG<->SHORT (NEUTRAL ignored) with at most 30 minutes between the last cycle of the old direction and the first of the new one.",
-  "outOfZone": "Engine 6 approval while Engine 26A location status was not INSIDE_LOCATION.",
+  "zone": "Engine 26A status at the approval cycles: IN_ZONE (INSIDE_LOCATION), OUT_OF_ZONE, MIXED, or UNKNOWN when the status is missing.",
+  "tradeResult": "A trade's win/loss, points and $ count in the session where it closed; on the opening day an overnight trade shows as CARRIED.",
   "actualPoints": "Best per-contract move of the trade's exits."
  },
  "summary": {
   "trades": 1,
+  "closedTrades": 1,
   "wins": 1,
   "losses": 0,
+  "carriedTrades": 0,
   "openTrades": 0,
   "actualPoints": 69,
   "totalPoints": 194,
@@ -42,22 +45,24 @@
   "approvals": 3,
   "approvalsNotFilled": 2,
   "outOfZoneApprovals": 2,
+  "zoneUnknownApprovals": 0,
   "engine3Flips": 2,
-  "trackedNotExecuted": 1
+  "trackedNotExecuted": 2
  },
  "tradesTaken": [
   {
    "tradeId": "TRD-SYN-1",
    "status": "CLOSED",
+   "sessionStatus": "CLOSED",
    "direction": "LONG",
    "symbol": "ES",
    "instrument": "MES",
    "contracts": 3,
-   "remainingContracts": 0,
    "entry": {
     "timeUtc": "2099-03-03T03:01:04.000Z",
     "timeAz": "2099-03-02 20:01",
-    "price": 1000
+    "price": 1000,
+    "inSession": true
    },
    "stopPrice": 955,
    "exits": [
@@ -71,7 +76,8 @@
      "reason": "OWNER_ADJUSTMENT",
      "ownerAdjustment": true,
      "pointsPerContract": 69,
-     "points": 69
+     "points": 69,
+     "inSession": true
     },
     {
      "label": "P2",
@@ -83,7 +89,8 @@
      "reason": "OWNER_ADJUSTMENT",
      "ownerAdjustment": true,
      "pointsPerContract": 62.5,
-     "points": 62.5
+     "points": 62.5,
+     "inSession": true
     },
     {
      "label": "P3",
@@ -95,66 +102,96 @@
      "reason": "OWNER_ADJUSTMENT",
      "ownerAdjustment": true,
      "pointsPerContract": 62.5,
-     "points": 62.5
+     "points": 62.5,
+     "inSession": true
     }
    ],
+   "priorSessionExits": 0,
    "actualPoints": 69,
    "totalPoints": 194,
+   "sessionClosedPoints": 194,
    "dollarsPerPoint": 5,
    "dollars": 970,
-   "journalRealizedPoints": 194,
-   "journalRealizedPnL": 970,
    "result": "WIN",
    "ownerAdjusted": true
   }
  ],
  "trackedNotExecuted": [
   {
-   "tradeId": "MISSED-SYN-1",
+   "tradeId": "MISSED-SYN-0816",
    "direction": "SHORT",
    "status": "CLOSED",
-   "approvalTimeUtc": "2099-03-03T16:00:00Z",
-   "approvalTimeAz": "2099-03-03 09:00",
+   "approvalTimeUtc": "2099-03-03T15:16:30Z",
+   "approvalTimeAz": "2099-03-03 08:16",
    "failedEngine": "ENGINE8_EXECUTION_ERROR",
    "failureReason": "Synthetic engine error",
-   "entryPrice": 1010,
+   "entryPrice": 1012,
    "contracts": 3,
    "realizedPoints": 30,
    "realizedDollars": 150,
-   "legs": []
+   "legs": [],
+   "matchedApprovalId": "AP-02"
+  },
+  {
+   "tradeId": "MISSED-SYN-OTHER",
+   "direction": "LONG",
+   "status": "CLOSED",
+   "approvalTimeUtc": "2099-03-03T19:00:00Z",
+   "approvalTimeAz": "2099-03-03 12:00",
+   "failedEngine": "ENGINE8_EXECUTION_ERROR",
+   "failureReason": "Synthetic engine error",
+   "entryPrice": 1050,
+   "contracts": 3,
+   "realizedPoints": 9,
+   "realizedDollars": 45,
+   "legs": [],
+   "matchedApprovalId": null
   }
  ],
  "approvals": [
   {
-   "episodeId": "EP-003",
+   "id": "AP-01",
+   "startUtc": "2099-03-03T03:01:00.000Z",
+   "endUtc": "2099-03-03T03:01:00.000Z",
    "startAz": "20:01",
    "endAz": "20:01",
-   "startUtc": "2099-03-03T03:01:00.000Z",
+   "cycles": 1,
    "direction": "LONG",
+   "priceLow": 1002,
+   "priceHigh": 1002,
    "price": 1002,
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "outcome": "FILLED",
    "tradeId": "TRD-SYN-1",
+   "fillMatch": "ENGINE9_PLAN_ID",
    "refusedBy": null,
    "refusalRootCause": null,
    "engine8Status": "READY_TO_CREATE_PAPER_ORDER",
    "engine8Blockers": [],
    "openTradeAtApproval": null,
+   "trackedTradeId": null,
+   "zone": "OUT_OF_ZONE",
+   "outOfZone": true,
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
-   "outOfZone": true
+   "zoneUnknownCycles": 0
   },
   {
-   "episodeId": "EP-006",
-   "startAz": "08:16",
-   "endAz": "08:16",
+   "id": "AP-02",
    "startUtc": "2099-03-03T15:16:00.000Z",
+   "endUtc": "2099-03-03T15:19:00.000Z",
+   "startAz": "08:16",
+   "endAz": "08:19",
+   "cycles": 2,
    "direction": "SHORT",
+   "priceLow": 1012,
+   "priceHigh": 1018,
    "price": 1012,
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "outcome": "NOT_FILLED",
    "tradeId": null,
+   "fillMatch": null,
    "refusedBy": "engine8",
    "refusalRootCause": "ENGINE8_NOT_EXECUTABLE",
    "engine8Status": "DUPLICATE_ORDER_BLOCKED",
@@ -166,21 +203,29 @@
     "direction": "LONG",
     "entryPrice": 1000
    },
+   "trackedTradeId": "MISSED-SYN-0816",
+   "zone": "IN_ZONE",
+   "outOfZone": false,
    "zoneStatuses": [
     "INSIDE_LOCATION"
    ],
-   "outOfZone": false
+   "zoneUnknownCycles": 1
   },
   {
-   "episodeId": "EP-009",
+   "id": "AP-03",
+   "startUtc": "2099-03-03T15:46:00.000Z",
+   "endUtc": "2099-03-03T15:46:00.000Z",
    "startAz": "08:46",
    "endAz": "08:46",
-   "startUtc": "2099-03-03T15:46:00.000Z",
+   "cycles": 1,
    "direction": "LONG",
+   "priceLow": 1054,
+   "priceHigh": 1054,
    "price": 1054,
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "outcome": "NOT_FILLED",
    "tradeId": null,
+   "fillMatch": null,
    "refusedBy": "engine8",
    "refusalRootCause": "ENGINE8_NOT_EXECUTABLE",
    "engine8Status": "DUPLICATE_ORDER_BLOCKED",
@@ -192,10 +237,13 @@
     "direction": "LONG",
     "entryPrice": 1000
    },
+   "trackedTradeId": null,
+   "zone": "OUT_OF_ZONE",
+   "outOfZone": true,
    "zoneStatuses": [
     "LOCATION_DETECTED"
    ],
-   "outOfZone": true
+   "zoneUnknownCycles": 0
   }
  ],
  "engine3Flips": {
@@ -213,11 +261,11 @@
    {
     "from": "SHORT",
     "to": "LONG",
-    "fromLastUtc": "2099-03-03T15:19:00.000Z",
+    "fromLastUtc": "2099-03-03T15:22:00.000Z",
     "toUtc": "2099-03-03T15:31:00.000Z",
-    "fromLastAz": "08:19",
+    "fromLastAz": "08:22",
     "toAz": "08:31",
-    "gapMinutes": 12,
+    "gapMinutes": 9,
     "price": 1027
    }
   ],
@@ -250,15 +298,13 @@
    "engine4State": null,
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine3",
    "rootCause": "ENGINE3_STRATEGY1_NOT_QUALIFIED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -283,15 +329,13 @@
    "engine4State": "WAITING",
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine4",
    "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -316,15 +360,13 @@
    "engine4State": "PARTICIPATION_CONFIRMED",
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "engine6Allowed": true,
-   "engine6Direction": "LONG",
    "firstFailingEngine": null,
    "rootCause": null,
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": "READY_TO_CREATE_PAPER_ORDER",
-   "engine8Blockers": [],
+   "approvalId": "AP-01",
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": true,
@@ -349,15 +391,13 @@
    "engine4State": "WAITING",
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine4",
    "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -382,15 +422,13 @@
    "engine4State": null,
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine3",
    "rootCause": "ENGINE3_STRATEGY1_NOT_QUALIFIED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -415,17 +453,13 @@
    "engine4State": "PARTICIPATION_CONFIRMED",
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "engine6Allowed": true,
-   "engine6Direction": "SHORT",
    "firstFailingEngine": "engine8",
    "rootCause": "ENGINE8_NOT_EXECUTABLE",
    "zoneStatuses": [
     "INSIDE_LOCATION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": "DUPLICATE_ORDER_BLOCKED",
-   "engine8Blockers": [
-    "OPEN_TRADE_ALREADY_EXISTS_FOR_STRATEGY"
-   ],
+   "approvalId": "AP-02",
    "flags": {
     "approvedNotFilled": true,
     "outOfZone": false,
@@ -447,18 +481,45 @@
    "engine3Direction": "SHORT",
    "engine3State": "REACTION_CONFIRMED",
    "engine3Quality": "GOOD",
+   "engine4State": "PARTICIPATION_CONFIRMED",
+   "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
+   "engine6Allowed": true,
+   "firstFailingEngine": null,
+   "rootCause": null,
+   "zoneStatuses": [],
+   "zoneId": "Z-SYN",
+   "approvalId": "AP-02",
+   "flags": {
+    "approvedNotFilled": true,
+    "outOfZone": false,
+    "filledTradeId": null,
+    "engine3Flip": false
+   }
+  },
+  {
+   "id": "EP-008",
+   "startUtc": "2099-03-03T15:22:00.000Z",
+   "endUtc": "2099-03-03T15:22:00.000Z",
+   "startAz": "08:22",
+   "endAz": "08:22",
+   "cycles": 1,
+   "priceLow": 1020,
+   "priceHigh": 1020,
+   "dataOk": true,
+   "missingReason": null,
+   "engine3Direction": "SHORT",
+   "engine3State": "REACTION_CONFIRMED",
+   "engine3Quality": "GOOD",
    "engine4State": "WAITING",
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine4",
    "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
    "zoneStatuses": [
     "INSIDE_LOCATION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -467,7 +528,7 @@
    }
   },
   {
-   "id": "EP-008",
+   "id": "EP-009",
    "startUtc": "2099-03-03T15:31:00.000Z",
    "endUtc": "2099-03-03T15:31:00.000Z",
    "startAz": "08:31",
@@ -483,15 +544,13 @@
    "engine4State": "WAITING",
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine4",
    "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -500,7 +559,7 @@
    }
   },
   {
-   "id": "EP-009",
+   "id": "EP-010",
    "startUtc": "2099-03-03T15:46:00.000Z",
    "endUtc": "2099-03-03T15:46:00.000Z",
    "startAz": "08:46",
@@ -516,17 +575,13 @@
    "engine4State": "PARTICIPATION_CONFIRMED",
    "engine6Decision": "FAST_INTRADAY_PAPER_ALLOW",
    "engine6Allowed": true,
-   "engine6Direction": "LONG",
    "firstFailingEngine": "engine8",
    "rootCause": "ENGINE8_NOT_EXECUTABLE",
    "zoneStatuses": [
     "LOCATION_DETECTED"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": "DUPLICATE_ORDER_BLOCKED",
-   "engine8Blockers": [
-    "OPEN_TRADE_ALREADY_EXISTS_FOR_STRATEGY"
-   ],
+   "approvalId": "AP-03",
    "flags": {
     "approvedNotFilled": true,
     "outOfZone": true,
@@ -535,7 +590,7 @@
    }
   },
   {
-   "id": "EP-010",
+   "id": "EP-011",
    "startUtc": "2099-03-03T17:00:00.000Z",
    "endUtc": "2099-03-03T17:00:00.000Z",
    "startAz": "10:00",
@@ -551,15 +606,13 @@
    "engine4State": "WAITING",
    "engine6Decision": null,
    "engine6Allowed": false,
-   "engine6Direction": null,
    "firstFailingEngine": "engine4",
    "rootCause": "ENGINE4_PARTICIPATION_NOT_CONFIRMED",
    "zoneStatuses": [
     "OBSERVING_ZONE_REACTION"
    ],
    "zoneId": "Z-SYN",
-   "engine8Status": null,
-   "engine8Blockers": [],
+   "approvalId": null,
    "flags": {
     "approvedNotFilled": false,
     "outOfZone": false,
@@ -573,6 +626,5 @@
   "owner": "Coach (#438)",
   "items": []
  },
- "cached": false,
  "defaultDate": "2099-03-03"
 }

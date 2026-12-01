@@ -4,7 +4,7 @@
 // DISPLAY ONLY, PAPER only. Reads GET /api/v1/daily-trade-review?date=YYYY-MM-DD.
 // It never places, cancels or changes orders and never writes to the journal.
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { API_BASE, COLORS } from "../journal/journalConstants.js";
 
 export const REVIEW_PATH = "/api/v1/daily-trade-review";
@@ -50,15 +50,29 @@ const engineName = (e) => {
   return m ? `Engine ${m[1]}${m[2] || ""}` : String(e);
 };
 
-// Plain-language Engine 8 refusal.
+// Plain-language refusal for an approval that was not filled.
 export function refusalText(a) {
   const b = a?.engine8Blockers || [];
   if (b.includes("OPEN_TRADE_ALREADY_EXISTS_FOR_STRATEGY")) {
     const o = a.openTradeAtApproval;
-    return o ? `Open trade guard (${o.direction} @ ${fmtPrice(o.entryPrice)} still open)` : "Open trade guard";
+    return `Engine 8 refused · Open trade guard${o ? ` (${o.direction} @ ${fmtPrice(o.entryPrice)} still open)` : ""}`;
   }
-  if (a?.refusedBy) return `${engineName(a.refusedBy)}: ${human(a.refusalRootCause)}`;
-  return "No fill found";
+  if (a?.refusedBy) return `${engineName(a.refusedBy)} refused · ${human(a.refusalRootCause)}`;
+  if (a?.engine8Status) return `Engine 8 was ${human(a.engine8Status)} but no fill is in the journal`;
+  return "No refusal recorded and no fill in the journal";
+}
+
+const ZONE_CHIP = {
+  IN_ZONE: ["in zone", "blue"],
+  OUT_OF_ZONE: ["out of zone", "gold"],
+  MIXED: ["mixed zone", "gold"],
+  UNKNOWN: ["zone unknown", "muted"],
+};
+
+export function zoneLabel(a) {
+  const [label] = ZONE_CHIP[a?.zone] || ZONE_CHIP.UNKNOWN;
+  const st = (a?.zoneStatuses || []).filter((x) => x !== "INSIDE_LOCATION").map(human);
+  return a?.zone === "OUT_OF_ZONE" || a?.zone === "MIXED" ? `${label}${st.length ? ` · ${st.join(", ")}` : ""}` : label;
 }
 
 const S = {
@@ -82,10 +96,17 @@ function Tile({ label, value, sub, color, testId }) {
   );
 }
 
+function tradesSub(s) {
+  const parts = [];
+  if (s.carriedTrades) parts.push(`${s.carriedTrades} carried (open at close)`);
+  if (s.openTrades) parts.push(`${s.openTrades} still open`);
+  return parts.join(" · ") || null;
+}
+
 function SummaryTiles({ s }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 10, marginTop: 14 }}>
-      <Tile testId="trades" label="TRADES" value={s.trades} sub={s.openTrades ? `${s.openTrades} still open` : null} />
+      <Tile testId="trades" label="TRADES" value={s.trades} sub={tradesSub(s)} />
       <Tile testId="winloss" label="WINS / LOSSES" value={`${s.wins} / ${s.losses}`} />
       <Tile testId="points" label="POINTS (ACTUAL / TOTAL)" value={`${fmtPts(s.actualPoints)} / ${fmtPts(s.totalPoints)}`} color={tone(s.totalPoints)} />
       <Tile testId="dollars" label="MES $" value={fmtMoney(s.dollars)} color={tone(s.dollars)} />
@@ -94,6 +115,12 @@ function SummaryTiles({ s }) {
       <Tile testId="flips" label="ENGINE 3 FLIPS" value={s.engine3Flips} color={s.engine3Flips ? COLORS.gold : COLORS.text} sub="≤ 30 min apart" />
     </div>
   );
+}
+
+export function resultText(t) {
+  if (t.sessionStatus === "CARRIED") return "Carried (open at close) · result counts on the closing day";
+  if (t.sessionStatus === "OPEN") return "Open";
+  return t.result;
 }
 
 function TradesTaken({ trades }) {
@@ -119,7 +146,10 @@ function TradesTaken({ trades }) {
           <tbody>
             {trades.map((t) => (
               <tr key={t.tradeId} data-trade={t.tradeId}>
-                <td style={S.td}>{t.entry?.timeAz || "—"}</td>
+                <td style={S.td}>
+                  {t.entry?.timeAz || "—"}
+                  {t.entry && t.entry.inSession === false ? <div style={{ color: COLORS.muted, fontSize: 11 }}>opened in an earlier session</div> : null}
+                </td>
                 <td style={{ ...S.td, color: dirColor(t.direction), fontWeight: 900 }}>{t.direction}</td>
                 <td style={S.td}>{`${t.contracts ?? "—"} ${t.instrument || ""} @ ${fmtPrice(t.entry?.price)}`}</td>
                 <td style={S.td}>
@@ -133,13 +163,18 @@ function TradesTaken({ trades }) {
                       </div>
                     ))
                   ) : (
-                    <span style={{ color: COLORS.muted }}>no exits yet</span>
+                    <span style={{ color: COLORS.muted }}>no exits in this session</span>
                   )}
+                  {t.priorSessionExits ? (
+                    <div style={{ color: COLORS.muted, fontSize: 11 }}>
+                      + {t.priorSessionExits} exit{t.priorSessionExits === 1 ? "" : "s"} in an earlier session
+                    </div>
+                  ) : null}
                 </td>
                 <td style={{ ...S.td, color: tone(t.actualPoints) }}>{fmtPts(t.actualPoints)}</td>
                 <td style={{ ...S.td, color: tone(t.totalPoints), fontWeight: 900 }}>{fmtPts(t.totalPoints)}</td>
                 <td style={{ ...S.td, color: tone(t.dollars), fontWeight: 900 }}>{fmtMoney(t.dollars)}</td>
-                <td style={S.td}>{t.result}</td>
+                <td style={S.td} data-result={t.result}>{resultText(t)}</td>
               </tr>
             ))}
           </tbody>
@@ -149,13 +184,19 @@ function TradesTaken({ trades }) {
   );
 }
 
-function Missed({ approvals, tracked }) {
+function Missed({ approvals, tracked, cyclesRead }) {
   const missed = approvals.filter((a) => a.outcome !== "FILLED");
+  const extraTracked = tracked.filter((t) => !t.matchedApprovalId); // shown on their approval row otherwise
+  let emptyText = null;
+  if (!missed.length && !extraTracked.length) {
+    if (!approvals.length) emptyText = cyclesRead === 0 ? "No Replay data for this session." : "No Engine 6 approvals in this session.";
+    else emptyText = "Every Engine 6 approval in this session was filled.";
+  }
   return (
     <section style={S.panel} data-section="missed">
       <div style={S.h2}>Missed / not filled</div>
-      {!missed.length && !tracked.length ? (
-        <div style={S.empty}>Every Engine 6 approval in this session was filled.</div>
+      {emptyText ? (
+        <div style={S.empty}>{emptyText}</div>
       ) : (
         <table style={S.table}>
           <thead>
@@ -165,24 +206,30 @@ function Missed({ approvals, tracked }) {
               <th style={S.th}>Price</th>
               <th style={S.th}>Engine 6</th>
               <th style={S.th}>Refused by / why</th>
-              <th style={S.th}>Flags</th>
+              <th style={S.th}>Zone</th>
             </tr>
           </thead>
           <tbody>
-            {missed.map((a) => (
-              <tr key={a.episodeId} data-missed={a.startAz}>
-                <td style={S.td}>{a.startAz === a.endAz ? a.startAz : `${a.startAz}–${a.endAz}`}</td>
-                <td style={{ ...S.td, color: dirColor(a.direction), fontWeight: 900 }}>{a.direction}</td>
-                <td style={S.td}>{fmtPrice(a.price)}</td>
-                <td style={S.td}>Approved</td>
-                <td style={S.td}>
-                  <div>{engineName(a.refusedBy)} refused · {refusalText(a)}</div>
-                  <div style={{ color: COLORS.muted, fontSize: 11 }}>{(a.engine8Blockers || []).join(", ")}</div>
-                </td>
-                <td style={S.td}>{a.outOfZone ? <span style={S.chip(COLORS.gold)}>out of zone · {human(a.zoneStatuses?.[0])}</span> : <span style={S.chip(COLORS.blue)}>in zone</span>}</td>
-              </tr>
-            ))}
-            {tracked.map((t) => (
+            {missed.map((a) => {
+              const [, c] = ZONE_CHIP[a.zone] || ZONE_CHIP.UNKNOWN;
+              return (
+                <tr key={a.id} data-missed={a.startAz}>
+                  <td style={S.td}>{a.startAz === a.endAz ? a.startAz : `${a.startAz}–${a.endAz}`}</td>
+                  <td style={{ ...S.td, color: dirColor(a.direction), fontWeight: 900 }}>{a.direction}</td>
+                  <td style={S.td}>{fmtPrice(a.price)}</td>
+                  <td style={S.td}>Approved{a.cycles > 1 ? ` (${a.cycles} cycles)` : ""}</td>
+                  <td style={S.td}>
+                    <div>{refusalText(a)}</div>
+                    <div style={{ color: COLORS.muted, fontSize: 11 }}>{(a.engine8Blockers || []).join(", ")}</div>
+                    {a.trackedTradeId ? <div style={{ color: COLORS.muted, fontSize: 11 }}>Tracked in the journal as {a.trackedTradeId}</div> : null}
+                  </td>
+                  <td style={S.td}>
+                    <span style={S.chip(COLORS[c] || COLORS.muted)}>{zoneLabel(a)}</span>
+                  </td>
+                </tr>
+              );
+            })}
+            {extraTracked.map((t) => (
               <tr key={t.tradeId} data-tracked={t.tradeId}>
                 <td style={S.td}>{t.approvalTimeAz?.slice(11) || "—"}</td>
                 <td style={{ ...S.td, color: dirColor(t.direction), fontWeight: 900 }}>{t.direction}</td>
@@ -315,7 +362,7 @@ export function DailyTradeReviewView({ data, date, onDateChange, loading, error 
         <>
           <SummaryTiles s={s} />
           <TradesTaken trades={data.tradesTaken || []} />
-          <Missed approvals={data.approvals || []} tracked={data.trackedNotExecuted || []} />
+          <Missed approvals={data.approvals || []} tracked={data.trackedNotExecuted || []} cyclesRead={data.coverage?.cyclesRead} />
           <Flips flips={data.engine3Flips} />
           <Timeline episodes={data.episodes || []} />
           <Lessons />
@@ -330,6 +377,7 @@ export function reviewUrl(date, base = API_BASE) {
 }
 
 export default function DailyTradeReviewPage({ fetchImpl } = {}) {
+  // "" = ask the backend for the last finished session (it returns the date).
   const [date, setDate] = useState(() => {
     try {
       return new URLSearchParams(window.location.search).get("date") || "";
@@ -340,30 +388,39 @@ export default function DailyTradeReviewPage({ fetchImpl } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  const load = useCallback(
-    async (d) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const r = await (fetchImpl || fetch)(reviewUrl(d), { cache: "no-store" });
-        const j = await r.json();
-        if (!r.ok || j?.ok === false) throw new Error(j?.reason || j?.error || `HTTP ${r.status}`);
-        setData(j);
-        if (!d && j?.date) setDate(j.date); // default = last finished session
-      } catch (e) {
-        setError(String(e?.message || e));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchImpl]
-  );
+  const skipNextLoad = useRef(false); // set when the backend filled in the default date
+  const requestId = useRef(0);
 
   useEffect(() => {
-    load(date);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+    if (skipNextLoad.current) {
+      skipNextLoad.current = false;
+      return undefined;
+    }
+    const id = ++requestId.current;
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    setData(null); // never show the previous date's numbers under a new date
+    setError(null);
+    setLoading(true);
+    (async () => {
+      try {
+        const r = await (fetchImpl || fetch)(reviewUrl(date), { cache: "no-store", signal: ctl?.signal });
+        const j = await r.json();
+        if (id !== requestId.current) return; // a newer date was picked
+        if (!r.ok || j?.ok === false) throw new Error(j?.reason || j?.error || `HTTP ${r.status}`);
+        setData(j);
+        if (!date && j?.date) {
+          skipNextLoad.current = true; // already have this date's data: no second fetch
+          setDate(j.date);
+        }
+      } catch (e) {
+        if (id !== requestId.current || e?.name === "AbortError") return;
+        setError(String(e?.message || e));
+      } finally {
+        if (id === requestId.current) setLoading(false);
+      }
+    })();
+    return () => ctl?.abort();
+  }, [date, fetchImpl]);
 
   return <DailyTradeReviewView data={data} date={date} onDateChange={setDate} loading={loading} error={error} />;
 }
