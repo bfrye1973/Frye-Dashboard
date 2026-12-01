@@ -1095,23 +1095,32 @@ export default function Engine22MarketStructureCard({
   const nov29State=(degree,parentText)=>{
     const w=nov29?.[degree]; if(!w) return null;
     const label=degree.charAt(0).toUpperCase()+degree.slice(1);
-    const at=p=>wavePrice(p.price)+" ("+p.dateAz.slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz:"")+" AZ)";
-    // Owner 2026-12-01 (A11): W2 complete, W3 UP. Same Intermediate-style layout.
-    if(w.stage==="W3_UP_DEVELOPING" && w.w2Low && Number.isFinite(w.w2Low.price)) return {
-      degree,label,active:true,direction:"UP",badge:"W3 UP",hideLegacyFib:true,
-      subtitle:"Owner 12/01 — W2 complete, W3 up developing, research only",
-      headline:`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)} (OWNER 12/01)`,
-      fibTitle:"W3 UP — EXTENSION TARGETS (NOT W3 END)",
-      rows:[
-        {label:"Parent",value:degree==="micro"?parentText:"MICRO W3 UP"},
-        {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
-        {label:"W2 low",value:at(w.w2Low)+" — W2 COMPLETE (OWNER 12/01)"},
-        {label:"Method",value:"W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × 1.000 / 1.272 / 1.618"},
-        {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
-        {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
-      ],levels:w.levels||[],
-      rules:["W3 extension targets only; the completed "+label+" W3 high is unknown."]
-    };
+    const at=p=>!p?"N/A":wavePrice(p.price)+" ("+String(p.dateAz||"").slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz+" AZ":" TIME UNKNOWN")+")";
+    // Owner 2026-12-01 (A11): W2 complete, W3 UP. Same Intermediate-style layout. Parent, owner
+    // date and target ratios come from the backend packet (review F1/F3); any W3 stage uses this
+    // layout, even with an incomplete W2 low (F2).
+    const ownerTag=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)?" (OWNER "+d.slice(5).replace("-","/")+")":"";
+    const parentOf=fallback=>typeof w.parentLabel==="string"&&w.parentLabel?w.parentLabel.toUpperCase():fallback;
+    if(w.stage==="W3_UP_DEVELOPING"){
+      const w2ok=w.w2Low&&Number.isFinite(w.w2Low.price)&&typeof w.w2Low.dateAz==="string";
+      const tag=ownerTag(w.w2CompletedOwnerDecisionDate);
+      const ratios=(w.levels||[]).map(l=>Number(l?.ratio)).filter(Number.isFinite).map(r=>r.toFixed(3));
+      return {
+        degree,label,active:true,direction:"UP",badge:"W3 UP",hideLegacyFib:true,
+        subtitle:"Owner"+(tag?" "+tag.slice(8,-1):"")+" — W2 complete, W3 up developing, research only",
+        headline:w2ok?`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)}${tag}`:`${degree.toUpperCase()} W3 UP — W2 LOW DATA INCOMPLETE`,
+        fibTitle:"W3 UP — EXTENSION TARGETS (NOT W3 END)",
+        rows:[
+          {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
+          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          {label:"W2 low",value:w2ok?at(w.w2Low)+" — W2 COMPLETE"+tag:"W2 LOW DATA INCOMPLETE — CHECK OWNER ANCHORS"},
+          {label:"Method",value:"W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
+          {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:w.levels||[],
+        rules:["W3 extension targets only; the completed "+label+" W3 high is unknown."]
+      };
+    }
     return {
       degree,label,active:true,direction:"DOWN",badge:"W2 DOWN?",hideLegacyFib:true,
       subtitle:"Owner Nov 29 research — W2 pullback developing, research only",

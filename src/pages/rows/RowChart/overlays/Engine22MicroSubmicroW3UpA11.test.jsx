@@ -59,3 +59,19 @@ test("map reader accepts the owner W3 count nodes (W2 low 7223.50) for Micro/Sub
   }
   expect(currentEngine22DegreeAnchors(packet,"minor")).toEqual([]);
 });
+
+test("owner mapping 12/01: Micro W3 from 6982.75 (1.0/1.618/2.618), parent/date from backend; W3 layout even without a W2 low",()=>{
+  const m={...w3("micro",6899,415.25,[7398,7654.5,8069.75]),w1:{low:{price:6899,dateAz:"2026-11-20",timeAz:null},high:{price:7314.25,dateAz:"2026-11-23",timeAz:"08:30"},length:415.25},
+    w2Low:{price:6982.75,dateAz:"2026-11-25",timeAz:"07:30"},structuralReference:6982.75,earlyWarning:null,w2CompletedOwnerDecisionDate:"2026-12-01",
+    parentLabel:"Minor (owner to confirm)",levels:[1,1.618,2.618].map((ratio,i)=>({key:"x"+i,ratio,label:ratio.toFixed(3),price:[7398,7654.5,8069.75][i],status:i===0?"TOUCHED":"WATCH",touchEvidenceAvailable:i===0,touchEvidenceType:i===0?"ES_10M_COMPLETED_OHLC":null}))};
+  const s2={...nov29.submicro,parentLabel:"Micro W3",w2CompletedOwnerDecisionDate:"2026-12-01"};
+  const html=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro","submicro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]},submicro:{label:"submicro",headline:"x",levels:[],rows:[]}}}}
+    currentWavelength={{ownerNov29LowerDegree:{...nov29,micro:m,submicro:s2},degrees:{}}}/>).toUpperCase();
+  for(const t of ["MICRO W3 UP — W2 COMPLETE AT 6982.75 (OWNER 12/01)","MINOR (OWNER TO CONFIRM)","6899.00 (11/20 TIME UNKNOWN)","× 1.000 / 1.618 / 2.618",
+    "7398.00","7654.50","8069.75","SUBMICRO W3 UP — W2 COMPLETE AT 7223.50 (OWNER 12/01)","MICRO W3","× 1.000 / 1.272 / 1.618"]) expect(html).toContain(t);
+  const noW2=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{ownerNov29LowerDegree:{...nov29,micro:{...m,w2Low:null}},degrees:{}}}/>).toUpperCase();
+  expect(noW2).toContain("MICRO W3 UP — W2 LOW DATA INCOMPLETE");
+  expect(noW2).not.toContain("MICRO W2 DOWN");
+});
