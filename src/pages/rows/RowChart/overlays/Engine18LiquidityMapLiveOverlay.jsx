@@ -11,13 +11,15 @@ import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfil
 export const ENGINE18_LIVE_URL="https://frye-engine18-rithmic-test-probe.onrender.com/engine18/live";
 export const POLL_MS=20000;
 export const STALE_MS=180000;
+// v2 (Nov 30) is a superset of v1: adds votes, strengthExOwnerZone, 5-min break rule fields.
+export const LIVE_SCHEMAS=["engine18.live.v1","engine18.live.v2"];
 
 // Pure: decide what to show from a fetched packet.
 export function readLivePacket(packet,now=Date.now()){
   if(!packet||typeof packet!=="object")return {status:"DISCONNECTED",snapshot:null,reason:"NO_DATA"};
   if(packet.status==="WARMING_UP")return {status:"WARMING_UP",snapshot:null,reason:"WARMING_UP"};
   const s=packet.snapshot;
-  if(packet.status!=="LIVE"||!s||s.schema!=="engine18.live.v1"||!Array.isArray(s.lines))
+  if(packet.status!=="LIVE"||!s||!LIVE_SCHEMAS.includes(s.schema)||!Array.isArray(s.lines))
     return {status:"DISCONNECTED",snapshot:null,reason:"BAD_SCHEMA"};
   const ageMs=Number.isFinite(s.t)?now-s.t*1000:Infinity;
   const h=packet.health||{};
