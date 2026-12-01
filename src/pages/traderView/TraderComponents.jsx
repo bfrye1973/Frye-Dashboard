@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState } from "react";
 
-const STATUS_WORDS = ["READY", "WAITING", "BLOCKED", "INFO", "UNAVAILABLE"];
+const STATUS_WORDS = ["READY", "WAITING", "BLOCKED", "STAND_DOWN", "INFO", "UNAVAILABLE"];
 
 export function normStatus(s) {
   const up = String(s || "").toUpperCase();
@@ -53,7 +53,7 @@ export function TraderStatusChip({ status, children }) {
   const s = String(status || "").toUpperCase();
   return (
     <span className={`tv-chip tv-chip--${s || "UNAVAILABLE"}`} data-status={s}>
-      {children || s || "UNAVAILABLE"}
+      {children || (s ? s.replace(/_/g, " ") : "UNAVAILABLE")}
     </span>
   );
 }
@@ -82,7 +82,7 @@ export function TraderFreshnessBadge({ freshness, err, refreshing, mock = false 
   return (
     <span className="tv-freshness" title={title || undefined}>
       <TraderStatusChip status={status}>
-        {status}
+        {String(status || "").replace(/_/g, " ")}
       </TraderStatusChip>
       {refreshing ? <span className="tv-faint"> refreshing…</span> : null}
     </span>

@@ -152,3 +152,18 @@ test("Chart page: Trader View panel is an Indicators toggle (default on), center
   expect(panel).toMatch(/translateX\(-50%\)/);
 });
 
+
+test("open trade: TRADE TAKEN headline, trade checklist, STAND DOWN chips", () => {
+  const data = JSON.parse(JSON.stringify(live));
+  data.verdict = { state: "IN_TRADE", label: "TRADE TAKEN — LONG 3 MES", plainEnglish: "Nov 30 8:01 PM AZ · from 7,352.00", source: "Engine 6" };
+  data.checklistTitle = "Trade in progress";
+  data.checklist = [{ step: 1, label: "Trade taken: LONG 3 MES @ 7,352.00", done: true, source: "Engine 8" }];
+  data.sections.reaction = { ...data.sections.reaction, status: "STAND_DOWN", label: "Stand down — in trade" };
+  data.pipeline = data.pipeline.map((p) => (p.key === "reaction" ? { ...p, status: "STAND_DOWN" } : p));
+  const html = renderToStaticMarkup(<TraderViewView data={data} />);
+  expect(html).toContain("TRADE TAKEN — LONG 3 MES");
+  expect(html).toContain("tv-verdict--intrade");
+  expect(html).toContain("Trade in progress");
+  expect(html).toContain("STAND DOWN");
+  expect(html).toContain("Stand down — in trade");
+});
