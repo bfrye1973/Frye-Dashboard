@@ -1,1 +1,3 @@
 node_modules
+# Local CRA build output (never commit; build/ files committed in #258 are removed in #261)
+build/

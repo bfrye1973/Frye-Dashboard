@@ -184,3 +184,12 @@ describe("A12 review fixes",()=>{
     expect(brk).toContain("TOUCHED · ES PRICE · W3 PULLBACK");
   });
 });
+
+test("A12 re-review: a live-quote break is labeled separately from a closed-bar count break",()=>{
+  const m=w3("micro",6899,M,{retracementLevels:[{key:"r382",ratio:.382,label:"0.382",price:7212.5,status:"LIVE_BELOW_W2_LOW",countBreak:true}],
+    levels:[{key:"e382",ratio:.382,label:"0.382",price:7141.5,status:"WATCH"}]});
+  const html=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{currentPrice:7205,ownerNov29LowerDegree:{...pack(m,null),submicro:undefined},degrees:{}}}/>).toUpperCase();
+  expect(html).toContain("BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)");
+  expect(html).not.toContain("COUNT BREAK");
+});

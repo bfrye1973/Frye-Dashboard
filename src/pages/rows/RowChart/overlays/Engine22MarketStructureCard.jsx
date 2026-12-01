@@ -173,7 +173,7 @@ function Engine22TargetGrid({ title, levels }) {
           const verified = level.status === "TOUCHED" &&
             level.touchEvidence?.verified === true;
           // A12: a locked W2 level reached below the W2 low after W2 is a count break (red), never green.
-          const countBreak = level.status === "BELOW_W2_LOW";
+          const countBreak = level.status === "BELOW_W2_LOW" || level.status === "LIVE_BELOW_W2_LOW";
           const pending = !ownerObserved && !observedTouch && !verified && !countBreak;
           const color = countBreak ? "#fca5a5" : pending ? "#fbbf24" : "#86efac";
           return (
@@ -199,7 +199,7 @@ function Engine22TargetGrid({ title, levels }) {
               {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "OWNER_W2_LOW_ANCHOR" ? "TOUCHED · W2 (OWNER W2 LOW)" :
                 level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}
                 {level.touchPhase === "W3_PULLBACK" ? " · W3 PULLBACK" : ""}</div> : null}
-              {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>BELOW W2 LOW · COUNT BREAK</div> : null}
+              {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>{level.status === "LIVE_BELOW_W2_LOW" ? "BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)" : "BELOW W2 LOW · COUNT BREAK"}</div> : null}
               {verified ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
               {level.nearest === true ? <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>NEAREST TO PRICE</div> : null}
             </div>
