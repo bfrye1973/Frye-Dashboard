@@ -76,7 +76,7 @@ const fmtDist = (v) => num(v)?.toLocaleString("en-US", { maximumFractionDigits: 
 export function zoneDistanceText(k) {
   if (!k || k.distancePoints == null || k.side === "INSIDE" || !k.side) return null;
   const where = k.side === "ABOVE" ? "above top" : "below bottom";
-  const band = num(k.band) == null ? "" : `, band ${num(k.band).toFixed(1)}`;
+  const band = num(k.band) == null ? "" : `, band ${num(k.band).toFixed(2)}`;
   return `${fmtDist(k.distancePoints)} pts ${where}${band}`;
 }
 
