@@ -517,7 +517,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
       <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
           <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
-          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>W3 UP DEVELOPING</span>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>{nov29.ownerCountStatus==="INVALIDATED_CONFIRMED"?"COUNT INVALID — RECOUNT PENDING":"W3 UP DEVELOPING"}</span>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
           <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
@@ -531,7 +531,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
             <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.structuralReferenceLabel || "W2 low"}</div>
           </div>
         </div>
-        <div style={{fontSize:9,color:"#94a3b8"}}>Below the W2 low breaks the W3 count • review only, not a trade stop</div>
+        <div style={{fontSize:9,color:"#94a3b8"}}>{nov29.ownerCountStatus==="INVALIDATED_CONFIRMED"?"Count invalid (owner) • reference only until the recount, not a trade stop":"Below the W2 low breaks the W3 count • review only, not a trade stop"}</div>
         <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
       </div>
     );
@@ -1120,6 +1120,27 @@ export default function Engine22MarketStructureCard({
       (alt.kind==="NESTING"?String(alt.activeWave||"NEXT WAVE").toUpperCase()+" LEVELS":
         alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
     // Owner 2026-12-01 (A11): W3 UP. Any W3 stage uses the W3 layout (review F2), even with incomplete data.
+    // Owner-confirmed COUNT_INVALID (follow-up): no W3 targets until the owner marks a recount.
+    const ca=w.confirmedAlternate&&typeof w.confirmedAlternate==="object"?w.confirmedAlternate:null;
+    if(w.ownerCountStatus==="INVALIDATED_CONFIRMED"&&ca){
+      const tag=ownerTag(ca.decidedOn);
+      return {
+        degree,label,active:true,direction:"NEUTRAL",badge:"COUNT INVALID",hideLegacyFib:true,
+        subtitle:"Owner confirmed the count is invalid — recount pending, research only",
+        headline:`${degree.toUpperCase()} COUNT INVALID${tag} — RECOUNT PENDING`,
+        rows:[
+          {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
+          {label:"Was",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)+(w.w2Low?" · W2 "+at(w.w2Low):"")+" · W3 UP"},
+          {label:"Status",value:String(ca.label||"COUNT INVALID").toUpperCase()},
+          {label:"Reference",value:Number.isFinite(ca.structuralReference)?wavePrice(ca.structuralReference)+" — STRUCTURAL REFERENCE":"NOT SET"},
+          {label:"Targets",value:"NONE — W3 TARGETS WITHDRAWN UNTIL THE RECOUNT"},
+          {label:"Next",value:"OWNER TO MARK THE RECOUNT"},
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:[],
+        rules:["The owner confirmed this "+label+" count is invalid; nothing is projected until the recount."]
+      };
+    }
     if(w.stage==="W3_UP_DEVELOPING"){
       const w2ok=w.w2Low&&Number.isFinite(w.w2Low.price)&&typeof w.w2Low.dateAz==="string";
       const tag=ownerTag(w.w2CompletedOwnerDecisionDate);
@@ -1182,6 +1203,28 @@ export default function Engine22MarketStructureCard({
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:w.levels||[],
         rules:["The alternate is not confirmed until the owner confirms it."]
+      };
+    }
+    // Owner-confirmed W2_EXTENDING (follow-up): W2 still developing, with the owner's watch levels.
+    if(ca&&ca.alternateType==="W2_EXTENDING"){
+      const tag=ownerTag(ca.decidedOn);
+      const own={key:"own",title:`${degree.toUpperCase()} W2 DOWN — RETRACEMENT SUPPORT (NOT W2 END)`,levels:w.levels||[]};
+      const watch=Array.isArray(ca.watchLevels)&&ca.watchLevels.length?[{key:"ownerWatch",title:"W2 EXTENDING — OWNER WATCH LEVELS",levels:ca.watchLevels}]:[];
+      return {
+        degree,label,active:true,direction:"DOWN",badge:"W2 EXTENDING",hideLegacyFib:true,
+        subtitle:"Owner confirmed: W2 extending deeper, W3 not started — research only",
+        headline:`${degree.toUpperCase()} W2 EXTENDING${tag} — W3 NOT STARTED`,
+        fibTitle:own.title,fibGroups:[own,...watch],
+        rows:[
+          {label:"Parent",value:parentText},
+          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          {label:"Current",value:String(ca.label||"W2 EXTENDING").toUpperCase()},
+          {label:"Watch",value:(ca.watchLevels||[]).map(l=>String(l.label)+" "+wavePrice(l.price)).join(" / ")||"NONE"},
+          {label:"Invalid",value:Number.isFinite(ca.structuralReference)?"BELOW "+wavePrice(ca.structuralReference)+" (W1 ORIGIN)":"BELOW W1 ORIGIN"},
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:w.levels||[],
+        rules:["Potential support only; completed "+label+" W2 low is unknown."]
       };
     }
     return {
