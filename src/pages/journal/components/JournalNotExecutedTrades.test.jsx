@@ -1,0 +1,39 @@
+import { filledStrategy1Trades, buildDetailedPerformance } from "./JournalNotExecutedTrades.jsx";
+
+const filled = {
+  tradeId: "TRD-F1", accountMode: "PAPER", strategyId: "intraday_scalp@10m", status: "CLOSED", direction: "LONG",
+  entry: { time: "2026-12-01T03:01:04Z", price: 7352 }, openingPlan: { officialStopPrice: 7306.75 }, riskBasis: { dollarsPerPoint: 5 },
+  summary: { realizedPoints: 194, realizedPnL: 970 },
+  events: [
+    { eventType: "ENTRY_FILLED", fillQuantity: 3 },
+    { eventType: "BLOCK_1_EXIT", qtyClosed: 1, price: 7421, ts: "2026-12-01T18:51:18Z", eventRealizedPoints: 69, exitReason: "OWNER_ADJUSTMENT" },
+    { eventType: "BLOCK_2_EXIT", qtyClosed: 1, price: 7414.5, ts: "2026-12-01T20:58:25Z", eventRealizedPoints: 62.5, exitReason: "OWNER_ADJUSTMENT" },
+    { eventType: "FINAL_EXIT", qtyClosed: 1, price: 7414.5, ts: "2026-12-01T20:58:36Z", eventRealizedPoints: 62.5, exitReason: "OWNER_ADJUSTMENT" },
+    { eventType: "TRADE_CLOSED", qtyClosed: 0 },
+  ],
+};
+
+test("filled Strategy 1 PAPER trades become table rows with one leg per contract", () => {
+  const rows = filledStrategy1Trades([filled, { ...filled, tradeId: "REAL", accountMode: "REAL" }, { ...filled, tradeId: "X", strategyId: "other" }]);
+  expect(rows).toHaveLength(1);
+  const r = rows[0];
+  expect(r.source).toBe("FILLED");
+  expect(r.ownerAdjusted).toBe(true);
+  expect(r.realizedDollars).toBe(970);
+  expect(r.legs.map((l) => [l.leg, l.exitPrice, l.pointsPerContract])).toEqual([["C1", 7421, 69], ["C2", 7414.5, 62.5], ["C3", 7414.5, 62.5]]);
+});
+
+test("a FINAL_EXIT of 2 contracts splits into 2 legs with per-contract points", () => {
+  const t = { ...filled, events: [{ eventType: "BLOCK_1_EXIT", qtyClosed: 1, price: 7381.5, eventRealizedPoints: 66.25 }, { eventType: "FINAL_EXIT", qtyClosed: 2, price: 7349.5, eventRealizedPoints: 68.5, stopReason: "PROFIT_LOCK_STOP" }] };
+  const legs = filledStrategy1Trades([t])[0].legs;
+  expect(legs.map((l) => l.pointsPerContract)).toEqual([66.25, 34.25, 34.25]);
+  expect(legs[2].exitReason).toBe("PROFIT_LOCK_STOP");
+});
+
+test("Detailed Performance counts tracked + filled trades together", () => {
+  const tracked = { tradeId: "T1", status: "CLOSED", approvalTime: "2026-11-25T15:01:00Z", entryPrice: 7021.5, stopPrice: 6985, realizedPoints: 435.5, realizedDollars: 2177.5, legs: [{ pointsPerContract: 124.5 }, { pointsPerContract: 155.5 }, { pointsPerContract: 155.5 }] };
+  const p = buildDetailedPerformance([tracked, ...filledStrategy1Trades([filled])]);
+  expect(p.closedCount).toBe(2);
+  expect(p.totalUsd).toBe(3147.5);
+  expect(p.contractsClosed).toBe(6);
+});
