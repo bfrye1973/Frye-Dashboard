@@ -122,6 +122,12 @@ export function filledStrategy1Trades(journalTrades = []) {
     });
 }
 
+/** "Actual" points: the best per-contract move captured (entry to best exit). */
+export function actualPoints(t) {
+  const v = (t?.legs || []).map((l) => n(l.pointsPerContract)).filter((x) => x != null);
+  return v.length ? Math.max(...v) : null;
+}
+
 export function buildDetailedPerformance(trades) {
   const closed = trades
     .filter((t) => t.status === "CLOSED")
@@ -268,13 +274,13 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false, jour
           <thead>
             <tr>
               <th style={th}>APPROVED (AZ)</th><th style={th}>DIRECTION</th><th style={th}>ENTRY</th>
-              <th style={th}>STOP</th><th style={th}>EXITS (PER CONTRACT)</th><th style={th}>POINTS</th>
+              <th style={th}>STOP</th><th style={th}>EXITS (PER CONTRACT)</th><th style={th}>POINTS (ACTUAL)</th><th style={th}>POINTS (TOTAL)</th>
               <th style={th}>MES P&L</th><th style={th}>STATUS</th><th style={th}>NOTE</th>
             </tr>
           </thead>
           <tbody>
             {trades.length === 0 ? (
-              <tr><td style={td} colSpan={9}>No Strategy 1 PAPER trades.</td></tr>
+              <tr><td style={td} colSpan={10}>No Strategy 1 PAPER trades.</td></tr>
             ) : trades.map((t) => {
               const isOpen = !!open[t.tradeId];
               const risk = Math.abs((n(t.entryPrice) ?? 0) - (n(t.stopPrice) ?? NaN));
@@ -293,14 +299,15 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false, jour
                     </div>
                   ))}
                 </td>
-                <td style={{ ...td, color: color(t.realizedPoints), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : pts(t.realizedPoints)}</td>
+                <td style={{ ...td, color: color(actualPoints(t)), fontWeight: 900 }}>{actualPoints(t) == null ? "—" : pts(actualPoints(t))}</td>
+                <td style={{ ...td, color: color(t.realizedPoints), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : pts(t.realizedPoints)}{(t.legs || []).length ? <span style={{ color: COLORS.muted, fontWeight: 400 }}> ({(t.legs || []).length} cts)</span> : null}</td>
                 <td style={{ ...td, color: color(t.realizedDollars), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : money(t.realizedDollars)}</td>
                 <td style={td}>{t.status}</td>
                 <td style={{ ...td, color: t.source === "FILLED" ? COLORS.green : COLORS.gold }}>{engineLabel(t)}</td>
               </tr>
               {isOpen ? (
                 <tr>
-                  <td colSpan={9} style={{ ...td, whiteSpace: "normal", background: COLORS.panelAlt }}>
+                  <td colSpan={10} style={{ ...td, whiteSpace: "normal", background: COLORS.panelAlt }}>
                     <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 12, color: COLORS.muted, marginBottom: 8 }}>
                       <span>Contract: <b style={{ color: COLORS.text }}>{t.symbol || "—"}</b></span>
                       <span>Entry: <b style={{ color: COLORS.text }}>{t.entryPrice}</b> {t.entryTime ? `at ${az(t.entryTime)}` : ""}</span>

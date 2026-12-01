@@ -1,4 +1,4 @@
-import { filledStrategy1Trades, buildDetailedPerformance } from "./JournalNotExecutedTrades.jsx";
+import { filledStrategy1Trades, buildDetailedPerformance, actualPoints } from "./JournalNotExecutedTrades.jsx";
 
 const filled = {
   tradeId: "TRD-F1", accountMode: "PAPER", strategyId: "intraday_scalp@10m", status: "CLOSED", direction: "LONG",
@@ -36,4 +36,10 @@ test("Detailed Performance counts tracked + filled trades together", () => {
   expect(p.closedCount).toBe(2);
   expect(p.totalUsd).toBe(3147.5);
   expect(p.contractsClosed).toBe(6);
+});
+
+test("actual points = best per-contract move; total = all contracts", () => {
+  expect(actualPoints({ legs: [{ pointsPerContract: 88 }, { pointsPerContract: 46.25 }, { pointsPerContract: 46.25 }] })).toBe(88);
+  expect(actualPoints(filledStrategy1Trades([filled])[0])).toBe(69);
+  expect(actualPoints({ legs: [] })).toBe(null);
 });
