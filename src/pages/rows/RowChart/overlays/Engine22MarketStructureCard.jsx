@@ -1098,29 +1098,90 @@ export default function Engine22MarketStructureCard({
     const w=nov29?.[degree]; if(!w) return null;
     const label=degree.charAt(0).toUpperCase()+degree.slice(1);
     const at=p=>!p?"N/A":wavePrice(p.price)+" ("+String(p.dateAz||"").slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz+" AZ":" TIME UNKNOWN")+")";
-    // Owner 2026-12-01 (A11): W2 complete, W3 UP. Same Intermediate-style layout. Parent, owner
-    // date and target ratios come from the backend packet (review F1/F3); any W3 stage uses this
-    // layout, even with an incomplete W2 low (F2).
+    // A11: decision date / parent / transition come from the backend packet, not hard-coded.
     const ownerTag=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)?" (OWNER "+d.slice(5).replace("-","/")+")":"";
     const parentOf=fallback=>typeof w.parentLabel==="string"&&w.parentLabel?w.parentLabel.toUpperCase():fallback;
+    // A11 Part 2: a broken owner count shows the pre-registered alternate, clearly unconfirmed.
+    const alt=w.transitionState==="PROPOSED_PENDING_OWNER"&&w.proposedAlternate?w.proposedAlternate:null;
+    const altRows=alt?[
+      {label:"Transition",value:(alt.kind==="NESTING"?"WAVE COMPLETE? — ":"OWNER COUNT INVALIDATED — ")+String(alt.invalidation?.rule||"KILL RULE").toUpperCase()+
+        (Number.isFinite(alt.invalidation?.closePrice)?" (CLOSE "+wavePrice(alt.invalidation.closePrice)+(alt.invalidation?.barStartAz?", "+alt.invalidation.barStartAz+" BAR":"")+")":"")},
+      {label:"Alternate",value:String(alt.label||"ALTERNATE PROPOSED, needs owner confirm").toUpperCase()+": "+String(alt.alternateLabel||"").toUpperCase()+
+        (alt.w2Low&&Number.isFinite(alt.w2Low.price)?" — W2 "+wavePrice(alt.w2Low.price):"")+
+        (alt.kind==="NESTING"?" (5 SUBMICRO WAVES = 1 MICRO WAVE)":"")+
+        (!alt.w2Low&&Number.isFinite(alt.structuralReference)&&alt.kind!=="NESTING"?" — STRUCTURAL REFERENCE "+wavePrice(alt.structuralReference):"")}
+    ]:[];
+    // Owner action while an alternate is proposed (review FE L2), and the per-degree watch status
+    // from the backend (review M5 / FE L1): is any armed kill rule watching the count shown?
+    const confirmRow=alt?[{label:"Next",value:"OWNER: COMMENT CONFIRM OR REJECT ON THE TRANSITION ISSUE"}]:[];
+    const watchRow=typeof w.watchStatus==="string"&&!alt?[{label:"Watch",value:w.watching===true?"KILL RULE ARMED — WATCHING ON CLOSED BARS":
+      w.watchStatus==="NO_KILL_RULE_REGISTERED"?"NOT WATCHED — NO KILL RULE REGISTERED (OWNER TO ADD)":String(w.watchStatus).replace(/_/g," ")}]:[];
+    const altGroups=alt&&Array.isArray(alt.levels)&&alt.levels.length?[{key:"alt",title:"ALTERNATE PROPOSED, NEEDS OWNER CONFIRM — "+
+      (alt.kind==="NESTING"?String(alt.activeWave||"NEXT WAVE").toUpperCase()+" LEVELS":
+        alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
+    // Owner 2026-12-01 (A11): W3 UP. Any W3 stage uses the W3 layout (review F2), even with incomplete data.
     if(w.stage==="W3_UP_DEVELOPING"){
       const w2ok=w.w2Low&&Number.isFinite(w.w2Low.price)&&typeof w.w2Low.dateAz==="string";
       const tag=ownerTag(w.w2CompletedOwnerDecisionDate);
       const ratios=(w.levels||[]).map(l=>Number(l?.ratio)).filter(Number.isFinite).map(r=>r.toFixed(3));
+      const own={key:"own",title:"W3 UP — EXTENSION TARGETS (NOT W3 END)",levels:w.levels||[]};
       return {
-        degree,label,active:true,direction:"UP",badge:"W3 UP",hideLegacyFib:true,
-        subtitle:"Owner"+(tag?" "+tag.slice(8,-1):"")+" — W2 complete, W3 up developing, research only",
-        headline:w2ok?`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)}${tag}`:`${degree.toUpperCase()} W3 UP — W2 LOW DATA INCOMPLETE`,
-        fibTitle:"W3 UP — EXTENSION TARGETS (NOT W3 END)",
+        degree,label,active:true,direction:"UP",badge:alt?(alt.kind==="NESTING"?"W3 DONE?":"COUNT BROKEN?"):"W3 UP",hideLegacyFib:true,
+        subtitle:"Owner"+(tag?tag.replace(" (OWNER","").replace(")",""):"")+" — W2 complete, W3 up developing, research only",
+        headline:alt?(alt.kind==="NESTING"?`${degree.toUpperCase()} W3 COMPLETE? — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:`${degree.toUpperCase()} W3 COUNT INVALIDATED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`):
+          w2ok?`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)}${tag}`:`${degree.toUpperCase()} W3 UP — W2 LOW DATA INCOMPLETE`,
+        fibTitle:own.title,
+        ...(altGroups.length?{fibGroups:[own,...altGroups]}:{}),
         rows:[
           {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
           {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
           {label:"W2 low",value:w2ok?at(w.w2Low)+" — W2 COMPLETE"+tag:"W2 LOW DATA INCOMPLETE — CHECK OWNER ANCHORS"},
           {label:"Method",value:"W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
           {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:w.levels||[],
         rules:["W3 extension targets only; the completed "+label+" W3 high is unknown."]
+      };
+    }
+    // Nested sequence (owner rule 12/01): new W1 inside the parent wave, no targets until the owner marks the W1 high.
+    if((w.stage==="W1_UP_DEVELOPING"||w.stage==="W1_DOWN_DEVELOPING")&&w.sequenceOrigin){
+      const up=w.direction!=="DOWN";
+      return {
+        degree,label,active:true,direction:up?"UP":"DOWN",badge:up?"W1 UP?":"W1 DOWN?",hideLegacyFib:true,
+        subtitle:"New "+label+" sequence inside "+parentOf(parentText)+" — research only",
+        headline:`${degree.toUpperCase()} W1 ${up?"UP":"DOWN"} DEVELOPING (INSIDE ${parentOf(parentText)}), ORIGIN ${wavePrice(w.sequenceOrigin.price)}`,
+        ...(altGroups.length?{fibGroups:altGroups}:{}),
+        rows:[
+          {label:"Parent",value:parentOf(parentText)},
+          {label:"Origin",value:at(w.sequenceOrigin)+" — "+parentOf(parentText)+" START"},
+          {label:"Targets",value:"NONE YET — OWNER TO MARK THE W1 "+(up?"HIGH":"LOW")},
+          {label:"Invalid",value:(up?"BELOW ":"ABOVE ")+wavePrice(w.structuralReference)},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:[],
+        rules:["Degrees nest: five "+label+" waves make one "+String(w.parentDegree||"parent")+" wave."]
+      };
+    }
+    if(alt){
+      const own={key:"own",title:`${degree.toUpperCase()} W2 DOWN — RETRACEMENT SUPPORT (OWNER COUNT INVALIDATED)`,levels:w.levels||[]};
+      return {
+        degree,label,active:true,direction:"NEUTRAL",badge:"COUNT BROKEN?",hideLegacyFib:true,
+        subtitle:"Owner count broken on a closed bar — alternate needs owner confirm, research only",
+        headline:`${degree.toUpperCase()} OWNER COUNT INVALIDATED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`,
+        fibTitle:own.title,fibGroups:[own,...altGroups],
+        rows:[
+          {label:"Parent",value:parentText},
+          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          ...altRows,
+          ...confirmRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:w.levels||[],
+        rules:["The alternate is not confirmed until the owner confirms it."]
       };
     }
     return {
