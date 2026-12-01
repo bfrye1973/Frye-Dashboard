@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { API_BASE, JOURNAL_POLL_MS, COLORS } from "../journalConstants.js";
 
-// Engine 10 not-executed trades: Engine 6 approved them, an engine error
-// kept them from executing. Shown separately from PAPER fills; they are not
-// part of verified PAPER P&L.
+// Strategy 1 PAPER trades: Engine 8 fills (from the main journal) plus trades
+// Engine 6 approved that Engine 8 failed to send (tracked from the plan).
+// Owner decisions: tracked trades count in PAPER win/loss (Nov 28); one table
+// and one Detailed Performance for all Strategy 1 PAPER trades (Dec 1).
 const ENDPOINTS = [
   "/api/v1/trade-journal/not-executed",
   "/api/v1/trade-journal/blocked", // first-release address, until #430 is live
@@ -44,6 +45,7 @@ function az(iso) {
 }
 
 function engineLabel(t) {
+  if (t.source === "FILLED") return t.ownerAdjusted ? "Filled · owner adjustment" : "Filled by system";
   const raw = String(t.failedEngine ?? t.blockedBy ?? "");
   return /engine8/i.test(raw) ? "Engine 8 error" : raw.replace(/_/g, " ") || "—";
 }
@@ -69,8 +71,61 @@ function reasonLabel(r) {
     TARGET_3: "Target 3 (midline)",
     ZONE_MIDLINE: "Zone midline",
     PROFIT_LOCK_50PCT: "50% profit lock",
+    PROFIT_LOCK_STOP: "50% profit lock",
+    TARGET_EXIT: "Target",
+    OWNER_ADJUSTMENT: "Owner adjustment",
   };
   return map[r] || (r ? String(r).replace(/_/g, " ").toLowerCase() : "—");
+}
+
+// Strategy 1 PAPER trades that Engine 8 actually filled (from the main journal),
+// converted to the same shape as the tracked rows so one table and one
+// Detailed Performance cover every Strategy 1 PAPER trade (owner request Dec 1).
+const EXIT_TYPES = /^(BLOCK_\d+_EXIT|FINAL_EXIT|STOP_EXIT|TARGET_EXIT|EXIT|PARTIAL_EXIT|REDUCE)$/;
+export function filledStrategy1Trades(journalTrades = []) {
+  return (journalTrades || [])
+    .filter((t) => String(t?.accountMode || "").toUpperCase() === "PAPER" && t?.strategyId === "intraday_scalp@10m")
+    .map((t) => {
+      const entryPrice = n(t?.entry?.price);
+      const dpp = n(t?.riskBasis?.dollarsPerPoint) ?? 5;
+      const legs = [];
+      let ownerAdjusted = false;
+      for (const e of t.events || []) {
+        if (!EXIT_TYPES.test(String(e?.eventType || ""))) continue;
+        const qty = n(e.qtyClosed) ?? n(e.fillQuantity) ?? 0;
+        if (!(qty > 0)) continue;
+        if (String(e.exitReason || "").toUpperCase() === "OWNER_ADJUSTMENT") ownerAdjusted = true;
+        const per = n(e.eventRealizedPoints) != null ? Math.round((n(e.eventRealizedPoints) / qty) * 100) / 100 : null;
+        const reason = e.exitReason === "OWNER_ADJUSTMENT" ? "OWNER_ADJUSTMENT" : (e.stopReason || e.exitReason || e.eventType);
+        for (let i = 0; i < qty; i += 1) {
+          legs.push({ leg: `C${legs.length + 1}`, contracts: 1, exitPrice: n(e.price), exitTime: e.ts || null, pointsPerContract: per, exitReason: reason });
+        }
+      }
+      const status = String(t.status || "").toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN";
+      return {
+        tradeId: t.tradeId,
+        source: "FILLED",
+        ownerAdjusted,
+        approvalTime: t?.entry?.time || t.createdAt || null,
+        entryTime: t?.entry?.time || null,
+        direction: String(t.direction || "").toUpperCase(),
+        entryPrice,
+        stopPrice: n(t?.openingPlan?.officialStopPrice),
+        symbol: t.futuresContractCode || "MES",
+        planId: t?.identity?.planId || t?.openingPlan?.planId || null,
+        status,
+        realizedPoints: n(t?.summary?.realizedPoints),
+        realizedDollars: n(t?.summary?.realizedPnL),
+        dollarsPerPoint: dpp,
+        legs,
+      };
+    });
+}
+
+/** "Actual" points: the best per-contract move captured (entry to best exit). */
+export function actualPoints(t) {
+  const v = (t?.legs || []).map((l) => n(l.pointsPerContract)).filter((x) => x != null);
+  return v.length ? Math.max(...v) : null;
 }
 
 export function buildDetailedPerformance(trades) {
@@ -121,7 +176,7 @@ function DetailCard({ label, value, note, tone }) {
   );
 }
 
-export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {}) {
+export default function JournalNotExecutedTrades({ embeddedInPaper = false, journalTrades = [] } = {}) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [showDetail, setShowDetail] = useState(true);
@@ -149,7 +204,9 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {
     return () => { alive = false; if (timer) clearTimeout(timer); };
   }, []);
 
-  const trades = Array.isArray(data?.trades) ? data.trades : [];
+  const trackedTrades = Array.isArray(data?.trades) ? data.trades : [];
+  const trades = [...trackedTrades, ...filledStrategy1Trades(journalTrades)]
+    .sort((a, b) => String(b.approvalTime || "").localeCompare(String(a.approvalTime || "")));
   const closed = trades.filter((t) => t.status === "CLOSED");
   const wins = closed.filter((t) => (n(t.realizedPoints) ?? 0) > 0).length;
   const losses = closed.filter((t) => (n(t.realizedPoints) ?? 0) < 0).length;
@@ -177,7 +234,7 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {
       )}
 
       <section style={{ margin: 12, padding: "10px 14px", border: `1px solid ${COLORS.goldLine}`, borderRadius: 8, color: COLORS.gold, fontWeight: 800, fontSize: 13 }}>
-        Strategy 1 PAPER trades approved by Engine 6. Engine 8 failed to send these orders (Engine 8 error), so they are tracked here from the plan and counted in your PAPER win/loss.
+        All Strategy 1 PAPER trades. "Filled by system" trades were placed by Engine 8. "Engine 8 error" trades were approved by Engine 6 but Engine 8 failed to send them, so they are tracked from the plan. All count in your PAPER win/loss.
       </section>
 
       <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel }}>
@@ -211,19 +268,19 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {
       </section>
 
       <section style={{ margin: 12, border: `1px solid ${COLORS.line}`, borderRadius: 8, background: COLORS.panel, overflowX: "auto" }}>
-        <div style={{ padding: "10px 14px", fontWeight: 1000, color: COLORS.text }}>STRATEGY 1 PAPER TRADES — TRACKED</div>
+        <div style={{ padding: "10px 14px", fontWeight: 1000, color: COLORS.text }}>STRATEGY 1 PAPER TRADES</div>
         {error ? <div style={{ padding: "8px 14px", color: COLORS.red }}>{error}</div> : null}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
               <th style={th}>APPROVED (AZ)</th><th style={th}>DIRECTION</th><th style={th}>ENTRY</th>
-              <th style={th}>STOP</th><th style={th}>EXITS (PER CONTRACT)</th><th style={th}>POINTS</th>
+              <th style={th}>STOP</th><th style={th}>EXITS (PER CONTRACT)</th><th style={th}>POINTS (ACTUAL)</th><th style={th}>POINTS (TOTAL)</th>
               <th style={th}>MES P&L</th><th style={th}>STATUS</th><th style={th}>NOTE</th>
             </tr>
           </thead>
           <tbody>
             {trades.length === 0 ? (
-              <tr><td style={td} colSpan={9}>No tracked trades.</td></tr>
+              <tr><td style={td} colSpan={10}>No Strategy 1 PAPER trades.</td></tr>
             ) : trades.map((t) => {
               const isOpen = !!open[t.tradeId];
               const risk = Math.abs((n(t.entryPrice) ?? 0) - (n(t.stopPrice) ?? NaN));
@@ -242,14 +299,15 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false } = {
                     </div>
                   ))}
                 </td>
-                <td style={{ ...td, color: color(t.realizedPoints), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : pts(t.realizedPoints)}</td>
+                <td style={{ ...td, color: color(actualPoints(t)), fontWeight: 900 }}>{actualPoints(t) == null ? "—" : pts(actualPoints(t))}</td>
+                <td style={{ ...td, color: color(t.realizedPoints), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : pts(t.realizedPoints)}{(t.legs || []).length ? <span style={{ color: COLORS.muted, fontWeight: 400 }}> ({(t.legs || []).length} cts)</span> : null}</td>
                 <td style={{ ...td, color: color(t.realizedDollars), fontWeight: 900 }}>{t.status === "OPEN" ? "open" : money(t.realizedDollars)}</td>
                 <td style={td}>{t.status}</td>
-                <td style={{ ...td, color: COLORS.gold }}>{engineLabel(t)}</td>
+                <td style={{ ...td, color: t.source === "FILLED" ? COLORS.green : COLORS.gold }}>{engineLabel(t)}</td>
               </tr>
               {isOpen ? (
                 <tr>
-                  <td colSpan={9} style={{ ...td, whiteSpace: "normal", background: COLORS.panelAlt }}>
+                  <td colSpan={10} style={{ ...td, whiteSpace: "normal", background: COLORS.panelAlt }}>
                     <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 12, color: COLORS.muted, marginBottom: 8 }}>
                       <span>Contract: <b style={{ color: COLORS.text }}>{t.symbol || "—"}</b></span>
                       <span>Entry: <b style={{ color: COLORS.text }}>{t.entryPrice}</b> {t.entryTime ? `at ${az(t.entryTime)}` : ""}</span>

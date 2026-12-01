@@ -2200,7 +2200,7 @@ export default function JournalFull() {
               paperTrades={modeTrades}
               getNetRealized={getNetRealized}
             />
-            <JournalNotExecutedTrades embeddedInPaper />
+            <JournalNotExecutedTrades embeddedInPaper journalTrades={modeTrades} />
           </>
         ) : null}
 
