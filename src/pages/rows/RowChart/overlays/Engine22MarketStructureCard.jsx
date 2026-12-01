@@ -509,6 +509,8 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
   const nov29=(degree==="micro"||degree==="submicro") &&
     wavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1"
     ? wavelength.ownerNov29LowerDegree[degree] : null;
+  // W3 with an incomplete structural reference: show no strip rather than a legacy one (review, Low).
+  if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && !Number.isFinite(nov29.structuralReference)) return null;
   if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && Number.isFinite(nov29.structuralReference)) {
     const warn=Number.isFinite(nov29.earlyWarning);
     return (

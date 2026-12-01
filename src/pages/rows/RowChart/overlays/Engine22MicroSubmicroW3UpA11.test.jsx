@@ -73,5 +73,13 @@ test("owner mapping 12/01: Micro W3 from 6982.75 (1.0/1.618/2.618), parent/date 
   const noW2=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
     degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{ownerNov29LowerDegree:{...nov29,micro:{...m,w2Low:null}},degrees:{}}}/>).toUpperCase();
   expect(noW2).toContain("MICRO W3 UP — W2 LOW DATA INCOMPLETE");
+  const noRef=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{ownerNov29LowerDegree:{...nov29,micro:{...m,w2Low:null,structuralReference:null}},degrees:{}}}/>).toUpperCase();
+  expect(noRef).toContain("MICRO W3 UP — W2 LOW DATA INCOMPLETE");
+  // Only the (complete) Submicro card keeps its risk strip; the Micro card shows none.
+  const strips=html=>html.split("INVALIDATION ZONES").length-1;
+  const withRef=renderToStaticMarkup(<Engine22MarketStructureCard engine22Display={{version:"engine22Display.v1",degreeOrder:["micro"],
+    degrees:{micro:{label:"micro",headline:"x",levels:[],rows:[]}}}} currentWavelength={{ownerNov29LowerDegree:{...nov29,micro:m},degrees:{}}}/>).toUpperCase();
+  expect(strips(noRef)).toBe(strips(withRef)-1);
   expect(noW2).not.toContain("MICRO W2 DOWN");
 });
