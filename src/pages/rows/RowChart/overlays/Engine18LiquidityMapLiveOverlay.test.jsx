@@ -16,6 +16,7 @@ test("packet reading: live, warming up, stale (old or disconnected), bad schema 
   expect(readLivePacket({status:"LIVE",snapshot:snap({t:(NOW-STALE_MS-1000)/1000}),health:{}},NOW).status).toBe("STALE");
   expect(readLivePacket({status:"LIVE",snapshot:snap(),health:{connected:false,phase:"MARKET_CLOSED_IDLE"}},NOW).status).toBe("STALE");
   expect(readLivePacket({status:"LIVE",snapshot:{schema:"other",lines:[]}},NOW).status).toBe("DISCONNECTED");
+  expect(readLivePacket({status:"LIVE",snapshot:snap({schema:"engine18.live.v2"}),health:{connected:true}},NOW).status).toBe("LIVE");
   expect(readLivePacket(null,NOW).status).toBe("DISCONNECTED");
 });
 
