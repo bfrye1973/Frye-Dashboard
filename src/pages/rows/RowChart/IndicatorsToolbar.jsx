@@ -240,6 +240,9 @@ export default function IndicatorsToolbar({
   engine18LiquidityZones = false,
   engine18LiquidityMap = false,
   engine18ZoneCards = true,
+  engine18ZoneMode = "NEAR",
+  engine2ZoneFinder = false,
+  engine2ZoneFinderMode = "NEAR",
   
   showPremarketFibs = false,
 
@@ -432,6 +435,34 @@ export default function IndicatorsToolbar({
                     onChange?.({engine18ZoneCards:on});}}/>
                 Zone cards (Zone Watcher)
               </label>):null}
+              {engine18LiquidityMap&&engine18ZoneCards?(
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:36}}>
+                <select value={engine18ZoneMode} onChange={e=>{const v=e.target.value;
+                    try{window.localStorage?.setItem("engine18ZoneModeV1",v);}catch{}
+                    onChange?.({engine18ZoneMode:v});}} style={{fontSize:12}}>
+                  <option value="NEAR">Near price only (default)</option>
+                  <option value="ALL">All zones</option>
+                </select>
+              </label>):null}
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:8}}>
+                <input type="checkbox" checked={!!engine2ZoneFinder}
+                  onChange={e=>{const on=e.target.checked;
+                    try{window.localStorage?.setItem("engine2ZoneFinderV1",on?"on":"off");}catch{}
+                    onChange?.({engine2ZoneFinder:on});}}/>
+                Zone Finder (AI proposals · shadow)
+              </label>
+              {engine2ZoneFinder?(
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:18}}>
+                <select value={engine2ZoneFinderMode} onChange={e=>{const v=e.target.value;
+                    try{window.localStorage?.setItem("engine2ZoneFinderModeV1",v);}catch{}
+                    onChange?.({engine2ZoneFinderMode:v});}} style={{fontSize:12}}>
+                  <option value="NEAR">Near price only (default)</option>
+                  <option value="ALL">All proposals</option>
+                </select>
+              </label>):null}
+              <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
+                Engine 2 Zone Finder: AI-proposed zones (amber), learned from your zones + volume profile. Not your zones, not trade signals.
+              </div>
               <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
                 Fixed liquidity lines from the Engine 18 live worker (trades + best bid/ask; order book later).
                 Click a line for its card. Confirmation only — never buy/sell.

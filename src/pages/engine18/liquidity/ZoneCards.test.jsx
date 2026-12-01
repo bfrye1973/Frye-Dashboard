@@ -20,9 +20,13 @@ test("zone label shows only real fields; ⚠ when spacing warning", () => {
   expect(zoneLabel(w).startsWith("⚠ ")).toBe(true);
 });
 test("zone specs: one dashed midline per NEG card; none without zones", () => {
-  const s = buildZoneSpecs({ zones: { neg: [card(), card({ id: "NEG:7002.75-7040", lo: 7002.75, hi: 7040, mid: 7021.38 })] } });
-  expect(s.length).toBe(2);
-  expect(s[0].kind).toBe("ZONE"); expect(s[0].price).toBe(7432.75); expect(s[0].dash).toEqual([4, 4]);
+  const s = buildZoneSpecs({ zones: { neg: [card(), card({ id: "NEG:7002.75-7040", lo: 7002.75, hi: 7040, mid: 7021.38 })] } }, { mode: "ALL" });
+  expect(s.length).toBe(6); // top, mid, bottom per zone
+  const mid = s.find((x) => x.id === "Z:NEG:7420.25-7445.25");
+  expect(mid.kind).toBe("ZONE"); expect(mid.price).toBe(7432.75); expect(mid.dash).toEqual([6, 4]);
+  expect(mid.label).toBe("7432.75 mid · BIG · DEFENDED");
+  expect(s.find((x) => x.id === "Z:NEG:7420.25-7445.25:top").label).toBe("7445.25 top");
+  expect(s.find((x) => x.id === "Z:NEG:7420.25-7445.25:bottom").label).toBe("7420.25 bottom");
   expect(buildZoneSpecs({ lines: [] })).toEqual([]);
 });
 test("zone card renders votes, volume, spacing warning", () => {

@@ -19,6 +19,7 @@ export const COLORS = {
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
   WATCHED: "rgba(192, 132, 252, 1)",
   ZONE_MID: "rgba(56, 189, 248, 1)",
+  ZONE_FINDER: "rgba(251, 191, 36, 1)",
 };
 
 // Line styles by level state (master plan §6d display rules).
@@ -305,25 +306,56 @@ export function zoneLabel(c) {
     parts.push(c.tests.buyPct >= c.tests.sellPct ? `buyers ${c.tests.buyPct}%` : `sellers ${c.tests.sellPct}%`);
   return (Array.isArray(c.spacingWarning) && c.spacingWarning.length ? "⚠ " : "") + parts.join(" · ");
 }
-export function buildZoneSpecs(snapshot) {
+// Owner request (Dec 1): near price only by default = the zone price is in (if any) + nearest zone above +
+// nearest zone below (max 3). mode "ALL" shows every zone. Pure; never re-prices a zone.
+export function pickNearZones(list, price, mode = "NEAR") {
+  const z = (list || []).filter((c) => Number.isFinite(Number(c?.lo)) && Number.isFinite(Number(c?.hi)));
+  if (mode === "ALL" || !Number.isFinite(Number(price))) return z;
+  const p = Number(price);
+  const inside = z.filter((c) => c.lo <= p && p <= c.hi).sort((a, b) => Math.abs((a.lo + a.hi) / 2 - p) - Math.abs((b.lo + b.hi) / 2 - p))[0];
+  const above = z.filter((c) => c.lo > p && c !== inside).sort((a, b) => a.lo - b.lo)[0];
+  const below = z.filter((c) => c.hi < p && c !== inside).sort((a, b) => b.hi - a.hi)[0];
+  return [inside, above, below].filter(Boolean);
+}
+function zoneTag(c) {
+  const parts = [];
+  if (c.sizeClass) parts.push(c.sizeClass);
+  const mv = voteShort(c.edges?.mid?.vote);
+  if (mv) parts.push(mv);
+  if (Array.isArray(c.spacingWarning) && c.spacingWarning.length) parts.push("⚠40");
+  return parts.length ? " · " + parts.join(" · ") : "";
+}
+// Three blue lines per shown zone: top (thin), mid (dashed, bolder, status tag), bottom (thin). Plain numbers.
+export function buildZoneSpecs(snapshot, { mode = "NEAR" } = {}) {
   const neg = Array.isArray(snapshot?.zones?.neg) ? snapshot.zones.neg : [];
   const specs = [];
-  for (const c of neg) {
+  for (const c of pickNearZones(neg, snapshot?.price, mode)) {
     const mid = Number(c?.mid);
     if (!Number.isFinite(mid)) continue;
-    specs.push({
-      id: `Z:${c.id}`,
-      kind: "ZONE",
-      side: c.position === "BELOW" ? "RESISTANCE" : "SUPPORT",
-      price: mid,
-      width: 1,
-      color: COLORS.ZONE_MID,
-      dash: [4, 4],
-      alpha: 0.85,
-      hidden: false,
-      label: zoneLabel(c),
-      level: { ...c, kind: "ZONE" },
-    });
+    const level = { ...c, kind: "ZONE" };
+    const side = c.position === "BELOW" ? "RESISTANCE" : "SUPPORT";
+    specs.push({ id: `Z:${c.id}:top`, kind: "ZONE", side, price: Number(c.hi), width: 1, color: COLORS.ZONE_MID, dash: [], alpha: 0.6, hidden: false, label: `${c.hi} top`, level });
+    specs.push({ id: `Z:${c.id}`, kind: "ZONE", side, price: mid, width: 2, color: COLORS.ZONE_MID, dash: [6, 4], alpha: 0.95, hidden: false, label: `${mid} mid${zoneTag(c)}`, level });
+    specs.push({ id: `Z:${c.id}:bottom`, kind: "ZONE", side, price: Number(c.lo), width: 1, color: COLORS.ZONE_MID, dash: [], alpha: 0.6, hidden: false, label: `${c.lo} bottom`, level });
+  }
+  return specs;
+}
+// Engine 2 Zone Finder (AI proposals · shadow): amber dotted top/bottom + dashed mid. Not owner zones.
+export function zoneFinderLabel(p) {
+  const m = p.matchesOwner ? "✓ your zone" : "new";
+  return `AI zone ${p.lo}–${p.hi} · mid ${p.mid} · ${m}${p.score != null ? ` · score ${p.score}` : ""}`;
+}
+export function buildZoneFinderSpecs(snapshot, { mode = "NEAR" } = {}) {
+  const props = Array.isArray(snapshot?.zoneFinder?.proposals) ? snapshot.zoneFinder.proposals : [];
+  const specs = [];
+  for (const p of pickNearZones(props, snapshot?.price, mode)) {
+    const mid = Number(p?.mid);
+    if (!Number.isFinite(mid)) continue;
+    const level = { ...p, kind: "ZONE_FINDER" };
+    const side = p.kind === "SUPPLY" ? "RESISTANCE" : "SUPPORT";
+    specs.push({ id: `F:${p.id}:top`, kind: "ZONE_FINDER", side, price: Number(p.hi), width: 1, color: COLORS.ZONE_FINDER, dash: [2, 3], alpha: 0.6, hidden: false, label: `${p.hi} AI top`, level });
+    specs.push({ id: `F:${p.id}`, kind: "ZONE_FINDER", side, price: mid, width: 1.5, color: COLORS.ZONE_FINDER, dash: [6, 4], alpha: 0.9, hidden: false, label: zoneFinderLabel(p), level });
+    specs.push({ id: `F:${p.id}:bottom`, kind: "ZONE_FINDER", side, price: Number(p.lo), width: 1, color: COLORS.ZONE_FINDER, dash: [2, 3], alpha: 0.6, hidden: false, label: `${p.lo} AI bottom`, level });
   }
   return specs;
 }
