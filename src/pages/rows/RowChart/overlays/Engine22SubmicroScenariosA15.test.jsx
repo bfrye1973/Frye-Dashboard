@@ -109,3 +109,69 @@ test("scenarios absent: card renders exactly as before (A14 layout)",()=>{
   // The W4 map stays open (first details is the W3 history, after the W4 map).
   expect(view.indexOf("<details")).toBeGreaterThan(view.indexOf("W4 RETRACEMENT (DEVELOPING)"));
 });
+
+// Reviewer HOLD fix: the card follows the backend scenario statuses (closed 10m bars).
+const stateCard=({s1="OPEN",s2="OPEN",decider="UNDECIDED",events=[],alt=null}={})=>{
+  const sc=scenariosFixture();
+  sc.w4AbcBuilding.status=s1;sc.w4CompleteW5Up.status=s2;sc.decider={...sc.decider,status:decider,events};
+  return cardMarkup(withScenarios("snapshot",{scenarios:sc,...(alt?{transitionState:"PROPOSED_PENDING_OWNER",proposedAlternate:alt}:{})}));
+};
+const optA=v=>v.slice(v.indexOf("OPTION A —"),v.indexOf("OPTION B —"));
+const optB=v=>v.slice(v.indexOf("OPTION B —"),v.indexOf("<details"));
+// Dimmed box: the opacity sits on the box container, just before its title.
+const dimmed=v=>{const i=v.indexOf("opacity:0.55");if(i<0||v.indexOf("opacity:0.55",i+1)>=0)return i<0?null:"MANY";
+  return i<v.indexOf("OPTION A —")?"A":i<v.indexOf("OPTION B —")?"B":"OTHER";};
+const OVERLAP="Close above 7428.25: Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides.";
+
+test("state UNDECIDED: both boxes live, no BROKEN line, Current = Option A or B",()=>{
+  const v=stateCard();
+  expect(v).not.toContain("BROKEN —");
+  expect(dimmed(v)).toBe(null);
+  expect(v).toContain("Must top 7428.25");
+  expect(v.toUpperCase()).toContain("W4 FIRST LOW 7380.50 (OWNER) — OPTION A OR B, OWNER DECIDES");
+  expect(v).not.toContain(OVERLAP);
+  // Same markup as the A15 fixture with no explicit statuses (default OPEN/UNDECIDED).
+  expect(v).toBe(cardMarkup(withScenarios("snapshot")));
+});
+
+test("state close below 7380.50: Option B BROKEN (dimmed), Current = Option A C leg",()=>{
+  const v=stateCard({s1:"C_LEG",s2:"BROKEN",decider:"SCENARIO_1_C_LEG",
+    events:[{id:"CLOSE_BELOW_W4_FIRST_LOW",barStartUtc:"2026-12-02T15:00:00.000Z",close:7378,effect:"SCENARIO_1_C_LEG; SCENARIO_2_BROKEN"}]});
+  expect(optB(v)).toContain("BROKEN — 10m close below 7380.50");
+  expect(dimmed(v)).toBe("B");
+  expect(optA(v)).not.toContain("BROKEN —");
+  const up=v.toUpperCase();
+  expect(up).toContain("OPTION A: C LEG DOWN (OPTION B BROKEN)");
+  expect(up).not.toContain("OPTION A OR B, OWNER DECIDES");
+  expect(v).not.toContain(OVERLAP);
+  expect(v).not.toContain("7363.00"); // C targets stay off the card
+});
+
+test("state close above 7428.25, no alternate: Option A BROKEN (dimmed), Option B minimum met, Current = Option B",()=>{
+  const v=stateCard({s1:"BROKEN",s2:"MINIMUM_MET_OWNER_TO_DECIDE",decider:"SCENARIO_1_BROKEN_OWNER_TO_DECIDE",
+    events:[{id:"CLOSE_ABOVE_W3_HIGH",barStartUtc:"2026-12-02T15:00:00.000Z",close:7429,effect:"SCENARIO_1_BROKEN; SCENARIO_2_MINIMUM_MET"}]});
+  expect(optA(v)).toContain("BROKEN — 10m close above 7428.25");
+  expect(dimmed(v)).toBe("A");
+  expect(optB(v)).not.toContain("BROKEN —");
+  expect(optB(v)).toContain("7428.25 cleared (minimum met) · Cap below 7585.25");
+  expect(optB(v)).not.toContain("Must top");
+  const up=v.toUpperCase();
+  expect(up).toContain("OPTION B: W5 UNDER WAY OR W3 EXTENDING (OPTION A BROKEN), OWNER DECIDES");
+  expect(up).not.toContain("OPTION A OR B, OWNER DECIDES");
+  expect(v).not.toContain(OVERLAP);
+});
+
+test("state close above 7428.25 with the W3_EXTENDING alternate proposed: overlap line explains both",()=>{
+  const alt={label:"ALTERNATE PROPOSED, needs owner confirm",alternateLabel:"W3 not complete: extending",alternateType:"W3_EXTENDING",
+    invalidation:{rule:"10m close above 7428.25",closePrice:7429,barStartAz:"2026-12-02 08:00 AZ"},
+    levels:[{key:"x0618",label:"0.618",price:7430.75,status:"WATCH"},{key:"x1000",label:"1.000",price:7558.75,status:"WATCH"}],structuralReference:7223.5};
+  const v=stateCard({s1:"BROKEN",s2:"MINIMUM_MET_OWNER_TO_DECIDE",decider:"SCENARIO_1_BROKEN_OWNER_TO_DECIDE",alt});
+  expect(v).toContain(OVERLAP);
+  expect(optA(v)).toContain("BROKEN — 10m close above 7428.25");
+  expect(v).toContain("7428.25 cleared (minimum met)");
+  const up=v.toUpperCase();
+  expect(up).toContain("W3 EXTENDING — NEXT LEVELS");
+  // "W3 COMPLETE" is shown only together with the overlap line, never beside a live "OPTION A OR B".
+  expect(up).toContain("W3 COMPLETE");
+  expect(up).not.toContain("OPTION A OR B, OWNER DECIDES");
+});

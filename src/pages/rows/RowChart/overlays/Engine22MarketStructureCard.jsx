@@ -115,7 +115,7 @@ function Engine22Line({ label, value, tone = "default" }) {
   );
 }
 
-function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS", note = null }) {
+function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS", note = null, brokenNote = null }) {
   const rows = Array.isArray(levels)
     ? levels.filter((level) => Number.isFinite(Number(level?.price)))
     : [];
@@ -141,6 +141,8 @@ function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS"
         padding: 7,
         display: "grid",
         gap: 6,
+        // A15: a broken scenario box is dimmed (its red BROKEN line stays readable below).
+        ...(brokenNote ? { opacity: 0.55 } : {}),
       }}
     >
       <div
@@ -232,6 +234,7 @@ function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS"
         })}
       </div>
       {note ? <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{note}</div> : null}
+      {brokenNote ? <div style={{color:"#f87171",fontSize:FS.small,fontWeight:1000}}>{brokenNote}</div> : null}
     </div>
   );
 }
@@ -242,7 +245,7 @@ function Engine22ScenarioPair({ groups }) {
   if (!shown.length) return null;
   return (
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(230px, 1fr))",gap:6,alignItems:"start"}}>
-      {shown.map((g) => <Engine22TargetGrid key={g.key} title={g.title} levels={g.levels} badge={g.badge} note={g.note} />)}
+      {shown.map((g) => <Engine22TargetGrid key={g.key} title={g.title} levels={g.levels} badge={g.badge} note={g.note} brokenNote={g.brokenNote ?? null} />)}
     </div>
   );
 }
@@ -1252,12 +1255,27 @@ export default function Engine22MarketStructureCard({
         const w5Lv=s2?[...(s2.w5Levels||[])].filter(rendered).sort((a,b)=>a.price-b.price)
           .map(l=>({...l,label:r3(l)+(l.basis?" × "+l.basis:""),compactStatus:true})):[];
         const minA=fin(s2?.minimum?.above,s2?.minimumAbove,ceil), capB=fin(s2?.cap?.below,s2?.capBelow);
-        const note=[minA!==null?"Must top "+wavePrice(minA):null,capB!==null?"Cap below "+wavePrice(capB):null].filter(Boolean).join(" · ")||null;
-        return {key:"scenarioPair",kind:"scenarioPair",groups:[
-          {key:"optA",title:"OPTION A — W4 wave A finished ("+wavePrice(lowPx)+") · Wave B up Fibs",badge:null,levels:bLv},
-          {key:"optB",title:"OPTION B — W4 finished ("+wavePrice(lowPx)+") · Wave 5 Fibs",badge:null,levels:w5Lv,note}]};
+        // Backend scenario statuses (closed 10m bars): BROKEN boxes are dimmed with a red line; Option B's
+        // minimum shows as cleared once a close tops the W3 high.
+        const minMet=s2?.status==="MINIMUM_MET_OWNER_TO_DECIDE";
+        const note=[minA!==null?(minMet?wavePrice(minA)+" cleared (minimum met)":"Must top "+wavePrice(minA)):null,capB!==null?"Cap below "+wavePrice(capB):null].filter(Boolean).join(" · ")||null;
+        const aBroken=s1?.status==="BROKEN"?"BROKEN — 10m close above "+(ceil!==null?wavePrice(ceil):"the W3 high"):null;
+        const bBroken=s2?.status==="BROKEN"?"BROKEN — 10m close below "+wavePrice(lowPx):null;
+        return {key:"scenarioPair",kind:"scenarioPair",ceil,aBroken:Boolean(aBroken),groups:[
+          {key:"optA",title:"OPTION A — W4 wave A finished ("+wavePrice(lowPx)+") · Wave B up Fibs",badge:null,levels:bLv,...(aBroken?{brokenNote:aBroken}:{})},
+          {key:"optB",title:"OPTION B — W4 finished ("+wavePrice(lowPx)+") · Wave 5 Fibs",badge:null,levels:w5Lv,note,...(bBroken?{brokenNote:bBroken}:{})}]};
       })():null;
       // With the two options shown, the W4 retracement map folds into a closed section (data kept).
+      // "Current" follows the backend decider (closed 10m bars); UNDECIDED keeps the A15 wording.
+      const dStatus=sc?.decider?.status;
+      const hiTxt=pair&&pair.ceil!==null?wavePrice(pair.ceil):"THE W3 HIGH";
+      const current=!pair?"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED":
+        dStatus==="SCENARIO_1_C_LEG"?"OPTION A: C LEG DOWN (Option B broken)":
+        dStatus==="SCENARIO_1_BROKEN_OWNER_TO_DECIDE"?"OPTION B: W5 UNDER WAY OR W3 EXTENDING (Option A broken), OWNER DECIDES":
+        dStatus==="BOTH_BROKEN_OWNER_TO_RECOUNT"?"OPTION A AND OPTION B BROKEN — OWNER TO RECOUNT":
+        "W4 FIRST LOW "+wavePrice(lowPx)+" (OWNER) — OPTION A OR B, OWNER DECIDES";
+      // A W3_EXTENDING alternate and a broken Option A come from the same close: say how they fit together.
+      const overlapRow=pair&&alt?.alternateType==="W3_EXTENDING"?[{label:"Note",value:"Close above "+hiTxt+": Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides."}]:[];
       const fibGroups=pair?[pair,{...own,title:"W4 RETRACEMENT MAP",collapsed:true},...altGroups,...hist]:[own,...altGroups,...hist];
       return {
         degree,label,active:true,direction:"DOWN",badge:alt?(alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING?":"COUNT BROKEN?"):"W4 DOWN",hideLegacyFib:true,
@@ -1273,7 +1291,8 @@ export default function Engine22MarketStructureCard({
           {label:"Overlap",value:Number.isFinite(floor)?wavePrice(floor)+" — "+String(w.hardFloor?.label||"W1 high: W4 must not close below").toUpperCase():"NOT SET"},
           {label:"Zone",value:String(w.countBreakZone?.label||"BELOW W1 HIGH: COUNT BREAK ZONE").toUpperCase()+(Number.isFinite(floor)?" (AT OR BELOW "+wavePrice(floor)+")":"")},
           ...(typeof w.ruleNote==="string"&&w.ruleNote?[{label:"Rule",value:w.ruleNote.toUpperCase()}]:[]),
-          {label:"Current",value:pair?"W4 FIRST LOW "+wavePrice(lowPx)+" (OWNER) — OPTION A OR B, OWNER DECIDES":"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED"},
+          {label:"Current",value:current},
+          ...overlapRow,
           {label:"Next",value:String(w.next?.label||"W5 projection after W4 low confirmed").toUpperCase()},
           ...altRows,
           ...confirmRow,
