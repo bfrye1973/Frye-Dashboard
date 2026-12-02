@@ -7,6 +7,9 @@ on:
       - 'src/pages/rows/RowChart/engine22RevisionHistoryReader*'
       - 'src/pages/rows/RowChart/index.jsx'
       - 'src/pages/rows/RowChart/overlays/OwnerWaveAnchorsOverlay.jsx'
+      - 'src/pages/rows/RowChart/engine22FibDisplayPacket.js'
+      - 'src/pages/rows/RowChart/overlays/Engine22FibLayersOverlay.jsx'
+      - 'src/pages/rows/RowChart/engine22FlatLevelLinesA17.test.js'
       - '.github/workflows/engine2-working-node-reader.yml'
 jobs:
   micro-submicro-source:
@@ -23,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Validate Engine22 Micro/Submicro Strategies node consumer
         run: CI=true npm test -- --watch=false --runInBand --testPathPattern=engine22WorkingNodeReader.test.js
+      - name: A17 Submicro W4 flat chart nodes and C-leg lines
+        run: CI=true npm test -- --watch=false --runInBand --testPathPattern=engine22FlatLevelLinesA17.test.js
       - name: Verify immutable history revision cursor and reconnect catch-up
         run: CI=true npm test -- --watch=false --runInBand --testPathPattern=engine22RevisionHistoryReader.test.js
       - name: Verify previous seven-degree coordinate mapping tests

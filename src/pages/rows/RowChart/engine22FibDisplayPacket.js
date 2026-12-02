@@ -3,6 +3,26 @@
 // The backend authorized selection owns current model identity and price updates.
 const DEGREES = ["primary", "intermediate", "minor", "minute", "micro", "submicro"];
 
+const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316" };
+const tickPrice = v => typeof v === "number" && Number.isFinite(v) && v > 0 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-8;
+// Validated read of the Engine 22 Submicro level lines (fails closed: null).
+export function engine22FlatLevelLines(packet) {
+  if (!packet || packet.schema !== "engine22.workingWaveNodes.v1" || packet.authority !== "ENGINE22" || packet.available !== true ||
+      packet.readOnly !== true || packet.noExecution !== true || packet.ownerCountPromotion !== false) return null;
+  const section = packet.degrees?.submicro;
+  const lines = Array.isArray(section?.levelLines) ? section.levelLines : [];
+  const ok = lines.filter(l => l && l.displayOnly === true && l.noExecution === true && tickPrice(l.price) &&
+    typeof l.label === "string" && l.label && ["C_TARGET", "HARD_FLOOR", "INVALIDATION"].includes(l.kind));
+  if (!ok.length) return null;
+  const model = (section.models || []).find(m => Array.isArray(m?.levelLines) && m.levelLines.length);
+  return {
+    label: typeof section.levelLinesLabel === "string" ? section.levelLinesLabel : null,
+    modelVersion: model?.modelVersion ?? null,
+    levels: ok.map(l => ({ ratio: l.label, price: l.price, status: l.status === "TOUCHED" ? "TOUCHED" : "WATCH", kind: l.kind,
+      ...(LINE_COLORS[l.kind] ? { color: LINE_COLORS[l.kind] } : {}) })),
+  };
+}
+
 export function normalizeEngine22FibPacket(strategy, scenarioSelections = {}) {
   const authorized = strategy?.authorizedWorkingStructure;
   const valid = authorized?.schema === "engine22.authorizedWorkingStructure.v1" &&
@@ -86,6 +106,15 @@ export function normalizeEngine22FibPacket(strategy, scenarioSelections = {}) {
           status:"WATCH",provisional:true,
         }));
       }
+    }
+    // A17 (owner 2026-12-02): the active Submicro C leg of the owner-chosen W4 flat, published by Engine 22
+    // in workingWaveNodes (levelLines: C targets, hard floor, flat invalid). Display only; replaces the
+    // older Submicro selection lines while it is published.
+    const flatLines = degree === "submicro" ? engine22FlatLevelLines(strategy?.workingWaveNodes) : null;
+    if (flatLines) {
+      degrees[degree] = { degree, available: true, sourcePath: "workingWaveNodes.degrees.submicro.levelLines",
+        modelVersion: flatLines.modelVersion, activeWave: "W4", direction: "DOWN", label: flatLines.label, levels: flatLines.levels };
+      continue;
     }
     degrees[degree] = {
       degree, available: Boolean(valid && levels.length > 0),
