@@ -41,3 +41,14 @@ test("inner count invalid line; no inner block without legs (A16 card unchanged)
   expect(plain).not.toContain("data-e22-inner-legs");
   expect(plain).not.toContain("INNER A-B-C");
 });
+
+test("inner not read (coverage INCOMPLETE): coverage note and the BLOCKED reason stay on the C box (Sentinel F2)",()=>{
+  const note="Closed 10m bars in the snapshot do not reach back to the leg start and no stored checkpoint continues them: inner pattern not read (fail closed).";
+  const v=cardMarkup(card({legs:legs({status:"DEVELOPING",coverage:"INCOMPLETE",coverageNote:note,inner:null,innerCountValid:null}),
+    correctionEnd:{status:"BLOCKED",label:"SUBMICRO W4 COMPLETE NOT PROPOSED: closed bars do not cover the C start; C inner a-b-c not complete"}}),7430);
+  const box=v.slice(v.indexOf("C DOWN FIBS FROM B"),v.indexOf("OPTION B —"));
+  expect(box).toContain("C LEG INNER A-B-C — NOT READ (INCOMPLETE)");
+  expect(box).toContain(note);
+  expect(box).toContain("SUBMICRO W4 COMPLETE NOT PROPOSED: closed bars do not cover the C start; C inner a-b-c not complete");
+  expect(box).not.toContain("Inner c targets");
+});

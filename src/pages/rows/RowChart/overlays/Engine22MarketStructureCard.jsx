@@ -1268,7 +1268,11 @@ export default function Engine22MarketStructureCard({
         const inner=(()=>{
           const g=w.legs&&typeof w.legs==="object"?w.legs:null;
           const L=g&&g[g.activeLeg]&&typeof g[g.activeLeg]==="object"?g[g.activeLeg]:null;
-          if(!L||!L.inner) return null;
+          if(!L) return null;
+          const ceRow=w.correctionEnd&&typeof w.correctionEnd.label==="string"?[{k:"ce",tone:w.correctionEnd.status==="BLOCKED"?"warn":null,text:w.correctionEnd.label}]:[];
+          // Inner pattern not readable (bars do not reach the leg start): say so, and keep the gate line (Sentinel F2).
+          if(!L.inner) return {title:String(g.activeLeg)+" LEG INNER A-B-C — NOT READ ("+String(L.coverage||"UNAVAILABLE").replace(/_/g," ")+")",
+            rows:[{k:"cov",tone:"warn",text:String(L.coverageNote||"Inner pattern not read: bars do not reach the leg start.")},...ceRow]};
           const pt=(n,p)=>p&&Number.isFinite(p.price)?"inner "+n+" "+wavePrice(p.price)+(p.timeAz?" ("+p.timeAz+" AZ)":"")+(p.confirmed===true?"":" — developing"):"inner "+n+" —";
           const tg=(L.inner.cTargets||[]).filter(t=>Number.isFinite(t?.price));
           const cl=(L.inner.clusters||[]).filter(c=>Number.isFinite(c?.innerC?.price)&&Number.isFinite(c?.bigger?.price));
@@ -1276,7 +1280,7 @@ export default function Engine22MarketStructureCard({
             ...(tg.length?[{k:"tg",text:"Inner c targets: "+tg.map(t=>Number(t.ratio).toFixed(3)+" "+wavePrice(t.price)).join(" · ")+(tg.some(t=>t.provisional)?" (provisional: inner b still developing)":"")}]:[]),
             ...(cl.length?[{k:"cl",text:"Clusters: "+cl.map(c=>wavePrice(c.innerC.price)+" ~ "+String(c.bigger.label||"")+" "+wavePrice(c.bigger.price)+" ("+wavePrice(c.distance)+")").join(" · ")}]:[]),
             ...(L.innerCountValid===false?[{k:"inv",tone:"warn",text:"Inner count invalid: "+String(L.innerCountInvalidReason||"").replace(/_/g," ")}]:[]),
-            ...(w.correctionEnd&&typeof w.correctionEnd.label==="string"?[{k:"ce",tone:w.correctionEnd.status==="BLOCKED"?"warn":null,text:w.correctionEnd.label}]:[])];
+            ...ceRow];
           return {title:String(g.activeLeg)+" LEG INNER A-B-C — "+String(L.status||"").replace(/_/g," "),rows};
         })();
         const cBroken=s1.status==="BROKEN"&&flatCeil!==null?"BROKEN — 10m close above "+wavePrice(flatCeil)+" (flat invalid)":null;
