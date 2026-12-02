@@ -115,12 +115,22 @@ function Engine22Line({ label, value, tone = "default" }) {
   );
 }
 
-function Engine22TargetGrid({ title, levels }) {
+function Engine22TargetGrid({ title, levels, collapsed = false }) {
   const rows = Array.isArray(levels)
     ? levels.filter((level) => Number.isFinite(Number(level?.price)))
     : [];
 
   if (!rows.length) return null;
+
+  // A14: a map kept as history (e.g. the W3 map once W4 starts) renders collapsed.
+  if (collapsed) {
+    return (
+      <details style={{border:"1px solid #334155",borderRadius:10,background:"#0b1220",padding:7}}>
+        <summary style={{color:"#94a3b8",fontSize:FS.micro,fontWeight:1000,cursor:"pointer"}}>{title}</summary>
+        <div style={{marginTop:6}}><Engine22TargetGrid title={title} levels={levels} /></div>
+      </details>
+    );
+  }
 
   return (
     <div
@@ -175,15 +185,17 @@ function Engine22TargetGrid({ title, levels }) {
           // A12: a locked W2 level reached below the W2 low after W2 is a count break (red), never green.
           const countBreak = level.status === "BELOW_W2_LOW" || level.status === "LIVE_BELOW_W2_LOW";
           const pending = !ownerObserved && !observedTouch && !verified && !countBreak;
-          const color = countBreak ? "#fca5a5" : pending ? "#fbbf24" : "#86efac";
+          // A14: a W4 level at or below the W1 high (overlap line) sits in the count-break zone.
+          const breakZone = level.countBreakZone === true;
+          const color = countBreak ? "#fca5a5" : pending ? (breakZone ? "#fda4af" : "#fbbf24") : "#86efac";
           return (
             <div
               key={`${level.key || level.label || "level"}-${index}`}
               style={{
                 // A12: the level nearest to the live price is highlighted (blue frame).
-                border: level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
+                border: level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : breakZone ? "1px dashed #be123c" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
                 borderRadius: 8,
-                background: countBreak ? "#1b1013" : pending ? "#19150b" : "#081509",
+                background: countBreak || breakZone ? "#1b1013" : pending ? "#19150b" : "#081509",
                 padding: "5px 6px",
                 minWidth: 0,
               }}
@@ -201,6 +213,8 @@ function Engine22TargetGrid({ title, levels }) {
                 {level.touchPhase === "W3_PULLBACK" ? " · W3 PULLBACK" : ""}</div> : null}
               {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>{level.status === "LIVE_BELOW_W2_LOW" ? "BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)" : "BELOW W2 LOW · COUNT BREAK"}</div> : null}
               {verified ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
+              {typeof level.priority === "string" ? <div style={{color:"#cbd5e1",fontSize:FS.tiny,fontWeight:900}}>{level.priority}</div> : null}
+              {breakZone ? <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{level.zoneLabel || "BELOW W1 HIGH: COUNT BREAK ZONE"}</div> : null}
               {level.nearest === true ? <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>NEAREST TO PRICE</div> : null}
             </div>
           );
@@ -518,6 +532,34 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
     ? wavelength.ownerNov29LowerDegree[degree] : null;
   // W3 with an incomplete structural reference: show no strip rather than a legacy one (review, Low).
   if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && !Number.isFinite(nov29.structuralReference)) return null;
+  // A14: W4 DOWN — early warning inside the normal W4 zone; hard floor = W1 high (overlap line).
+  if (nov29 && nov29.stage==="W4_DOWN_DEVELOPING") {
+    const floor=Number.isFinite(nov29.hardFloor?.price)?nov29.hardFloor.price:nov29.structuralReference;
+    if (!Number.isFinite(floor)) return null;
+    const warn=Number.isFinite(nov29.earlyWarning);
+    return (
+      <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+          <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>{nov29.ownerCountStatus==="INVALIDATED_CONFIRMED"?"COUNT INVALID — RECOUNT PENDING":"W4 DOWN DEVELOPING"}</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
+          <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fbbf24"}}>EARLY WARNING</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fde68a"}}>{warn?wavePrice(nov29.earlyWarning):"NOT SET"}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{warn?(nov29.earlyWarningLabel||"Owner early warning: inside the normal W4 zone"):"No early-warning rule approved"}</div>
+          </div>
+          <div style={{padding:6,borderRadius:6,background:"#1b1013",border:"1px solid #7f1d1d",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fca5a5"}}>HARD FLOOR (OVERLAP)</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fecaca"}}>{wavePrice(floor)}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.hardFloor?.label || "W1 high: W4 must not close below"}</div>
+          </div>
+        </div>
+        <div style={{fontSize:9,color:"#94a3b8"}}>A 10m close below the W1 high overlaps W1 and breaks the 5-wave count • review only, not a trade stop</div>
+        <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
+      </div>
+    );
+  }
   if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && Number.isFinite(nov29.structuralReference)) {
     const warn=Number.isFinite(nov29.earlyWarning);
     return (
@@ -915,7 +957,7 @@ function Engine22DegreeCard({
       ) : null}
 
       {Array.isArray(state?.fibGroups) ? state.fibGroups.map((group) => (
-        <Engine22TargetGrid key={group.key} title={group.title} levels={group.levels} />
+        <Engine22TargetGrid key={group.key} title={group.title} levels={group.levels} collapsed={group.collapsed === true} />
       )) : (
         <Engine22TargetGrid
           title={state?.fibTitle ? state.fibTitle : degree==="minute"?"MINUTE W2 RETRACEMENT FIB LEVELS":degree==="minor" && state?.badge==="W2 DOWN"?"MINOR W2 RETRACEMENT FIB LEVELS":
@@ -1111,21 +1153,24 @@ export default function Engine22MarketStructureCard({
     // A11 Part 2: a broken owner count shows the pre-registered alternate, clearly unconfirmed.
     const alt=w.transitionState==="PROPOSED_PENDING_OWNER"&&w.proposedAlternate?w.proposedAlternate:null;
     const altRows=alt?[
-      {label:"Transition",value:(alt.kind==="NESTING"?"WAVE COMPLETE? — ":"OWNER COUNT INVALIDATED — ")+String(alt.invalidation?.rule||"KILL RULE").toUpperCase()+
+      {label:"Transition",value:(alt.kind==="NESTING"?"WAVE COMPLETE? — ":alt.kind==="W3_END"?"W3 END TEST PASSED — ":"OWNER COUNT INVALIDATED — ")+String(alt.invalidation?.rule||"KILL RULE").toUpperCase()+
         (Number.isFinite(alt.invalidation?.closePrice)?" (CLOSE "+wavePrice(alt.invalidation.closePrice)+(alt.invalidation?.barStartAz?", "+alt.invalidation.barStartAz+" BAR":"")+")":"")},
       {label:"Alternate",value:String(alt.label||"ALTERNATE PROPOSED, needs owner confirm").toUpperCase()+": "+String(alt.alternateLabel||"").toUpperCase()+
         (alt.w2Low&&Number.isFinite(alt.w2Low.price)?" — W2 "+wavePrice(alt.w2Low.price):"")+
+        (alt.kind==="W3_END"&&Number.isFinite(alt.hardFloor?.price)?" — HARD FLOOR "+wavePrice(alt.hardFloor.price)+" (W1 HIGH)":"")+
         (alt.kind==="NESTING"?" (5 SUBMICRO WAVES = 1 MICRO WAVE)":"")+
-        (!alt.w2Low&&Number.isFinite(alt.structuralReference)&&alt.kind!=="NESTING"?" — STRUCTURAL REFERENCE "+wavePrice(alt.structuralReference):"")}
+        (!alt.w2Low&&Number.isFinite(alt.structuralReference)&&alt.kind!=="NESTING"&&alt.kind!=="W3_END"?" — STRUCTURAL REFERENCE "+wavePrice(alt.structuralReference):"")}
     ]:[];
     // Owner action while an alternate is proposed (review FE L2), and the per-degree watch status
     // from the backend (review M5 / FE L1): is any armed kill rule watching the count shown?
     const confirmRow=alt?[{label:"Next",value:"OWNER: COMMENT CONFIRM OR REJECT ON THE TRANSITION ISSUE"}]:[];
-    const watchRow=typeof w.watchStatus==="string"&&!alt?[{label:"Watch",value:w.watching===true?"KILL RULE ARMED — WATCHING ON CLOSED BARS":
+    // A14: rules registered with a watch label list each armed kill rule.
+    const armed=Array.isArray(w.armedRules)&&w.armedRules.length?" — "+w.armedRules.map(r=>String(r.rule||"").toUpperCase()+" → "+String(r.alternateLabel||r.alternateType||"").toUpperCase()).join(" · "):"";
+    const watchRow=typeof w.watchStatus==="string"&&!alt?[{label:"Watch",value:w.watching===true?(typeof w.watchLabel==="string"?w.watchLabel.toUpperCase()+armed:"KILL RULE ARMED — WATCHING ON CLOSED BARS"):
       w.watchStatus==="NO_KILL_RULE_REGISTERED"?"NOT WATCHED — NO KILL RULE REGISTERED (OWNER TO ADD)":String(w.watchStatus).replace(/_/g," ")}]:[];
     const altGroups=alt&&Array.isArray(alt.levels)&&alt.levels.length?[{key:"alt",title:"ALTERNATE PROPOSED, NEEDS OWNER CONFIRM — "+
-      (alt.kind==="NESTING"?String(alt.activeWave||"NEXT WAVE").toUpperCase()+" LEVELS":
-        alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
+      (alt.kind==="NESTING"?String(alt.activeWave||"NEXT WAVE").toUpperCase()+" LEVELS":alt.kind==="W3_END"?"W4 RETRACEMENT (PROPOSED)":
+        alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING — NEXT LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
     // Owner 2026-12-01 (A11): W3 UP. Any W3 stage uses the W3 layout (review F2), even with incomplete data.
     // Owner-confirmed COUNT_INVALID (follow-up): no W3 targets until the owner marks a recount.
     const ca=w.confirmedAlternate&&typeof w.confirmedAlternate==="object"?w.confirmedAlternate:null;
@@ -1147,6 +1192,47 @@ export default function Engine22MarketStructureCard({
         rules:["The owner confirmed this "+label+" count is invalid; nothing is projected until the recount."]
       };
     }
+    // A14 (owner 12/01): an owner W3 high -> W4 DOWN developing. W4 retracement (developing) with the
+    // count-break zone, overlap floor, W3 map collapsed as history, nearest level to price highlighted.
+    if(w.stage==="W4_DOWN_DEVELOPING"){
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const rendered=l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0;
+      const byPrice=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>b.price-a.price);
+      const w4Levels=byPrice(w.levels);
+      const nearest=livePrice!==null&&w4Levels.length?w4Levels.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const own={key:"w4",title:"W4 RETRACEMENT (DEVELOPING)",levels:w4Levels.map(l=>l===nearest?{...l,nearest:true}:l)};
+      const h=w.w3History&&typeof w.w3History==="object"?w.w3History:null;
+      const hist=h?[
+        ...(Array.isArray(h.levels)&&h.levels.length?[{key:"w3hist",title:"W3 MAP (HISTORY) — EXTENSION",levels:byPrice(h.levels),collapsed:true}]:[]),
+        ...(Array.isArray(h.retracementLevels)&&h.retracementLevels.length?[{key:"w2hist",title:"W3 MAP (HISTORY) — W2 RETRACEMENT (LOCKED)",levels:byPrice(h.retracementLevels),collapsed:true}]:[]),
+      ]:[];
+      const w3ok=w.w3High&&Number.isFinite(w.w3High.price);
+      const floor=Number.isFinite(w.hardFloor?.price)?w.hardFloor.price:w.structuralReference;
+      return {
+        degree,label,active:true,direction:"DOWN",badge:alt?(alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING?":"COUNT BROKEN?"):"W4 DOWN",hideLegacyFib:true,
+        subtitle:"Owner — W3 complete, W4 down developing, research only",
+        headline:alt?`${degree.toUpperCase()} W4 COUNT ${alt.alternateType==="W3_EXTENDING"?"CHALLENGED":"INVALIDATED"} — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:
+          (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} W4 DOWN — W3 COMPLETE${w3ok?" AT "+wavePrice(w.w3High.price):""}`),
+        fibTitle:own.title,
+        fibGroups:[own,...altGroups,...hist],
+        rows:[
+          {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
+          {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)+(w.w2Low?" · W2 "+at(w.w2Low):"")},
+          {label:"W3 high",value:w3ok?at(w.w3High)+" — W3 COMPLETE"+ownerTag(w.w3CompletedOwnerDecisionDate)+(Number.isFinite(w.w3?.length)?" · W3 "+wavePrice(w.w3.length)+" PTS":""):"W3 HIGH DATA INCOMPLETE"},
+          {label:"Overlap",value:Number.isFinite(floor)?wavePrice(floor)+" — "+String(w.hardFloor?.label||"W1 high: W4 must not close below").toUpperCase():"NOT SET"},
+          {label:"Zone",value:String(w.countBreakZone?.label||"BELOW W1 HIGH: COUNT BREAK ZONE").toUpperCase()+(Number.isFinite(floor)?" (AT OR BELOW "+wavePrice(floor)+")":"")},
+          ...(typeof w.ruleNote==="string"&&w.ruleNote?[{label:"Rule",value:w.ruleNote.toUpperCase()}]:[]),
+          {label:"Current",value:"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED"},
+          {label:"Next",value:String(w.next?.label||"W5 projection after W4 low confirmed").toUpperCase()},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:w4Levels,
+        rules:["W4 retracement levels only; the "+label+" W4 low is unknown. W5 targets after the owner confirms the W4 low."]
+      };
+    }
     if(w.stage==="W3_UP_DEVELOPING"){
       const w2ok=w.w2Low&&Number.isFinite(w.w2Low.price)&&typeof w.w2Low.dateAz==="string";
       const tag=ownerTag(w.w2CompletedOwnerDecisionDate);
@@ -1165,9 +1251,10 @@ export default function Engine22MarketStructureCard({
       const own=dual?{key:"own",title:"W3 EXTENSION (PROVISIONAL)",levels:mark(w.levels)}:{key:"own",title:"W3 UP — EXTENSION TARGETS (NOT W3 END)",levels:w.levels||[]};
       const ret=dual?[{key:"ret",title:"W2 RETRACEMENT (LOCKED)",levels:mark(w.retracementLevels)}]:[];
       return {
-        degree,label,active:true,direction:"UP",badge:alt?(alt.kind==="NESTING"?"W3 DONE?":"COUNT BROKEN?"):"W3 UP",hideLegacyFib:true,
+        degree,label,active:true,direction:"UP",badge:alt?(alt.kind==="NESTING"||alt.kind==="W3_END"?"W3 DONE?":"COUNT BROKEN?"):"W3 UP",hideLegacyFib:true,
         subtitle:"Owner"+(tag?tag.replace(" (OWNER","").replace(")",""):"")+" — W2 complete, W3 up developing, research only",
-        headline:alt?(alt.kind==="NESTING"?`${degree.toUpperCase()} W3 COMPLETE? — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:`${degree.toUpperCase()} W3 COUNT INVALIDATED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`):
+        headline:alt?(alt.kind==="W3_END"?`${degree.toUpperCase()} ${String(alt.alternateLabel||"W3 END PROPOSED — W4 DOWN (needs owner confirm)").toUpperCase()}`:
+          alt.kind==="NESTING"?`${degree.toUpperCase()} W3 COMPLETE? — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:`${degree.toUpperCase()} W3 COUNT INVALIDATED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`):
           w2ok?`${degree.toUpperCase()} W3 UP — W2 COMPLETE AT ${wavePrice(w.w2Low.price)}${tag}`:`${degree.toUpperCase()} W3 UP — W2 LOW DATA INCOMPLETE`,
         fibTitle:own.title,
         ...(altGroups.length||ret.length?{fibGroups:[own,...ret,...altGroups]}:{}),
