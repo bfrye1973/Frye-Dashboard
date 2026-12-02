@@ -1245,7 +1245,25 @@ export default function Engine22MarketStructureCard({
       const s2=sc?.w4CompleteW5Up&&typeof sc.w4CompleteW5Up==="object"?sc.w4CompleteW5Up:null;
       const fin=(...xs)=>xs.find(x=>typeof x==="number"&&Number.isFinite(x)&&x>0)??null;
       const lowPx=sc?fin(w.w4FirstLow?.price,sc.ownerPoint?.price,s1?.waveA?.low,s2?.w4Low):null;
-      const pair=sc&&lowPx!==null&&(s1||s2)?(()=>{
+      // A16 (owner 2026-12-02 10:20 AZ): the owner marked B and chose scenario 1 (e.g. W4 EXPANDED FLAT, C down).
+      // The card shows the C-down Fib box from B (nearest to price highlighted) and Option B dimmed NOT CHOSEN.
+      const chosen=sc?.ownerChosenScenario==="W4_ABC_BUILDING"&&s1?.bOwner&&Number.isFinite(s1.bOwner.price)?s1:null;
+      const flatCeil=chosen?fin(s1.bCeiling?.price):null;
+      const flat=chosen?(()=>{
+        const cLv=byPrice(s1.cTargets?.levels).map(l=>({...l,label:Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||""),compactStatus:true}));
+        const near=livePrice!==null&&cLv.length?cLv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+        const conf=(Array.isArray(s1.cTargets?.confluence)?s1.cTargets.confluence:[]).filter(c=>Number.isFinite(c?.price)&&Number.isFinite(c?.nearestC?.price))
+          .map(c=>String(c.nearestC.label)+" "+wavePrice(c.nearestC.price)+" ~ "+String(c.label||"")+" "+wavePrice(c.price)+" ("+wavePrice(c.distance)+")");
+        const pattern=String(s1.pattern||"FLAT").replace(/_/g," ");
+        const w5Lv=s2?[...(s2.w5Levels||[])].filter(rendered).sort((a,b)=>a.price-b.price)
+          .map(l=>({...l,label:(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||""))+(l.basis?" × "+l.basis:""),compactStatus:true})):[];
+        const cBroken=s1.status==="BROKEN"&&flatCeil!==null?"BROKEN — 10m close above "+wavePrice(flatCeil)+" (flat invalid)":null;
+        return {key:"scenarioPair",kind:"scenarioPair",groups:[
+          {key:"flatC",title:"W4 "+pattern+" — C DOWN FIBS FROM B "+wavePrice(s1.bOwner.price),badge:null,
+            levels:cLv.map(l=>l===near?{...l,nearest:true}:l),note:conf.length?"Confluence: "+conf.join(" · "):null,...(cBroken?{brokenNote:cBroken}:{})},
+          {key:"optB",title:"OPTION B — W4 finished ("+wavePrice(lowPx)+") · Wave 5 Fibs",badge:null,levels:w5Lv,brokenNote:"NOT CHOSEN — owner chose W4 "+pattern.toLowerCase()}]};
+      })():null;
+      const pair=flat?flat:sc&&lowPx!==null&&(s1||s2)?(()=>{
         const r3=l=>Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"");
         const byRatio=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>Number(a.ratio)-Number(b.ratio));
         const ceil=fin(s1?.bCeiling?.price,s1?.waveA?.high,w3ok?w.w3High.price:null);
@@ -1268,14 +1286,18 @@ export default function Engine22MarketStructureCard({
       // With the two options shown, the W4 retracement map folds into a closed section (data kept).
       // "Current" follows the backend decider (closed 10m bars); UNDECIDED keeps the A15 wording.
       const dStatus=sc?.decider?.status;
-      const hiTxt=pair&&pair.ceil!==null?wavePrice(pair.ceil):"THE W3 HIGH";
+      const hiTxt=pair&&Number.isFinite(pair.ceil)?wavePrice(pair.ceil):"THE W3 HIGH";
+      const pattern=chosen?String(s1.pattern||"FLAT").replace(/_/g," "):"";
       const current=!pair?"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED":
+        chosen?(s1.status==="BROKEN"?"W4 "+pattern+" BROKEN — 10M CLOSE ABOVE "+(flatCeil!==null?wavePrice(flatCeil):"THE B LIMIT")+", OWNER DECIDES":
+          s1.status==="C_LEG"?"W4 "+pattern+" — C DOWN, BELOW THE A LOW "+wavePrice(lowPx):"W4 "+pattern+" — C DOWN (OWNER CHOSE OPTION A)"):
         dStatus==="SCENARIO_1_C_LEG"?"OPTION A: C LEG DOWN (Option B broken)":
         dStatus==="SCENARIO_1_BROKEN_OWNER_TO_DECIDE"?"OPTION B: W5 UNDER WAY OR W3 EXTENDING (Option A broken), OWNER DECIDES":
         dStatus==="BOTH_BROKEN_OWNER_TO_RECOUNT"?"OPTION A AND OPTION B BROKEN — OWNER TO RECOUNT":
         "W4 FIRST LOW "+wavePrice(lowPx)+" (OWNER) — OPTION A OR B, OWNER DECIDES";
       // A W3_EXTENDING alternate and a broken Option A come from the same close: say how they fit together.
-      const overlapRow=pair&&alt?.alternateType==="W3_EXTENDING"?[{label:"Note",value:"Close above "+hiTxt+": Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides."}]:[];
+      // Only when Option A is actually BROKEN (review nit).
+      const overlapRow=pair&&!chosen&&pair.aBroken&&alt?.alternateType==="W3_EXTENDING"?[{label:"Note",value:"Close above "+hiTxt+": Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides."}]:[];
       const fibGroups=pair?[pair,{...own,title:"W4 RETRACEMENT MAP",collapsed:true},...altGroups,...hist]:[own,...altGroups,...hist];
       return {
         degree,label,active:true,direction:"DOWN",badge:alt?(alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING?":"COUNT BROKEN?"):"W4 DOWN",hideLegacyFib:true,
@@ -1291,6 +1313,12 @@ export default function Engine22MarketStructureCard({
           {label:"Overlap",value:Number.isFinite(floor)?wavePrice(floor)+" — "+String(w.hardFloor?.label||"W1 high: W4 must not close below").toUpperCase():"NOT SET"},
           {label:"Zone",value:String(w.countBreakZone?.label||"BELOW W1 HIGH: COUNT BREAK ZONE").toUpperCase()+(Number.isFinite(floor)?" (AT OR BELOW "+wavePrice(floor)+")":"")},
           ...(typeof w.ruleNote==="string"&&w.ruleNote?[{label:"Rule",value:w.ruleNote.toUpperCase()}]:[]),
+          ...(chosen?[
+            {label:"W4 A",value:wavePrice(s1.waveA?.high)+" → "+wavePrice(s1.waveA?.low)+(Number.isFinite(s1.waveA?.length)?" ("+wavePrice(s1.waveA.length)+" PTS)":"")},
+            {label:"W4 B",value:wavePrice(s1.bOwner.price)+(Number.isFinite(s1.bOwner.percentOfA)?" ("+s1.bOwner.percentOfA+"% OF A)":"")+
+              (s1.bOwner.priceToConfirm===true?" — OWNER SAID "+(Number.isFinite(s1.bOwner.ownerSaidPrice)?s1.bOwner.ownerSaidPrice:"A DIFFERENT PRICE")+", PRICE TO CONFIRM":"")},
+            {label:"Invalid",value:flatCeil!==null?"10M CLOSE ABOVE "+wavePrice(flatCeil)+" — FLAT INVALID: W3 EXTENDING OR W5 UP, OWNER DECIDES":"NOT SET"},
+          ]:[]),
           {label:"Current",value:current},
           ...overlapRow,
           {label:"Next",value:String(w.next?.label||"W5 projection after W4 low confirmed").toUpperCase()},
@@ -1299,7 +1327,12 @@ export default function Engine22MarketStructureCard({
           ...watchRow,
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:w4Levels,
-        rules:[pair?"W4 first low "+wavePrice(lowPx)+" confirmed by owner. Option A or B: owner decides.":
+        // The bottom rule line follows decider.status (review nit); UNDECIDED keeps the A15 wording.
+        rules:[chosen?"Owner chose Option A: W4 "+pattern.toLowerCase()+", C down from B "+wavePrice(s1.bOwner.price)+". W5 projection after the owner confirms the C low.":
+          pair&&dStatus==="SCENARIO_1_C_LEG"?"Close below "+wavePrice(lowPx)+": Option A C leg down; Option B broken.":
+          pair&&dStatus==="SCENARIO_1_BROKEN_OWNER_TO_DECIDE"?"Close above "+hiTxt+": Option A broken; W3 extending or W5 under way, owner decides.":
+          pair&&dStatus==="BOTH_BROKEN_OWNER_TO_RECOUNT"?"Option A and Option B broken: owner to recount.":
+          pair?"W4 first low "+wavePrice(lowPx)+" confirmed by owner. Option A or B: owner decides.":
           "W4 retracement levels only; the "+label+" W4 low is unknown. W5 targets after the owner confirms the W4 low."]
       };
     }
