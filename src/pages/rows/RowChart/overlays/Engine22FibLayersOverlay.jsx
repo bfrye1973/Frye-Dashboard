@@ -45,7 +45,8 @@ export default function Engine22FibLayersOverlay({
     for (const {degree,level,style} of visible) {
       const y = priceSeries.priceToCoordinate(level.price);
       if (!Number.isFinite(y) || y < 0 || y > rect.height) continue;
-      const color = style.color || "#f472b6";
+      // A17: a line may carry its own color (hard floor / invalidation).
+      const color = level.color || style.color || "#f472b6";
       if (style.showExtensions === false) continue;
       ctx.strokeStyle = color;
       ctx.lineWidth = Number.isFinite(style.lineWidth) ? style.lineWidth : 2;

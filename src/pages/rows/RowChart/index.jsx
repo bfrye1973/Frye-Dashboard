@@ -2071,6 +2071,7 @@ export default function RowChart({
       const packet = normalizeEngine22FibPacket({
         authorizedWorkingStructure: engine22AuthorizedWorkingStructure,
         currentWavelength: engine22CurrentWavelength,
+        workingWaveNodes: engine22WorkingNodeSnapshot,
       }, {submicro:state.fibSubmicroScenario,subminute:state.fibSubminuteScenario});
       reg(attachOverlay(Engine22FibLayersOverlay, {
         chart: chartRef.current,
@@ -2156,6 +2157,7 @@ export default function RowChart({
     state.fibMinorStyle,
     engine22AuthorizedWorkingStructure,
     engine22CurrentWavelength,
+    engine22WorkingNodeSnapshot,
     state.fibMinuteStyle,
     state.fibMicroStyle,
     state.fibSubmicroStyle,
