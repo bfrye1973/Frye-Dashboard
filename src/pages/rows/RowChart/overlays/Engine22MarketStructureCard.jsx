@@ -115,7 +115,7 @@ function Engine22Line({ label, value, tone = "default" }) {
   );
 }
 
-function Engine22TargetGrid({ title, levels, collapsed = false }) {
+function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS", note = null, brokenNote = null }) {
   const rows = Array.isArray(levels)
     ? levels.filter((level) => Number.isFinite(Number(level?.price)))
     : [];
@@ -141,6 +141,8 @@ function Engine22TargetGrid({ title, levels, collapsed = false }) {
         padding: 7,
         display: "grid",
         gap: 6,
+        // A15: a broken scenario box is dimmed (its red BROKEN line stays readable below).
+        ...(brokenNote ? { opacity: 0.55 } : {}),
       }}
     >
       <div
@@ -161,7 +163,7 @@ function Engine22TargetGrid({ title, levels, collapsed = false }) {
           {title}
         </div>
 
-        <Badge text="LEVELS" tone="long" />
+        {badge ? <Badge text={badge} tone="long" /> : null}
       </div>
 
       <div
@@ -172,6 +174,17 @@ function Engine22TargetGrid({ title, levels, collapsed = false }) {
         }}
       >
         {rows.map((level, index) => {
+          // A15: a structural boundary tile (e.g. 1.000 = W3 high, B cannot exceed it): never a touch target.
+          if (typeof level.boundaryLabel === "string") {
+            return (
+              <div key={`${level.key || level.label || "boundary"}-${index}`}
+                style={{border:"1px dashed #be123c",borderRadius:8,background:"#1b1013",padding:"5px 6px",minWidth:0}}>
+                <div style={{color:"#fda4af",fontSize:11,fontWeight:1000,lineHeight:1}}>{level.label}</div>
+                <div style={{color:"#f8fafc",fontSize:FS.small,fontWeight:1000,lineHeight:1.1}}>{wavePrice(level.price)}</div>
+                <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{level.boundaryLabel}</div>
+              </div>
+            );
+          }
           // Owner-only Micro/Subminute projections have explicit WATCH status.
           // Never color those cards as a confirmed green touch by default.
           const ownerObserved = (level.status === "OWNER_OBSERVED_TOUCH" ||
@@ -212,7 +225,7 @@ function Engine22TargetGrid({ title, levels, collapsed = false }) {
                 level.touchEvidenceType === "ES_CURRENT_SNAPSHOT_AT_OR_ABOVE_LEVEL" || level.touchEvidenceType === "ES_CURRENT_PRICE" ? "REACHED · ES SNAPSHOT" : "TOUCHED · ES PRICE"}
                 {level.touchPhase === "W3_PULLBACK" ? " · W3 PULLBACK" : ""}</div> : null}
               {countBreak ? <div style={{color,fontSize:FS.tiny,fontWeight:1000}}>{level.status === "LIVE_BELOW_W2_LOW" ? "BELOW W2 LOW · LIVE QUOTE (NOT CLOSED)" : "BELOW W2 LOW · COUNT BREAK"}</div> : null}
-              {verified ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
+              {verified && !(level.compactStatus === true && observedTouch) ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · VERIFIED</div> : null}
               {typeof level.priority === "string" ? <div style={{color:"#cbd5e1",fontSize:FS.tiny,fontWeight:900}}>{level.priority}</div> : null}
               {breakZone ? <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{level.zoneLabel || "BELOW W1 HIGH: COUNT BREAK ZONE"}</div> : null}
               {level.nearest === true ? <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>NEAREST TO PRICE</div> : null}
@@ -220,6 +233,19 @@ function Engine22TargetGrid({ title, levels, collapsed = false }) {
           );
         })}
       </div>
+      {note ? <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{note}</div> : null}
+      {brokenNote ? <div style={{color:"#f87171",fontSize:FS.small,fontWeight:1000}}>{brokenNote}</div> : null}
+    </div>
+  );
+}
+
+// A15 (owner 2026-12-02): Submicro W4 dual scenario, kept to two boxes side by side (stacked when narrow).
+function Engine22ScenarioPair({ groups }) {
+  const shown = (Array.isArray(groups) ? groups : []).filter((g) => Array.isArray(g?.levels) && g.levels.length);
+  if (!shown.length) return null;
+  return (
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(230px, 1fr))",gap:6,alignItems:"start"}}>
+      {shown.map((g) => <Engine22TargetGrid key={g.key} title={g.title} levels={g.levels} badge={g.badge} note={g.note} brokenNote={g.brokenNote ?? null} />)}
     </div>
   );
 }
@@ -956,7 +982,9 @@ function Engine22DegreeCard({
         </div>
       ) : null}
 
-      {Array.isArray(state?.fibGroups) ? state.fibGroups.map((group) => (
+      {Array.isArray(state?.fibGroups) ? state.fibGroups.map((group) => group.kind === "scenarioPair" ? (
+        <Engine22ScenarioPair key={group.key} groups={group.groups} />
+      ) : (
         <Engine22TargetGrid key={group.key} title={group.title} levels={group.levels} collapsed={group.collapsed === true} />
       )) : (
         <Engine22TargetGrid
@@ -1209,13 +1237,53 @@ export default function Engine22MarketStructureCard({
       ]:[];
       const w3ok=w.w3High&&Number.isFinite(w.w3High.price);
       const floor=Number.isFinite(w.hardFloor?.price)?w.hardFloor.price:w.structuralReference;
+      // A15 (owner 2026-12-02): two options from the owner W4 first low. Option A = W4 wave A finished,
+      // Wave B up Fibs; Option B = W4 finished, Wave 5 Fibs. The owner decides; the card never picks one.
+      // Reads the snapshot shape (cap.below / minimum.above) and the wave-read-inputs shape (capBelow / minimumAbove).
+      const sc=w.scenarios&&typeof w.scenarios==="object"?w.scenarios:null;
+      const s1=sc?.w4AbcBuilding&&typeof sc.w4AbcBuilding==="object"?sc.w4AbcBuilding:null;
+      const s2=sc?.w4CompleteW5Up&&typeof sc.w4CompleteW5Up==="object"?sc.w4CompleteW5Up:null;
+      const fin=(...xs)=>xs.find(x=>typeof x==="number"&&Number.isFinite(x)&&x>0)??null;
+      const lowPx=sc?fin(w.w4FirstLow?.price,sc.ownerPoint?.price,s1?.waveA?.low,s2?.w4Low):null;
+      const pair=sc&&lowPx!==null&&(s1||s2)?(()=>{
+        const r3=l=>Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"");
+        const byRatio=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>Number(a.ratio)-Number(b.ratio));
+        const ceil=fin(s1?.bCeiling?.price,s1?.waveA?.high,w3ok?w.w3High.price:null);
+        // compactStatus: one touch line per tile in the two option boxes (owner: very easy to read).
+        const bLv=s1?[...byRatio(s1.bUpLevels).map(l=>({...l,label:r3(l),compactStatus:true})),
+          ...(ceil!==null?[{key:"bCeiling",label:"1.000",price:ceil,boundaryLabel:"W3 HIGH: B CANNOT EXCEED"}]:[])]:[];
+        const w5Lv=s2?[...(s2.w5Levels||[])].filter(rendered).sort((a,b)=>a.price-b.price)
+          .map(l=>({...l,label:r3(l)+(l.basis?" × "+l.basis:""),compactStatus:true})):[];
+        const minA=fin(s2?.minimum?.above,s2?.minimumAbove,ceil), capB=fin(s2?.cap?.below,s2?.capBelow);
+        // Backend scenario statuses (closed 10m bars): BROKEN boxes are dimmed with a red line; Option B's
+        // minimum shows as cleared once a close tops the W3 high.
+        const minMet=s2?.status==="MINIMUM_MET_OWNER_TO_DECIDE";
+        const note=[minA!==null?(minMet?wavePrice(minA)+" cleared (minimum met)":"Must top "+wavePrice(minA)):null,capB!==null?"Cap below "+wavePrice(capB):null].filter(Boolean).join(" · ")||null;
+        const aBroken=s1?.status==="BROKEN"?"BROKEN — 10m close above "+(ceil!==null?wavePrice(ceil):"the W3 high"):null;
+        const bBroken=s2?.status==="BROKEN"?"BROKEN — 10m close below "+wavePrice(lowPx):null;
+        return {key:"scenarioPair",kind:"scenarioPair",ceil,aBroken:Boolean(aBroken),groups:[
+          {key:"optA",title:"OPTION A — W4 wave A finished ("+wavePrice(lowPx)+") · Wave B up Fibs",badge:null,levels:bLv,...(aBroken?{brokenNote:aBroken}:{})},
+          {key:"optB",title:"OPTION B — W4 finished ("+wavePrice(lowPx)+") · Wave 5 Fibs",badge:null,levels:w5Lv,note,...(bBroken?{brokenNote:bBroken}:{})}]};
+      })():null;
+      // With the two options shown, the W4 retracement map folds into a closed section (data kept).
+      // "Current" follows the backend decider (closed 10m bars); UNDECIDED keeps the A15 wording.
+      const dStatus=sc?.decider?.status;
+      const hiTxt=pair&&pair.ceil!==null?wavePrice(pair.ceil):"THE W3 HIGH";
+      const current=!pair?"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED":
+        dStatus==="SCENARIO_1_C_LEG"?"OPTION A: C LEG DOWN (Option B broken)":
+        dStatus==="SCENARIO_1_BROKEN_OWNER_TO_DECIDE"?"OPTION B: W5 UNDER WAY OR W3 EXTENDING (Option A broken), OWNER DECIDES":
+        dStatus==="BOTH_BROKEN_OWNER_TO_RECOUNT"?"OPTION A AND OPTION B BROKEN — OWNER TO RECOUNT":
+        "W4 FIRST LOW "+wavePrice(lowPx)+" (OWNER) — OPTION A OR B, OWNER DECIDES";
+      // A W3_EXTENDING alternate and a broken Option A come from the same close: say how they fit together.
+      const overlapRow=pair&&alt?.alternateType==="W3_EXTENDING"?[{label:"Note",value:"Close above "+hiTxt+": Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides."}]:[];
+      const fibGroups=pair?[pair,{...own,title:"W4 RETRACEMENT MAP",collapsed:true},...altGroups,...hist]:[own,...altGroups,...hist];
       return {
         degree,label,active:true,direction:"DOWN",badge:alt?(alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING?":"COUNT BROKEN?"):"W4 DOWN",hideLegacyFib:true,
         subtitle:"Owner — W3 complete, W4 down developing, research only",
         headline:alt?`${degree.toUpperCase()} W4 COUNT ${alt.alternateType==="W3_EXTENDING"?"CHALLENGED":"INVALIDATED"} — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:
           (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} W4 DOWN — W3 COMPLETE${w3ok?" AT "+wavePrice(w.w3High.price):""}`),
         fibTitle:own.title,
-        fibGroups:[own,...altGroups,...hist],
+        fibGroups,
         rows:[
           {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
           {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)+(w.w2Low?" · W2 "+at(w.w2Low):"")},
@@ -1223,14 +1291,16 @@ export default function Engine22MarketStructureCard({
           {label:"Overlap",value:Number.isFinite(floor)?wavePrice(floor)+" — "+String(w.hardFloor?.label||"W1 high: W4 must not close below").toUpperCase():"NOT SET"},
           {label:"Zone",value:String(w.countBreakZone?.label||"BELOW W1 HIGH: COUNT BREAK ZONE").toUpperCase()+(Number.isFinite(floor)?" (AT OR BELOW "+wavePrice(floor)+")":"")},
           ...(typeof w.ruleNote==="string"&&w.ruleNote?[{label:"Rule",value:w.ruleNote.toUpperCase()}]:[]),
-          {label:"Current",value:"W4 DOWN DEVELOPING — W4 LOW NOT ESTABLISHED"},
+          {label:"Current",value:current},
+          ...overlapRow,
           {label:"Next",value:String(w.next?.label||"W5 projection after W4 low confirmed").toUpperCase()},
           ...altRows,
           ...confirmRow,
           ...watchRow,
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:w4Levels,
-        rules:["W4 retracement levels only; the "+label+" W4 low is unknown. W5 targets after the owner confirms the W4 low."]
+        rules:[pair?"W4 first low "+wavePrice(lowPx)+" confirmed by owner. Option A or B: owner decides.":
+          "W4 retracement levels only; the "+label+" W4 low is unknown. W5 targets after the owner confirms the W4 low."]
       };
     }
     if(w.stage==="W3_UP_DEVELOPING"){
