@@ -115,7 +115,7 @@ function Engine22Line({ label, value, tone = "default" }) {
   );
 }
 
-function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS", note = null, brokenNote = null }) {
+function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS", note = null, brokenNote = null, inner = null }) {
   const rows = Array.isArray(levels)
     ? levels.filter((level) => Number.isFinite(Number(level?.price)))
     : [];
@@ -233,6 +233,13 @@ function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS"
           );
         })}
       </div>
+      {/* A18 (owner rule 12/02): the active leg's inner a / inner b / inner c targets and clusters. */}
+      {inner && Array.isArray(inner.rows) && inner.rows.length ? (
+        <div data-e22-inner-legs="1" style={{border:"1px solid #334155",borderRadius:8,background:"#0b1220",padding:"5px 6px",display:"grid",gap:3}}>
+          <div style={{color:"#93c5fd",fontSize:FS.tiny,fontWeight:1000}}>{inner.title}</div>
+          {inner.rows.map((r) => <div key={r.k} style={{color:r.tone==="warn"?"#fbbf24":"#e2e8f0",fontSize:FS.tiny,fontWeight:900}}>{r.text}</div>)}
+        </div>
+      ) : null}
       {note ? <div style={{color:"#fda4af",fontSize:FS.tiny,fontWeight:1000}}>{note}</div> : null}
       {brokenNote ? <div style={{color:"#f87171",fontSize:FS.small,fontWeight:1000}}>{brokenNote}</div> : null}
     </div>
@@ -245,7 +252,7 @@ function Engine22ScenarioPair({ groups }) {
   if (!shown.length) return null;
   return (
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(230px, 1fr))",gap:6,alignItems:"start"}}>
-      {shown.map((g) => <Engine22TargetGrid key={g.key} title={g.title} levels={g.levels} badge={g.badge} note={g.note} brokenNote={g.brokenNote ?? null} />)}
+      {shown.map((g) => <Engine22TargetGrid key={g.key} title={g.title} levels={g.levels} badge={g.badge} note={g.note} brokenNote={g.brokenNote ?? null} inner={g.inner ?? null} />)}
     </div>
   );
 }
@@ -1257,10 +1264,25 @@ export default function Engine22MarketStructureCard({
         const pattern=String(s1.pattern||"FLAT").replace(/_/g," ");
         const w5Lv=s2?[...(s2.w5Levels||[])].filter(rendered).sort((a,b)=>a.price-b.price)
           .map(l=>({...l,label:(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||""))+(l.basis?" × "+l.basis:""),compactStatus:true})):[];
+        // A18 (owner rule 12/02: every corrective leg subdivides): active leg's inner a / b / c targets + clusters.
+        const inner=(()=>{
+          const g=w.legs&&typeof w.legs==="object"?w.legs:null;
+          const L=g&&g[g.activeLeg]&&typeof g[g.activeLeg]==="object"?g[g.activeLeg]:null;
+          if(!L||!L.inner) return null;
+          const pt=(n,p)=>p&&Number.isFinite(p.price)?"inner "+n+" "+wavePrice(p.price)+(p.timeAz?" ("+p.timeAz+" AZ)":"")+(p.confirmed===true?"":" — developing"):"inner "+n+" —";
+          const tg=(L.inner.cTargets||[]).filter(t=>Number.isFinite(t?.price));
+          const cl=(L.inner.clusters||[]).filter(c=>Number.isFinite(c?.innerC?.price)&&Number.isFinite(c?.bigger?.price));
+          const rows=[{k:"ab",text:pt("a",L.inner.a)+" · "+pt("b",L.inner.b)+(L.inner.c&&Number.isFinite(L.inner.c.price)?" · "+pt("c",L.inner.c):"")},
+            ...(tg.length?[{k:"tg",text:"Inner c targets: "+tg.map(t=>Number(t.ratio).toFixed(3)+" "+wavePrice(t.price)).join(" · ")+(tg.some(t=>t.provisional)?" (provisional: inner b still developing)":"")}]:[]),
+            ...(cl.length?[{k:"cl",text:"Clusters: "+cl.map(c=>wavePrice(c.innerC.price)+" ~ "+String(c.bigger.label||"")+" "+wavePrice(c.bigger.price)+" ("+wavePrice(c.distance)+")").join(" · ")}]:[]),
+            ...(L.innerCountValid===false?[{k:"inv",tone:"warn",text:"Inner count invalid: "+String(L.innerCountInvalidReason||"").replace(/_/g," ")}]:[]),
+            ...(w.correctionEnd&&typeof w.correctionEnd.label==="string"?[{k:"ce",tone:w.correctionEnd.status==="BLOCKED"?"warn":null,text:w.correctionEnd.label}]:[])];
+          return {title:String(g.activeLeg)+" LEG INNER A-B-C — "+String(L.status||"").replace(/_/g," "),rows};
+        })();
         const cBroken=s1.status==="BROKEN"&&flatCeil!==null?"BROKEN — 10m close above "+wavePrice(flatCeil)+" (flat invalid)":null;
         return {key:"scenarioPair",kind:"scenarioPair",groups:[
           {key:"flatC",title:"W4 "+pattern+" — C DOWN FIBS FROM B "+wavePrice(s1.bOwner.price),badge:null,
-            levels:cLv.map(l=>l===near?{...l,nearest:true}:l),note:conf.length?"Confluence: "+conf.join(" · "):null,...(cBroken?{brokenNote:cBroken}:{})},
+            levels:cLv.map(l=>l===near?{...l,nearest:true}:l),note:conf.length?"Confluence: "+conf.join(" · "):null,...(cBroken?{brokenNote:cBroken}:{}),...(inner?{inner}:{})},
           {key:"optB",title:"OPTION B — W4 finished ("+wavePrice(lowPx)+") · Wave 5 Fibs",badge:null,levels:w5Lv,brokenNote:"NOT CHOSEN — owner chose W4 "+pattern.toLowerCase()}]};
       })():null;
       const pair=flat?flat:sc&&lowPx!==null&&(s1||s2)?(()=>{
