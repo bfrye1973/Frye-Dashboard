@@ -37,7 +37,8 @@ test("flat view: headline, A, B, C-down Fib box (nearest highlighted), floor 734
   const order=["7390.50","7377.50","7361.00","7342.75"].map(p=>cBox.indexOf(p));
   order.forEach(i=>expect(i).toBeGreaterThan(-1));
   order.slice(1).forEach((i,k)=>expect(i).toBeGreaterThan(order[k]));
-  expect(cBox.split("NEAREST TO PRICE").length-1).toBe(1); // (the folded W4 map keeps its own highlight)
+  expect(cBox.split("NEAREST TO PRICE").length-1).toBe(1);
+  expect(v.split("NEAREST TO PRICE").length-1).toBe(1); // only the C box while the C leg is active
   const n=cBox.indexOf("NEAREST TO PRICE");
   expect(n).toBeGreaterThan(cBox.indexOf("7377.50"));
   expect(n).toBeLessThan(cBox.indexOf("7361.00"));

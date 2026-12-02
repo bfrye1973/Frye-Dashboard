@@ -1298,7 +1298,9 @@ export default function Engine22MarketStructureCard({
       // A W3_EXTENDING alternate and a broken Option A come from the same close: say how they fit together.
       // Only when Option A is actually BROKEN (review nit).
       const overlapRow=pair&&!chosen&&pair.aBroken&&alt?.alternateType==="W3_EXTENDING"?[{label:"Note",value:"Close above "+hiTxt+": Option A broken; W3 extending (alternate) or W5 under way (Option B), owner decides."}]:[];
-      const fibGroups=pair?[pair,{...own,title:"W4 RETRACEMENT MAP",collapsed:true},...altGroups,...hist]:[own,...altGroups,...hist];
+      // While the C leg is active (owner-chosen flat), only the C box carries the nearest-to-price marker.
+      const folded=chosen?{...own,levels:own.levels.map(({nearest,...l})=>l)}:own;
+      const fibGroups=pair?[pair,{...folded,title:"W4 RETRACEMENT MAP",collapsed:true},...altGroups,...hist]:[own,...altGroups,...hist];
       return {
         degree,label,active:true,direction:"DOWN",badge:alt?(alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING?":"COUNT BROKEN?"):"W4 DOWN",hideLegacyFib:true,
         subtitle:"Owner — W3 complete, W4 down developing, research only",
