@@ -374,3 +374,37 @@ export function buildZoneFinderSpecs(snapshot, { mode = "NEAR" } = {}) {
   }
   return specs;
 }
+
+// MAJOR view (owner, Dec 3 2026: "I don't know where the major liquidity areas are"). Uses the backend's
+// snapshot.majorLevels only (no client-side invention). Major levels get a short pill label and a band;
+// other qualifying map lines become thin grey lines without text (hover/click for detail); broken levels are
+// hidden. detailed=true returns the specs unchanged (old view).
+export const MAJOR_COLORS = { ABOVE: "#ef4444", BELOW: "#22c55e", MINOR: "#94a3b8" };
+export function applyMajorView(specs, snapshot, { detailed = false } = {}) {
+  const ml = snapshot?.majorLevels;
+  if (detailed || !ml || ml.error) return { specs, bands: [] };
+  const ranked = new Map((ml.ranked || []).map((r) => [r.id, r]));
+  const majors = [ml.above, ml.below].filter(Boolean);
+  const byId = new Map(majors.map((m) => [m.id, m]));
+  const out = specs.map((sp) => {
+    const m = byId.get(sp.id);
+    if (m) return { ...sp, color: MAJOR_COLORS[m.side], width: 3, alpha: 1, dash: [], label: m.shortLabel, major: true };
+    const r = ranked.get(sp.id);
+    const broken = r?.excluded || /BROKEN/.test(sp.level?.state || "") || sp.level?.vote === "BROKEN";
+    if (broken) return { ...sp, hidden: true };
+    return { ...sp, color: MAJOR_COLORS.MINOR, width: 1, alpha: 0.5, dash: [], noLabel: true, hoverLabel: sp.label };
+  });
+  const bands = majors.filter((m) => m.band && Number.isFinite(m.band.lo) && Number.isFinite(m.band.hi))
+    .map((m) => ({ id: m.id, lo: m.band.lo, hi: m.band.hi, side: m.side, color: MAJOR_COLORS[m.side] }));
+  return { specs: out, bands };
+}
+// Engine 22 watched levels: short label "B 7374.5 · E22" unless detailed.
+export function shortWatchedLabel(spec) {
+  const w = spec?.level || {};
+  const letter = String(w.label || w.id || "").split("_").pop();
+  return `${letter} ${spec.price} · E22`;
+}
+export function majorSummary(snapshot) {
+  const s = snapshot?.majorLevels?.summary;
+  return typeof s === "string" ? s : null;
+}
