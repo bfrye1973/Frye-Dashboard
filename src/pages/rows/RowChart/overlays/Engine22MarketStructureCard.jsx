@@ -593,6 +593,32 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
       </div>
     );
   }
+  // Owner degree recount 12/03: W5 end zone — the cap (W5 shorter than W3) and the kill line.
+  if (nov29 && nov29.stage==="W5_UP_END_ZONE") {
+    const cap=Number.isFinite(nov29.cap?.below)?nov29.cap.below:null, kill=Number.isFinite(nov29.killRule?.price)?nov29.killRule.price:null;
+    if (cap===null && kill===null) return null;
+    return (
+      <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+          <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>W5 UP — END ZONE</span>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
+          <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fbbf24"}}>CAP (BELOW)</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fde68a"}}>{cap!==null?wavePrice(cap):"NOT SET"}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.cap?.label || "W5 shorter than W3"}</div>
+          </div>
+          <div style={{padding:6,borderRadius:6,background:"#1b1013",border:"1px solid #7f1d1d",minWidth:0}}>
+            <div style={{fontSize:9,fontWeight:900,color:"#fca5a5"}}>KILL LINE</div>
+            <div style={{fontSize:14,fontWeight:1000,color:"#fecaca"}}>{kill!==null?wavePrice(kill):"NOT SET"}</div>
+            <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.structuralReferenceLabel || "10m close below: count invalid"}</div>
+          </div>
+        </div>
+        <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
+      </div>
+    );
+  }
   if (nov29 && nov29.stage==="W3_UP_DEVELOPING" && Number.isFinite(nov29.structuralReference)) {
     const warn=Number.isFinite(nov29.earlyWarning);
     return (
@@ -1172,8 +1198,35 @@ export default function Engine22MarketStructureCard({
     ],
     levels:[],rules:["No new Elliott Wave decision, target or trade permission until owner-authorized recount."]
   } : null;
-  const clearedMinorState=currentCleared("minor");
-  const clearedMinuteState=currentCleared("minute");
+  // Owner degree recount 12/03 15:44 AZ (backend from 22:44Z): Minor 1 and Minute (iii) cards replace the RECOUNT cards.
+  const recountNov29=currentWavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1"&&
+    currentWavelength.ownerNov29LowerDegree.noExecution===true?currentWavelength.ownerNov29LowerDegree:null;
+  const recountDegreeState=degree=>{
+    const w=recountNov29?.[degree];
+    if(!w||w.degree!==degree||w.noExecution!==true||typeof w.headline!=="string") return null;
+    const label=degree.charAt(0).toUpperCase()+degree.slice(1);
+    const at=p=>!p||!Number.isFinite(p.price)?"N/A":wavePrice(p.price)+(p.dateAz?" ("+String(p.dateAz).slice(5).replace("-","/")+(p.timeAz?" "+p.timeAz+" AZ":" TIME UNKNOWN")+")":"");
+    const waves=Array.isArray(w.waves)?w.waves:[];
+    const done=waves.filter(x=>x?.to&&Number.isFinite(x.to.price)).map(x=>String(x.mark)+" "+at(x.to)+(Number.isFinite(x.length)?" ("+wavePrice(x.length)+" PTS)":""));
+    return {
+      degree,label,active:true,direction:"UP",badge:degree==="minor"?"1 UP":String(waves.find(x=>x?.status==="IN_PROGRESS")?.mark||"")+" UP",hideLegacyFib:true,
+      subtitle:"Owner degree recount 12/03 — research only",
+      headline:w.headline,
+      rows:[
+        {label:"Parent",value:String(w.parentLabel||"").toUpperCase()},
+        ...(w.start?[{label:"Start",value:at(w.start)}]:[]),
+        ...(done.length?[{label:"Waves",value:done.join(" · ")}]:[]),
+        ...(w.innerDegree?.label?[{label:"Inside",value:String(w.innerDegree.label).toUpperCase()}]:[]),
+        ...(w.endNote?[{label:"Ends",value:String(w.endNote).toUpperCase()}]:[]),
+        ...(w.note?[{label:"Next",value:String(w.note).toUpperCase()}]:[]),
+        {label:"Targets",value:"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
+        {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+      ],levels:[],
+      rules:["Owner degree recount 12/03: Primary > Intermediate > Minor > Minute > Micro > Submicro; five waves make one wave of the next degree."]
+    };
+  };
+  const clearedMinorState=recountDegreeState("minor")||currentCleared("minor");
+  const clearedMinuteState=recountDegreeState("minute")||currentCleared("minute");
   const clearedSubminuteState=currentCleared("subminute");
   // Owner Nov 29 lower-degree research: Micro + Submicro W2 DOWN developing, Intermediate-card layout.
   const nov29=currentWavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1" &&
@@ -1231,6 +1284,53 @@ export default function Engine22MarketStructureCard({
     // W5 UP (owner 12/02 20:49 AZ): owner W4 low -> W5 up developing. W5 targets from the W4 low (nearest to price
     // highlighted, cluster noted), the W5 inner 1-2-3-4-5 and the W5-end check, minimum (W3 high, truncation flag),
     // cap, kill rule; the W4 correction and W3 map collapsed as history. Only when the backend sends this stage.
+    // Owner degree recount 12/03 15:44 AZ (backend from 22:44Z): W5 end zone off an owner W4 low marked as a point only
+    // ("MICRO ⑤ UP — ④ COMPLETE AT 7318.00"): ①-④, the ⑤ cap, the kill line and WHERE ⑤ ENDS. Only for this stage.
+    if(w.stage==="W5_UP_END_ZONE"&&Array.isArray(w.waves)){
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      const mk=n=>String(w.waves.find(x=>x?.wave===n)?.mark||("W"+n));
+      const capPx=fin(w.cap?.below)?w.cap.below:null, kill=fin(w.killRule?.price)?w.killRule.price:null;
+      const capHit=typeof w.cap?.status==="string"&&w.cap.status.startsWith("REACHED");
+      const lv=[...(w.levels||[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,
+        label:String(l.basisLabel||l.basis||"")+" × "+(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"")),
+        ...(l.capFlag==="AT_CAP"?{countBreakZone:true,zoneLabel:"= THE CAP "+wavePrice(capPx)+": "+mk(5)+" STAYS BELOW"}:
+          l.capFlag==="ABOVE_CAP"?{countBreakZone:true,zoneLabel:"ABOVE THE CAP "+wavePrice(capPx)+": OUT OF REACH WHILE THE COUNT HOLDS"}:{})}));
+      const nearest=livePrice!==null&&lv.length?lv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const bound=w.endZone?.bound&&fin(w.endZone.bound.low)&&fin(w.endZone.bound.high)?w.endZone.bound:null;
+      const own={key:"w5end",title:String(w.endZone?.title||(degree.toUpperCase()+" "+mk(5)+" END")).toUpperCase(),badge:null,
+        levels:lv.map(l=>l===nearest?{...l,nearest:true}:l),
+        note:[bound?String(bound.label||""):null,w.endZone?.label?String(w.endZone.label):null].filter(Boolean).join(" · ")||null,
+        ...(capHit?{brokenNote:"CAP REACHED — "+mk(5)+" not shorter than "+mk(3)+": count rule broken, owner recounts"}:{})};
+      const wv=n=>w.waves.find(x=>x?.wave===n);
+      const wRow=n=>{const x=wv(n); return x&&x.to&&fin(x.to.price)?mk(n)+" "+at(x.to)+(fin(x.length)?" ("+wavePrice(x.length)+" PTS)":""):mk(n)+" N/A";};
+      const current=alt?mk(5)+" COUNT CHALLENGED — "+String(alt.alternateLabel||"ALTERNATE").toUpperCase():
+        capHit?mk(5)+" REACHED THE CAP "+wavePrice(capPx)+" — OWNER RECOUNTS":mk(5)+" UP DEVELOPING FROM "+(fin(w.w4Low?.price)?wavePrice(w.w4Low.price):"N/A");
+      return {
+        degree,label,active:true,direction:"UP",badge:alt?(alt.alternateType==="W4_EXTENDING"?mk(4)+" EXTENDING?":"COUNT BROKEN?"):mk(5)+" UP",hideLegacyFib:true,
+        subtitle:"Owner degree recount 12/03 — "+mk(4)+" complete, "+mk(5)+" up, research only",
+        headline:alt?`${degree.toUpperCase()} ${mk(5)} COUNT CHALLENGED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:
+          (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} ${mk(5)} UP`),
+        fibTitle:own.title,
+        fibGroups:[{key:"w5endbox",kind:"scenarioPair",groups:[own]},...altGroups],
+        rows:[
+          {label:"Parent",value:parentOf(parentText)},
+          {label:"Waves",value:[1,2,3,4].map(wRow).join(" · ")},
+          ...(w.overlap?.label?[{label:"Overlap",value:String(w.overlap.label).toUpperCase()}]:[]),
+          {label:"Cap",value:capPx!==null?"BELOW "+wavePrice(capPx)+" — "+String(w.ruleNote||"").toUpperCase():"NOT SET"},
+          {label:"Kill",value:kill!==null?"10M CLOSE BELOW "+wavePrice(kill)+" → "+String(w.killRule?.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
+          {label:"Current",value:current},
+          ...(w.innerDegree?.label?[{label:"Inside",value:String(w.innerDegree.label).toUpperCase()}]:[]),
+          {label:"Nesting",value:String(w.nesting?.label||"").toUpperCase()},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:lv,
+        rules:["Owner degree recount 12/03: "+mk(4)+" complete at "+(fin(w.w4Low?.price)?wavePrice(w.w4Low.price):"the W4 low")+", "+mk(5)+" up. Its end is proposed to the owner; nothing auto-confirms."]
+      };
+    }
     if(w.stage==="W5_UP_DEVELOPING"){
       const cp=currentWavelength?.currentPrice;
       const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
@@ -1467,6 +1567,42 @@ export default function Engine22MarketStructureCard({
           pair&&dStatus==="BOTH_BROKEN_OWNER_TO_RECOUNT"?"Option A and Option B broken: owner to recount.":
           pair?"W4 first low "+wavePrice(lowPx)+" confirmed by owner. Option A or B: owner decides.":
           "W4 retracement levels only; the "+label+" W4 low is unknown. W5 targets after the owner confirms the W4 low."]
+      };
+    }
+    // Owner degree recount 12/03 (backend from 22:44Z): a W3 card of the recount shows only the count ((1), (2)) and the W2
+    // extension for (3); levels at or above the parent cap are flagged. Only when the backend marks the card (recountFromUtc).
+    if(w.stage==="W3_UP_DEVELOPING"&&w.recountFromUtc&&Array.isArray(w.waves)){
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      const mk=n=>String(w.waves.find(x=>x?.wave===n)?.mark||("W"+n));
+      const pc=fin(w.parentCap?.below)?w.parentCap.below:null;
+      const lv=[...(w.levels||[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,
+        label:(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"")),
+        ...(l.aboveParentCap===true?{countBreakZone:true,zoneLabel:"AT/ABOVE THE "+String(w.parentLabel||"PARENT").toUpperCase()+" CAP "+wavePrice(pc)}:{})}));
+      const nearest=livePrice!==null&&lv.length?lv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const title=String(w.levelsLabel||("W2 EXTENSION FOR "+mk(3))).toUpperCase();
+      const own={key:"own",title,levels:lv.map(l=>l===nearest?{...l,nearest:true}:l)};
+      const len=fin(w.w1?.length)?" ("+wavePrice(w.w1.length)+" PTS)":"";
+      return {
+        degree,label,active:true,direction:"UP",badge:alt?(alt.kind==="W3_END"?mk(3)+" DONE?":"COUNT BROKEN?"):mk(3)+" UP",hideLegacyFib:true,
+        subtitle:"Owner degree recount 12/03 — "+mk(2)+" complete, "+mk(3)+" up next, research only",
+        headline:alt?`${degree.toUpperCase()} ${String(alt.alternateLabel||"ALTERNATE PROPOSED").toUpperCase()} — NEEDS OWNER CONFIRM`:
+          (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} ${mk(3)} UP`),
+        fibTitle:own.title,
+        ...(altGroups.length?{fibGroups:[own,...altGroups]}:{}),
+        rows:[
+          {label:"Parent",value:parentOf("MICRO")},
+          {label:"Count",value:mk(1)+" "+at(w.w1?.low)+" → "+at(w.w1?.high)+len+" · "+mk(2)+" "+at(w.w2Low)},
+          {label:"Method",value:title},
+          ...(pc!==null?[{label:"Parent cap",value:String(w.parentCap?.label||("BELOW "+wavePrice(pc))).toUpperCase()}]:[]),
+          {label:"Current",value:mk(3)+" UP NEXT — END HIGH NOT ESTABLISHED"},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:lv,
+        rules:[mk(3)+" extension levels only (owner degree recount 12/03); the "+mk(3)+" high is unknown."]
       };
     }
     if(w.stage==="W3_UP_DEVELOPING"){
