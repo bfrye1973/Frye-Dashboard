@@ -1243,7 +1243,8 @@ export default function Engine22MarketStructureCard({
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const clusters=(Array.isArray(w.targetClusters)?w.targetClusters:[]).filter(c=>Array.isArray(c?.prices)&&c.prices.every(fin))
         .map(c=>c.prices.map(wavePrice).join(" / "));
-      const iw=w.innerWaves&&typeof w.innerWaves==="object"?w.innerWaves:null;
+      // Sentinel #280 M2: while the owner inner anchor is rejected, no engine inner-wave count is shown either.
+      const iw=w.innerWaves&&typeof w.innerWaves==="object"&&w.innerRetrace?.status!=="OWNER_ANCHOR_REJECTED"?w.innerWaves:null;
       const inner=iw?(()=>{
         const endRow=w.w5End&&typeof w.w5End.label==="string"?[{k:"end",tone:w.w5End.status==="BLOCKED"?"warn":null,text:w.w5End.label}]:[];
         if(!Array.isArray(iw.waves)) return {title:"W5 INNER 1-2-3-4-5 — NOT READ ("+String(iw.coverage||"UNAVAILABLE").replace(/_/g," ")+")",

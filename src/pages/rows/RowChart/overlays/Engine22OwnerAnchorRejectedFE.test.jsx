@@ -22,3 +22,13 @@ test("not rejected or absent: no rejection line; absent innerRetrace stays byte-
   expect(ok).toContain("INNER 2 RETRACE OF INNER 1 7318.00 → 7432.00 (OWNER)");
   expect(cardMarkup(submicroW5(),7420)).not.toContain("OWNER ANCHOR REJECTED");
 });
+
+test("M2: rejected -> the W5 INNER 1-2-3-4-5 block is hidden; not rejected -> it stays",()=>{
+  const innerWaves={status:"DEVELOPING",coverage:"FULL",innerCountValid:true,activeInnerWave:3,flags:[],minSwing:11.5,
+    waves:[{wave:1,price:7334,timeAz:"05:30",confirmed:true},{wave:2,price:7315.5,timeAz:"05:50",confirmed:true},null,null,null]};
+  const rej=cardMarkup(submicroW5({innerWaves,innerRetrace:REJ}),7400);
+  expect(rej).not.toContain("W5 INNER 1-2-3-4-5");
+  expect(rej).toContain("OWNER ANCHOR REJECTED — OWNER_INNER1_NOT_ABOVE_AND_AFTER_W4_LOW");
+  const ok=cardMarkup(submicroW5({innerWaves}),7400);
+  expect(ok).toContain("W5 INNER 1-2-3-4-5 — INNER 3 IN PROGRESS");
+});
