@@ -1323,6 +1323,9 @@ export default function Engine22MarketStructureCard({
           {label:"Cap",value:capPx!==null?"BELOW "+wavePrice(capPx)+" — W5 SHORTER THAN W3 (W3 CANNOT BE THE SHORTEST)":"NOT SET"},
           {label:"Kill",value:kill!==null?"10M CLOSE BELOW "+wavePrice(kill)+" → "+String(w.killRule?.alternate||"W4 STILL EXTENDING").toUpperCase():"NOT SET"},
           {label:"Current",value:current},
+          // Hotfix 12/03 (Sentinel #566): an owner inner anchor that failed a check is shown, never replaced by an AUTO count.
+          ...(w.innerRetrace?.status==="OWNER_ANCHOR_REJECTED"?[{label:"Inner",value:"OWNER ANCHOR REJECTED — "+
+            ((Array.isArray(w.innerRetrace.ownerAnchorRejected)?w.innerRetrace.ownerAnchorRejected:[]).map(x=>String(x?.reason||"")).filter(Boolean).join("; ")||"reason not given")}]:[]),
           {label:"Nesting",value:String(w.nesting?.label||"W5 complete = parent wave complete: owner confirms").toUpperCase()},
           ...altRows,
           ...confirmRow,
