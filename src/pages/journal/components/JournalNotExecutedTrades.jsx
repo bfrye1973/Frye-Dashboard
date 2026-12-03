@@ -358,6 +358,20 @@ export default function JournalNotExecutedTrades({ embeddedInPaper = false, jour
 // PAPER win/loss including not-executed trades (owner decision Nov 28, 2026:
 // approved trades that did not execute because of an engine error count in
 // the PAPER win/loss percentage). Executed fills stay separate and labeled.
+/** Closed tracked (Engine 8 error) Strategy 1 PAPER trades as dollars, for the PAPER summary tiles. */
+export function trackedRealizedTotal(rows = [], { todayOnly = false, todayKey = null } = {}) {
+  return (rows || [])
+    .filter((t) => t.status === "CLOSED")
+    .filter((t) => {
+      if (!todayOnly) return true;
+      const legs = Array.isArray(t.legs) ? t.legs : [];
+      const last = legs.map((l) => l.exitTime).filter(Boolean).sort().pop() || t.approvalTime;
+      if (!last || !todayKey) return false;
+      return new Date(last).toLocaleDateString("en-CA", { timeZone: "America/Phoenix" }) === todayKey;
+    })
+    .reduce((s, t) => s + (n(t.realizedDollars) ?? 0), 0);
+}
+
 export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRealized }) {
   const [rows, setRows] = useState([]);
   useEffect(() => {

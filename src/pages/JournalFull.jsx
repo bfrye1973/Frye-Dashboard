@@ -17,7 +17,7 @@ import { Link } from "react-router-dom";
 import JournalPerformanceAnalytics
   from "./journal/components/JournalPerformanceAnalytics.jsx";
 import JournalRealStrategySections from "./journal/components/JournalRealStrategySections.jsx";
-import JournalNotExecutedTrades, { JournalPaperWinLossWithNotExecuted } from "./journal/components/JournalNotExecutedTrades.jsx";
+import JournalNotExecutedTrades, { JournalPaperWinLossWithNotExecuted, trackedRealizedTotal } from "./journal/components/JournalNotExecutedTrades.jsx";
 
 import {
   API_BASE,
@@ -1356,6 +1356,9 @@ export default function JournalFull() {
   --------------------------------------------------------- */
 
   const grossTotal =
+    (modeFilter === "PAPER"
+      ? trackedRealizedTotal(trackedTrades, { todayOnly: timeFilter !== "ALL", todayKey: todayKey() })
+      : 0) +
     timeTrades.reduce(
       (sum, trade) =>
         sum +
@@ -1379,7 +1382,15 @@ export default function JournalFull() {
       0
     );
 
+  // Owner decision (Nov 28 / Dec 2): tracked Strategy 1 PAPER trades (Engine 8
+  // error) count as real PAPER trades, so the PAPER summary tiles include them.
+  const trackedPaperTotal =
+    modeFilter === "PAPER"
+      ? trackedRealizedTotal(trackedTrades, { todayOnly: timeFilter !== "ALL", todayKey: todayKey() })
+      : 0;
+
   const netTotal =
+    trackedPaperTotal +
     timeTrades.reduce(
       (sum, trade) =>
         sum +
