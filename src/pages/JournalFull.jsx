@@ -17,7 +17,7 @@ import { Link } from "react-router-dom";
 import JournalPerformanceAnalytics
   from "./journal/components/JournalPerformanceAnalytics.jsx";
 import JournalRealStrategySections from "./journal/components/JournalRealStrategySections.jsx";
-import JournalNotExecutedTrades, { JournalPaperWinLossWithNotExecuted, trackedRealizedTotal } from "./journal/components/JournalNotExecutedTrades.jsx";
+import JournalNotExecutedTrades, { JournalPaperWinLossWithNotExecuted, trackedRealizedTotal, paperRealizedOnDay } from "./journal/components/JournalNotExecutedTrades.jsx";
 
 import {
   API_BASE,
@@ -1592,7 +1592,9 @@ export default function JournalFull() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        // Not "100vh": public/index.html's anti-100vh sanitizer turns that into
+        // max-height 92vh + overflow hidden, which cut off the bottom of the journal.
+        minHeight: "100dvh",
         width: "100vw",
         background: COLORS.page,
         color: COLORS.text,
@@ -2186,6 +2188,34 @@ export default function JournalFull() {
             />
           </div>
         </section>
+
+        {modeFilter === "PAPER" ? (() => {
+          const today = todayKey();
+          const todayRealized =
+            paperRealizedOnDay(modeTrades, today) +
+            trackedRealizedTotal(trackedTrades, { todayOnly: true, todayKey: today });
+          const todayTotal = todayRealized + (unrealizedTotal || 0);
+          return (
+            <section
+              style={{
+                margin: 12,
+                border: `1px solid ${COLORS.line}`,
+                borderRadius: 8,
+                background: COLORS.panel,
+                display: "grid",
+                gridTemplateColumns: "1.25fr repeat(4, 1fr)",
+              }}
+            >
+              <div style={{ padding: "12px 14px", fontSize: 16, fontWeight: 1000, color: COLORS.blue }}>
+                ▣ TODAY (AZ) — RUNNING TOTAL
+              </div>
+              <SummaryMetric label="REALIZED TODAY" value={fmtMoney(todayRealized)} color={pnlColor(todayRealized)} />
+              <SummaryMetric label="LIVE UNREALIZED" value={fmtMoney(unrealizedTotal)} color={pnlColor(unrealizedTotal)} />
+              <SummaryMetric label="TODAY TOTAL" value={fmtMoney(todayTotal)} color={pnlColor(todayTotal)} />
+              <SummaryMetric label="CONTRACTS OPEN" value={openContracts} />
+            </section>
+          );
+        })() : null}
 
         {/* Seven strategies are the primary REAL control center.
             Preserve the established PAPER view and historical metrics below. */}
