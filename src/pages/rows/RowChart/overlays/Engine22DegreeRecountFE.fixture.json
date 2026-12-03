@@ -1,5 +1,5 @@
 {
- "_note": "Engine 22 backend output (PR pair, owner degree recount 12/03) at 2026-12-03T23:30Z on a synthetic 10m tape: ownerNov29LowerDegree micro / submicro / minute / minor. Research only.",
+ "_note": "Engine 22 backend output (PR pair, owner degree recount 12/03) at 2026-12-03T23:00Z (22:44Z-23:19Z: Submicro (3) from (2) 7394.25) on a synthetic 10m tape. Research only.",
  "schema": "engine22.ownerNov29LowerDegreeResearch.v1",
  "noExecution": true,
  "noPermissionCreated": true,
@@ -242,8 +242,8 @@
   "source": "OWNER_20261203_RECOUNT_MICRO_4_7318",
   "noExecution": true,
   "noPermissionCreated": true,
-  "touchesEvaluatedAt": "2026-12-03T23:30:00.000Z",
-  "w5RulesEvaluatedAt": "2026-12-03T23:30:00.000Z",
+  "touchesEvaluatedAt": "2026-12-03T23:00:00.000Z",
+  "w5RulesEvaluatedAt": "2026-12-03T23:00:00.000Z",
   "transitionState": "CURRENT",
   "transitionId": null,
   "watching": true,
@@ -296,18 +296,14 @@
     "ratio": 0.382,
     "label": "0.382",
     "price": 7437.75,
-    "status": "TOUCHED",
+    "status": "WATCH",
     "provisional": true,
-    "touchEvidenceAvailable": true,
-    "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
     "levelType": "W3_UP_EXTENSION_PROVISIONAL",
     "notWaveEnding": true,
-    "touchedAt": "2026-12-03T23:20:00.000Z",
-    "touchEvidence": {
-     "verified": true,
-     "evidenceClass": "COMPLETED_CANDLE",
-     "rule": "BAR_HIGH_AT_OR_ABOVE_LEVEL"
-    }
+    "touchedAt": null,
+    "touchEvidence": null
    },
    {
     "key": "e500",
@@ -472,11 +468,20 @@
    "below": 7532.75,
    "label": "Micro ⑤ cap below 7532.75: (3) levels at or above it are flagged"
   },
-  "touchesEvaluatedAt": "2026-12-03T23:30:00.000Z",
+  "touchesEvaluatedAt": "2026-12-03T23:00:00.000Z",
   "transitionState": "CURRENT",
   "transitionId": null,
-  "watching": false,
-  "watchStatus": "NO_KILL_RULE_REGISTERED",
+  "watching": true,
+  "watchStatus": "WATCHING",
+  "watchLabel": "KILL RULE ARMED",
+  "armedRules": [
+   {
+    "ruleId": "submicro-3-below-7318-20261203",
+    "rule": "10m close below 7318.00",
+    "alternateType": "COUNT_INVALID",
+    "alternateLabel": "Submicro (2) broke below the (1) start 7318.00: owner recounts"
+   }
+  ],
   "ownerCountStatus": "CURRENT",
   "proposedAlternate": null
  },
