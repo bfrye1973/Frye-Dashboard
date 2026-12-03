@@ -18,8 +18,8 @@ export const COLORS = {
   OWNER_NEG: "rgba(0, 200, 120, 0.12)",
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
   WATCHED: "rgba(192, 132, 252, 1)",
-  ZONE_MID: "rgba(0, 200, 120, 1)", // owner zone top/mid/bottom lines match his green zones
-  WATCH_LINE: "rgba(203, 213, 225, 0.85)",
+  ZONE_MID: "rgba(241, 245, 249, 1)", // white: owner zone top/mid/bottom lines (owner 2026-12-03; bands stay green)
+  WATCH_LINE: "rgba(148, 163, 184, 0.7)", // grey dotted, distinct from white zone lines
   ZONE_FINDER: "rgba(251, 191, 36, 1)",
 };
 
