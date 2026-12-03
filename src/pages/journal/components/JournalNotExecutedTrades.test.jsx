@@ -56,3 +56,23 @@ test("tracked closed trades add up for the PAPER summary tiles", () => {
   expect(trackedRealizedTotal(rows, { todayOnly: true, todayKey: "2026-11-27" })).toBe(902.5);
   expect(trackedRealizedTotal(rows, { todayOnly: true, todayKey: "2026-12-02" })).toBe(0);
 });
+
+test("per-day stats: trading days, avg $ and trades per day since the first trade", () => {
+  const { tradingDaysBetween, buildPerDayStats } = require("./JournalNotExecutedTrades.jsx");
+  expect(tradingDaysBetween("2026-11-25", "2026-12-02")).toBe(6);
+  const s = buildPerDayStats({ entryTimes: ["2026-11-25T15:01:00Z", "2026-12-02T15:26:00Z"], closedPnl: 6738.75, totalTrades: 6, nowIso: "2026-12-03T00:15:00Z" });
+  expect(s.firstDay).toBe("2026-11-25");
+  expect(s.tradingDays).toBe(6);
+  expect(s.avgDollarsPerDay).toBe(1123.13);
+  expect(s.avgTradesPerDay).toBe(1);
+});
+
+test("realized dollars counted by the AZ day of each exit event", () => {
+  const { paperRealizedOnDay } = require("./JournalNotExecutedTrades.jsx");
+  const trades = [{ events: [
+    { eventType: "BLOCK_1_EXIT", ts: "2026-12-02T23:57:14Z", eventRealizedPnL: 271.25 },
+    { eventType: "ENTRY_FILLED", ts: "2026-12-02T15:26:11Z", eventRealizedPnL: null },
+  ] }, { events: [{ eventType: "FINAL_EXIT", ts: "2026-12-01T20:58:36Z", eventRealizedPnL: 312.5 }] }];
+  expect(paperRealizedOnDay(trades, "2026-12-02")).toBe(271.25);
+  expect(paperRealizedOnDay(trades, "2026-12-01")).toBe(312.5);
+});

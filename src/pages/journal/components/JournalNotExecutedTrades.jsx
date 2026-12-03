@@ -372,6 +372,55 @@ export function trackedRealizedTotal(rows = [], { todayOnly = false, todayKey = 
     .reduce((s, t) => s + (n(t.realizedDollars) ?? 0), 0);
 }
 
+/** Realized PAPER dollars from journal exit events that happened on `day` (AZ date). */
+export function paperRealizedOnDay(trades = [], day) {
+  let sum = 0;
+  for (const t of trades || []) {
+    for (const e of t?.events || []) {
+      const v = n(e?.eventRealizedPnL);
+      if (v == null || !e?.ts) continue;
+      if (new Date(e.ts).toLocaleDateString("en-CA", { timeZone: "America/Phoenix" }) === day) sum += v;
+    }
+  }
+  return Math.round(sum * 100) / 100;
+}
+
+const azDay = (iso) => {
+  const t = iso ? new Date(iso) : null;
+  return t && !Number.isNaN(t.getTime()) ? t.toLocaleDateString("en-CA", { timeZone: "America/Phoenix" }) : null;
+};
+
+/** Weekdays (Mon–Fri, AZ dates) from firstDay to lastDay inclusive. */
+export function tradingDaysBetween(firstDay, lastDay) {
+  if (!firstDay || !lastDay || firstDay > lastDay) return 0;
+  let d = new Date(`${firstDay}T12:00:00Z`);
+  const end = new Date(`${lastDay}T12:00:00Z`);
+  let count = 0;
+  while (d <= end) {
+    const wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6) count += 1;
+    d = new Date(d.getTime() + 86400000);
+  }
+  return count;
+}
+
+/**
+ * Since the first Strategy 1 PAPER trade: total trades (closed + open),
+ * trading days (weekdays), average closed $ per day and trades per day.
+ */
+export function buildPerDayStats({ entryTimes = [], closedPnl = 0, totalTrades = 0, nowIso = new Date().toISOString() }) {
+  const days = entryTimes.map(azDay).filter(Boolean).sort();
+  const first = days[0] || null;
+  const tradingDays = tradingDaysBetween(first, azDay(nowIso));
+  return {
+    firstDay: first,
+    totalTrades,
+    tradingDays,
+    avgDollarsPerDay: tradingDays ? Math.round((closedPnl / tradingDays) * 100) / 100 : null,
+    avgTradesPerDay: tradingDays ? Math.round((totalTrades / tradingDays) * 100) / 100 : null,
+  };
+}
+
 export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRealized }) {
   const [rows, setRows] = useState([]);
   useEffect(() => {
@@ -406,6 +455,13 @@ export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRea
   const m = tally(missed);
   const c = tally([...executed, ...missed]);
   const rate = (x) => (x.total ? `${Math.round((x.wins / x.total) * 100)}%` : "—");
+  const s1Paper = paperTrades.filter((t) => !t?.strategyId || t.strategyId === "intraday_scalp@10m");
+  const perDay = buildPerDayStats({
+    entryTimes: [...s1Paper.map((t) => t?.entry?.time || t?.createdAt), ...rows.map((t) => t.approvalTime || t.entryTime)],
+    closedPnl: c.pnl,
+    totalTrades: s1Paper.length + rows.length,
+  });
+  const fmtDay = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : "—");
 
   return (
     <section style={{ margin: 12, border: `1px solid ${COLORS.blueLine}`, borderRadius: 8, background: COLORS.blueSoft }}>
@@ -419,6 +475,12 @@ export function JournalPaperWinLossWithNotExecuted({ paperTrades = [], getNetRea
         <Metric label="FILLED W / L" value={`${e.wins} / ${e.losses}`} />
         <Metric label="TRACKED (ENGINE 8 ERROR) W / L" value={`${m.wins} / ${m.losses}`} tone={COLORS.gold} />
         <Metric label="TRACKED P&L" value={money(m.pnl)} tone={color(m.pnl)} />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", borderTop: `1px solid ${COLORS.line}` }}>
+        <Metric label={`TOTAL TRADES SINCE ${fmtDay(perDay.firstDay).toUpperCase()}`} value={`${perDay.totalTrades}`} />
+        <Metric label="TRADING DAYS (MON–FRI)" value={`${perDay.tradingDays}`} />
+        <Metric label="AVG $ PER DAY (CLOSED)" value={perDay.avgDollarsPerDay == null ? "—" : money(perDay.avgDollarsPerDay)} tone={color(perDay.avgDollarsPerDay ?? 0)} />
+        <Metric label="AVG TRADES PER DAY" value={perDay.avgTradesPerDay == null ? "—" : perDay.avgTradesPerDay.toFixed(2)} />
       </div>
     </section>
   );
