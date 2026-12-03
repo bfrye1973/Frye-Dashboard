@@ -4,6 +4,7 @@ import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
 import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
+import {activeSirens,sirenBannerText,sirenMarkers} from "../../../engine18/liquidity/sirenModel";
 import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
@@ -47,7 +48,7 @@ function pushData(ov,view,selected,opts={}){
   const zoneSpecs=showMap&&showZones&&s?buildZoneSpecs(s,{mode:zoneMode}):[];
   const finderSpecs=showFinder&&s?buildZoneFinderSpecs(s,{mode:finderMode}):[];
   const watchSpecs=showMap&&s?buildWatchLineSpecs(s):[];
-  ov.setData({specs:[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],bands,markers:watched.markers,airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
+  ov.setData({specs:[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],bands,markers:[...watched.markers,...(s?sirenMarkers(s):[])],airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
     profile:showMap&&s?buildProfileSpec(s,{window:profileWindow}):null,
     selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.kind==="ZONE_FINDER"?`F:${selected.id}`:selected.id):null});
 }
@@ -133,6 +134,9 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
         <span style={{color:"#94a3b8"}}> · confirmation only</span>
         {view.status==="LIVE"&&!detailed&&majorSummary(s)?(
           <div data-testid="e18-major-summary" style={{marginTop:2,color:"#e2e8f0",fontWeight:700}}>{majorSummary(s)}</div>):null}
+        {view.status==="LIVE"?activeSirens(s).map(x=>(
+          <div key={x.zoneId} data-testid="e18-siren-banner" style={{marginTop:3,padding:"2px 6px",borderRadius:4,fontWeight:700,
+            color:"#0f172a",background:x.color}}>{sirenBannerText(x)} · confirmation only</div>)):null}
         {view.status==="LIVE"&&s?.currentRead?.line?(
           <div style={{marginTop:2,color:s.currentRead.tone==="WARNING"?"#fbbf24":"#cbd5e1"}}>
             {s.currentRead.tone==="WARNING"?"⚠ ":""}{s.currentRead.line}
