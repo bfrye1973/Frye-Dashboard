@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { TraderViewView } from "./TraderViewPage";
 import live from "./fixtures/live-2026-11-24T0018Z.traderView.v1.json";
+import v7Preview from "./fixtures/preview-engine3v7-live.synthetic.traderView.v1.json";
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const markup = (data, extra = {}) => renderToStaticMarkup(<TraderViewView data={data} {...extra} />);
@@ -166,4 +167,31 @@ test("open trade: TRADE TAKEN headline, trade checklist, STAND DOWN chips", () =
   expect(html).toContain("Trade in progress");
   expect(html).toContain("STAND DOWN");
   expect(html).toContain("Stand down — in trade");
+});
+
+/* ---------- Engine 3 v7 live preview (synthetic contract from backend buildTraderView) ---------- */
+
+test("Engine 3 v7 live: v7 / v8 / v7-gate cards in plain words; old Engine 3 and 4 behind a toggle", () => {
+  const view = markup(v7Preview, { mock: true });
+  expect(view).toContain("Engine 3 v7 (live) · Price reaction");
+  expect(view).toContain("Engine 4 v8 (live) · Volume");
+  expect(view).toContain("Engine 6 · Permission (v7 gate)");
+  expect(view).toContain("Sellers hold the midline (3 10m defenses) — SHORT, grade A, entry OK, waiting for volume.");
+  expect(view).toContain("Sellers&#x27; volume on 1 bar (1.4× normal)");
+  expect(view).toContain("Stand down — Engine 4 not confirmed.");
+  expect(view).toContain("Show old Engine 3 (v5)");
+  expect(view).toContain("Show old Engine 4");
+  expect(view).toContain("Reaction confirms: Engine 3 v7 (SHORT A, entry OK)");
+  expect(view).not.toContain("Timeframe evidence only");
+  expect(view).toContain("Preview: SYNTHETIC preview");
+  // top bar: v7's zone and v7's price
+  expect(view).toMatch(/Active zone<\/div><div class="tv-value tv-mono">7,360.00–7,400.00</);
+  expect(view).toContain('<div class="tv-price tv-mono">7,384.50</div>');
+});
+
+test("v5 contract (v7 off) keeps the original card titles", () => {
+  const view = markup(live);
+  expect(view).toContain("Engine 3 · Price reaction");
+  expect(view).not.toContain("Engine 3 v7 (live)");
+  expect(view).not.toContain("Show old Engine 3");
 });
