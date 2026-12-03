@@ -92,6 +92,9 @@ test("SUBMICRO (2) DOWN — ABC, C IN PROGRESS: one list (retracement 0.236-0.78
   expect(s).toContain("C CONFIRMS (1.272 × A AT 7372.50)");
   expect(s).toContain("C CONFIRMS (1.618 × A AT 7359.00)");
   expect(s).toContain("HARD LIMIT 7318.00");
+  // Sentinel #281: shown once in the (2) group (title only); the strip and the Hard limit row are separate.
+  const grp=s.slice(s.indexOf("(2) RETRACEMENT OF (1)"),s.indexOf("INVALIDATION ZONES"));
+  expect(grp.split("HARD LIMIT 7318.00").length-1).toBe(1);
   expect(s).not.toContain("C DOWN FROM B 7422.50");
   for(const t of ["7392.75","7422.50","EARLY WARNING","7359.00","HARD LIMIT (KILL)","BELOW THE (1) START 7318.00 BREAKS THE COUNT","KILL RULE ARMED"]) expect(s).toContain(t);
   const m=card(up,"MICRO ⑤ UP — ④ COMPLETE AT 7318.00 (OWNER 12/03)");

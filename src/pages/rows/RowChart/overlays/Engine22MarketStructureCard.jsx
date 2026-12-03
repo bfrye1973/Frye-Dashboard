@@ -1658,7 +1658,7 @@ export default function Engine22MarketStructureCard({
       const groups=[
         ...(!std&&cLv.length?[{key:"c",title:String(w.cTargets?.label||"C DOWN TARGETS").toUpperCase(),levels:mark(cLv),...(cInner?{note:cInner}:{})}]:[]),
         {key:"r",title:mk(2)+" RETRACEMENT OF "+mk(1)+" "+wavePrice(w.w1?.low?.price)+" → "+wavePrice(w.w1?.high?.price)+(std?" — ONE LIST"+(hardTxt?" · "+hardTxt.toUpperCase():""):""),levels:mark(rLv),
-          ...(std?{note:[hardTxt,cInner].filter(Boolean).join(" · ")||null}:{})},
+          ...(std&&cInner?{note:cInner}:{})},
         ...(nLv.length?[{key:"n",title:mk(3)+" W2 EXTENSION FROM THE PROPOSED C LOW "+wavePrice(w.next?.cLow)+" (NEEDS OWNER CONFIRM)",levels:nLv}]:[]),
         ...altGroups];
       return {
