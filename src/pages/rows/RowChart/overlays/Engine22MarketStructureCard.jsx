@@ -1274,6 +1274,29 @@ export default function Engine22MarketStructureCard({
         ...(Array.isArray(h?.levels)&&h.levels.length?[{key:"w4r",title:"W4 RETRACEMENT MAP (HISTORY)",levels:byPrice(h.levels),collapsed:true}]:[]),
         ...(Array.isArray(h3?.levels)&&h3.levels.length?[{key:"w3hist",title:"W3 MAP (HISTORY) — EXTENSION",levels:byPrice(h3.levels),collapsed:true}]:[]),
       ];
+      // Owner 12/03 12:20 AZ: W5 inner retrace (inner 2 / inner 4) box — levels, status, zone position, hard limit, pivot
+      // source (OWNER / AUTO), next inner targets. Only when the backend sends innerRetrace (else the card is unchanged).
+      const ir=w.innerRetrace&&typeof w.innerRetrace==="object"&&Array.isArray(w.innerRetrace.levels)?w.innerRetrace:null;
+      const irBox=ir?(()=>{
+        const n=ir.innerWave, src=ir.pivotSource==="OWNER"?"OWNER":"AUTO";
+        const lv=ir.levels.filter(rendered).map(l=>({key:"ir"+l.key,label:(Number.isFinite(Number(l.ratio))?Number(l.ratio).toFixed(3):String(l.label||""))+(src==="AUTO"?" (AUTO)":""),
+          price:l.price,compactStatus:true,
+          ...(l.status==="TOUCHED"||l.status==="BROKEN"?{status:"TOUCHED",touchEvidenceAvailable:true,touchEvidenceType:"ES_10M_COMPLETED_OHLC",touchEvidence:{verified:true}}:{status:"WATCH"}),
+          ...(l.status==="BROKEN"?{priority:"BROKEN · 10M CLOSE THROUGH"}:{})}));
+        const posTxt={ABOVE_ZONE:"above the zone",IN_ZONE:"in the 0.382-0.618 zone",BELOW_ZONE:"below the zone (above the hard limit)",BELOW_HARD_LIMIT:"below the hard limit"};
+        const leg=ir.measuredLeg||{};
+        const tg=Array.isArray(ir.nextTargets?.levels)?ir.nextTargets.levels.filter(rendered):[];
+        const rows=[
+          {k:"st",tone:/HARD_LIMIT/.test(String(ir.status))?"warn":null,text:String(ir.label||ir.status||"").trim()},
+          {k:"pos",text:"Zone "+wavePrice(ir.zone?.from)+"-"+wavePrice(ir.zone?.to)+": "+(ir.zoneTouched?"touched":"not touched")+(ir.zonePosition?" · last close "+(posTxt[ir.zonePosition]||String(ir.zonePosition)):"")},
+          ...(Number.isFinite(ir.hardLimit?.price)?[{k:"hl",tone:ir.hardLimit.brokenAt?"warn":null,text:"Hard limit "+wavePrice(ir.hardLimit.price)+(ir.hardLimit.brokenAt?" — BROKEN (10m close)":"")}]:[]),
+          ...(tg.length?[{k:"tg",text:"Inner "+ir.nextTargets.innerWave+" targets: "+tg.map(t=>Number(t.ratio).toFixed(3)+" "+wavePrice(t.price)).join(" · ")+(tg.some(t=>t.provisional)?" (provisional)":"")}]:[]),
+          {k:"ro",text:"Research only — for the owner and other engines; no Engine 6 permission."}];
+        return {key:"w5ir",kind:"scenarioPair",groups:[{key:"ir",badge:null,levels:lv,
+          title:"INNER "+n+" RETRACE OF INNER "+(n-1)+" "+(leg.from&&leg.to?wavePrice(leg.from.price)+" → "+wavePrice(leg.to.price):"")+" ("+src+")",
+          ...(/HARD_LIMIT_BROKEN/.test(String(ir.status))?{brokenNote:"HARD LIMIT BROKEN — 10m close beyond "+wavePrice(ir.hardLimit?.price)}:{}),
+          inner:{title:"INNER "+n+" — "+String(ir.status||"").replace(/_/g," "),rows}}]};
+      })():null;
       const W=w.w4&&typeof w.w4==="object"?w.w4:null;
       const kill=fin(w.killRule?.price)?w.killRule.price:null;
       const current=alt?"W5 COUNT CHALLENGED — "+String(alt.alternateLabel||"ALTERNATE").toUpperCase():
@@ -1286,7 +1309,7 @@ export default function Engine22MarketStructureCard({
           (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} W5 UP`),
         fibTitle:own.title,
         // One box (with the inner-wave block and notes) via the scenario renderer; history folds below.
-        fibGroups:[{key:"w5box",kind:"scenarioPair",groups:[{...own,badge:null}]},...altGroups,...hist],
+        fibGroups:[{key:"w5box",kind:"scenarioPair",groups:[{...own,badge:null}]},...(irBox?[irBox]:[]),...altGroups,...hist],
         rows:[
           {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
           {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)+(w.w2Low?" · W2 "+at(w.w2Low):"")},
