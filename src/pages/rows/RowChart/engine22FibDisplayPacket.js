@@ -3,7 +3,9 @@
 // The backend authorized selection owns current model identity and price updates.
 const DEGREES = ["primary", "intermediate", "minor", "minute", "micro", "submicro"];
 
-const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316" };
+// W5 UP (owner 12/02): W5 targets, W3-high minimum (truncation line) and cap lines use their own colors.
+const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316", TRUNCATION_LINE: "#facc15", CAP: "#a78bfa" };
+const LINE_KINDS = ["C_TARGET", "HARD_FLOOR", "INVALIDATION", "W5_TARGET", "TRUNCATION_LINE", "CAP"];
 const tickPrice = v => typeof v === "number" && Number.isFinite(v) && v > 0 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-8;
 // Validated read of the Engine 22 Submicro level lines (fails closed: null).
 export function engine22FlatLevelLines(packet) {
@@ -12,10 +14,11 @@ export function engine22FlatLevelLines(packet) {
   const section = packet.degrees?.submicro;
   const lines = Array.isArray(section?.levelLines) ? section.levelLines : [];
   const ok = lines.filter(l => l && l.displayOnly === true && l.noExecution === true && tickPrice(l.price) &&
-    typeof l.label === "string" && l.label && ["C_TARGET", "HARD_FLOOR", "INVALIDATION"].includes(l.kind));
+    typeof l.label === "string" && l.label && LINE_KINDS.includes(l.kind));
   if (!ok.length) return null;
   const model = (section.models || []).find(m => Array.isArray(m?.levelLines) && m.levelLines.length);
   return {
+    ...(ok.some(l => l.kind === "W5_TARGET") ? { activeWave: "W5", direction: "UP" } : {}),
     label: typeof section.levelLinesLabel === "string" ? section.levelLinesLabel : null,
     modelVersion: model?.modelVersion ?? null,
     levels: ok.map(l => ({ ratio: l.label, price: l.price, status: l.status === "TOUCHED" ? "TOUCHED" : "WATCH", kind: l.kind,
@@ -113,7 +116,7 @@ export function normalizeEngine22FibPacket(strategy, scenarioSelections = {}) {
     const flatLines = degree === "submicro" ? engine22FlatLevelLines(strategy?.workingWaveNodes) : null;
     if (flatLines) {
       degrees[degree] = { degree, available: true, sourcePath: "workingWaveNodes.degrees.submicro.levelLines",
-        modelVersion: flatLines.modelVersion, activeWave: "W4", direction: "DOWN", label: flatLines.label, levels: flatLines.levels };
+        modelVersion: flatLines.modelVersion, activeWave: flatLines.activeWave ?? "W4", direction: flatLines.direction ?? "DOWN", label: flatLines.label, levels: flatLines.levels };
       continue;
     }
     degrees[degree] = {
