@@ -241,6 +241,7 @@ export default function IndicatorsToolbar({
   engine18LiquidityMap = false,
   engine18ZoneCards = true,
   engine18ZoneMode = "NEAR",
+  engine18ProfileWindow = "SESSION",
   engine2ZoneFinder = false,
   engine2ZoneFinderMode = "NEAR",
   
@@ -434,6 +435,16 @@ export default function IndicatorsToolbar({
                     try{window.localStorage?.setItem("engine18ZoneCardsV1",on?"on":"off");}catch{}
                     onChange?.({engine18ZoneCards:on});}}/>
                 Zone cards (Zone Watcher)
+              </label>):null}
+              {engine18LiquidityMap?(
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:20}}>
+                Volume profile:
+                <select data-testid="e18-profile-window" value={engine18ProfileWindow} onChange={e=>{const v=e.target.value;
+                    try{window.localStorage?.setItem("engine18ProfileWindowV1",v);}catch{}
+                    onChange?.({engine18ProfileWindow:v});}} style={{fontSize:12}}>
+                  <option value="SESSION">Session (default)</option>
+                  <option value="3D">3-day</option>
+                </select>
               </label>):null}
               {engine18LiquidityMap&&engine18ZoneCards?(
               <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:36}}>

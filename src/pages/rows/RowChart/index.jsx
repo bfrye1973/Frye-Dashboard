@@ -2755,6 +2755,7 @@ export default function RowChart({
      engine18LiquidityMap: (()=>{try{return window.localStorage?.getItem("engine18LiquidityMapV1")==="on";}catch{return false;}})(),
      engine18ZoneCards: (()=>{try{return window.localStorage?.getItem("engine18ZoneCardsV1")!=="off";}catch{return true;}})(),
      engine18ZoneMode: (()=>{try{return window.localStorage?.getItem("engine18ZoneModeV1")==="ALL"?"ALL":"NEAR";}catch{return "NEAR";}})(),
+     engine18ProfileWindow: (()=>{try{return window.localStorage?.getItem("engine18ProfileWindowV1")==="3D"?"3D":"SESSION";}catch{return "SESSION";}})(),
      engine2ZoneFinder: (()=>{try{return window.localStorage?.getItem("engine2ZoneFinderV1")==="on";}catch{return false;}})(),
      engine2ZoneFinderMode: (()=>{try{return window.localStorage?.getItem("engine2ZoneFinderModeV1")==="ALL"?"ALL":"NEAR";}catch{return "NEAR";}})(),
     fibSubminute: false,
@@ -2827,6 +2828,7 @@ export default function RowChart({
     engine18LiquidityMap: state.engine18LiquidityMap,
     engine18ZoneCards: state.engine18ZoneCards,
     engine18ZoneMode: state.engine18ZoneMode,
+    engine18ProfileWindow: state.engine18ProfileWindow,
     engine2ZoneFinder: state.engine2ZoneFinder,
     engine2ZoneFinderMode: state.engine2ZoneFinderMode,
 
@@ -3047,6 +3049,7 @@ export default function RowChart({
             showMap={!!state.engine18LiquidityMap}
             showZones={state.engine18ZoneCards!==false}
             zoneMode={state.engine18ZoneMode==="ALL"?"ALL":"NEAR"}
+            profileWindow={state.engine18ProfileWindow==="3D"?"3D":"SESSION"}
             showFinder={!!state.engine2ZoneFinder}
             finderMode={state.engine2ZoneFinderMode==="ALL"?"ALL":"NEAR"}
           />

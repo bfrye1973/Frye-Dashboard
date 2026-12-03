@@ -19,6 +19,7 @@ export const COLORS = {
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
   WATCHED: "rgba(192, 132, 252, 1)",
   ZONE_MID: "rgba(56, 189, 248, 1)",
+  WATCH_LINE: "rgba(203, 213, 225, 0.85)",
   ZONE_FINDER: "rgba(251, 191, 36, 1)",
 };
 
@@ -102,7 +103,8 @@ export function buildLineSpecs(snapshot) {
       price,
       strength: Number(l.strength) || sources.length,
       width: lineWidthForStrength(Number(l.strength) || sources.length),
-      label: [`${l.side} ${price} · ${sources.map((s) => SHORT_SOURCE[s] || s.toLowerCase()).join(" + ")}${l.state ? ` · ${humanState(l.state)}` : ""}`, ...mapLineNumbers(l)].join(" · "),
+      label: [`${l.side} ${price} · ${sources.map((s) => SHORT_SOURCE[s] || s.toLowerCase()).join(" + ")}${l.state ? ` · ${humanState(l.state)}` : ""}`, ...mapLineNumbers(l)].join(" · ") +
+        (l.priorSession ? " · prior session" : ""),
       ...st,
       level: l,
     });
@@ -270,8 +272,8 @@ export function tierStyle(tier) {
 
 // Session volume profile (snapshot.profile from the live worker, backend PR #468): fixed price bins with
 // buy/sell split, POC, value area and air pockets. Drawn exactly as sent; nothing re-computed here.
-export function buildProfileSpec(snapshot) {
-  const p = snapshot?.profile;
+export function buildProfileSpec(snapshot, { window = "SESSION" } = {}) {
+  const p = window === "3D" ? snapshot?.profile3d : snapshot?.profile;
   const bins = Array.isArray(p?.bins) ? p.bins.filter((b) => Number.isFinite(Number(b?.price)) && Number(b?.volume) >= 0) : [];
   if (!bins.length) return null;
   const maxVol = Math.max(...bins.map((b) => Number(b.volume) || 0));
@@ -285,7 +287,20 @@ export function buildProfileSpec(snapshot) {
     val: Number.isFinite(Number(p.val)) ? Number(p.val) : null,
     airPockets: Array.isArray(p.airPockets) ? p.airPockets.filter((a) => Number.isFinite(Number(a?.lo)) && Number.isFinite(Number(a?.hi))) : [],
     approxShare: Number.isFinite(Number(p.approxShare)) ? Number(p.approxShare) : null,
+    window: window === "3D" ? "3D" : "SESSION",
+    label: window === "3D" ? `${p.sessionsIncluded || 3}-day` : "session",
   };
+}
+
+// WATCH lines (backend Dec 3): nearest owner zone edge below/above price when no drawn line exists on that side.
+// Untested; never proof. Thin dotted grey; click does nothing (no card).
+export function buildWatchLineSpecs(snapshot) {
+  const list = Array.isArray(snapshot?.watchLines) ? snapshot.watchLines : [];
+  return list.filter((w) => Number.isFinite(Number(w?.price))).map((w) => ({
+    id: `WL:${w.price}`, kind: "WATCH_LINE", side: w.side, price: Number(w.price),
+    width: 1, color: COLORS.WATCH_LINE, dash: [2, 4], alpha: 0.9, hidden: false,
+    label: w.label || `WATCH ${w.price} · untested`, level: null,
+  }));
 }
 // Find the profile bin under a price (for hover). Returns null when outside the profile.
 export function profileBinAt(spec, price) {
