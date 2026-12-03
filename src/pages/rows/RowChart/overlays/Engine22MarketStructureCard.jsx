@@ -1205,7 +1205,8 @@ export default function Engine22MarketStructureCard({
       w.watchStatus==="NO_KILL_RULE_REGISTERED"?"NOT WATCHED — NO KILL RULE REGISTERED (OWNER TO ADD)":String(w.watchStatus).replace(/_/g," ")}]:[];
     const altGroups=alt&&Array.isArray(alt.levels)&&alt.levels.length?[{key:"alt",title:"ALTERNATE PROPOSED, NEEDS OWNER CONFIRM — "+
       (alt.kind==="NESTING"?String(alt.activeWave||"NEXT WAVE").toUpperCase()+" LEVELS":alt.kind==="W3_END"?"W4 RETRACEMENT (PROPOSED)":
-        alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING — NEXT LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
+        alt.alternateType==="W2_EXTENDING"?"W2 SUPPORT WATCH LEVELS":alt.alternateType==="W3_EXTENDING"?"W3 EXTENDING — NEXT LEVELS":
+        alt.alternateType==="W4_EXTENDING"?"W4 STILL EXTENDING — C DEEPER LEVELS":"W3 UP TARGETS"),levels:alt.levels}]:[];
     // Owner 2026-12-01 (A11): W3 UP. Any W3 stage uses the W3 layout (review F2), even with incomplete data.
     // Owner-confirmed COUNT_INVALID (follow-up): no W3 targets until the owner marks a recount.
     const ca=w.confirmedAlternate&&typeof w.confirmedAlternate==="object"?w.confirmedAlternate:null;
@@ -1225,6 +1226,83 @@ export default function Engine22MarketStructureCard({
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:[],
         rules:["The owner confirmed this "+label+" count is invalid; nothing is projected until the recount."]
+      };
+    }
+    // W5 UP (owner 12/02 20:49 AZ): owner W4 low -> W5 up developing. W5 targets from the W4 low (nearest to price
+    // highlighted, cluster noted), the W5 inner 1-2-3-4-5 and the W5-end check, minimum (W3 high, truncation flag),
+    // cap, kill rule; the W4 correction and W3 map collapsed as history. Only when the backend sends this stage.
+    if(w.stage==="W5_UP_DEVELOPING"){
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const rendered=l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0;
+      const byPrice=ls=>[...(ls||[])].filter(rendered).sort((a,b)=>b.price-a.price);
+      const basisTxt={W3:"W3",W1:"W1",W1_START_TO_W3_HIGH:"W1 START → W3 HIGH"};
+      const w5Lv=byPrice(w.levels).map(l=>({...l,label:(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||""))+
+        (l.basis?" × "+(basisTxt[l.basis]||String(l.basisLabel||l.basis)):""),compactStatus:true}));
+      const nearest=livePrice!==null&&w5Lv.length?w5Lv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      const clusters=(Array.isArray(w.targetClusters)?w.targetClusters:[]).filter(c=>Array.isArray(c?.prices)&&c.prices.every(fin))
+        .map(c=>c.prices.map(wavePrice).join(" / "));
+      const iw=w.innerWaves&&typeof w.innerWaves==="object"?w.innerWaves:null;
+      const inner=iw?(()=>{
+        const endRow=w.w5End&&typeof w.w5End.label==="string"?[{k:"end",tone:w.w5End.status==="BLOCKED"?"warn":null,text:w.w5End.label}]:[];
+        if(!Array.isArray(iw.waves)) return {title:"W5 INNER 1-2-3-4-5 — NOT READ ("+String(iw.coverage||"UNAVAILABLE").replace(/_/g," ")+")",
+          rows:[{k:"cov",tone:"warn",text:String(iw.coverageNote||"Inner waves not read: bars do not reach the W5 start.")},...endRow]};
+        const pts=iw.waves.filter(x=>x&&fin(x.price)).map(x=>"inner "+x.wave+" "+wavePrice(x.price)+(x.timeAz?" ("+x.timeAz+" AZ)":"")+(x.confirmed===true?"":" — developing"));
+        const flags=(Array.isArray(iw.flags)?iw.flags:[]).map(f=>typeof f==="string"?f:f?.label||f?.code).filter(Boolean);
+        const bad=(Array.isArray(iw.innerCountInvalidReasons)?iw.innerCountInvalidReasons:Array.isArray(iw.reasons)?iw.reasons:[]).map(r=>typeof r==="string"?r:r?.code).filter(Boolean);
+        return {title:"W5 INNER 1-2-3-4-5 — "+(iw.activeInnerWave?"INNER "+iw.activeInnerWave+" IN PROGRESS":String(iw.status||"").replace(/_/g," ")),
+          rows:[{k:"pts",text:pts.length?pts.join(" · "):"inner 1 —"},
+            ...flags.map((f,i)=>({k:"f"+i,tone:"warn",text:String(f).replace(/_/g," ")})),
+            ...(iw.innerCountValid===false?[{k:"inv",tone:"warn",text:"Inner count invalid: "+bad.join(", ").replace(/_/g," ")}]:[]),
+            ...endRow]};
+      })():null;
+      const minPx=fin(w.minimum?.above)?w.minimum.above:null, capPx=fin(w.cap?.below)?w.cap.below:null;
+      const cleared=w.minimum?.status==="CLEARED";
+      const capHit=typeof w.cap?.status==="string"&&w.cap.status.startsWith("REACHED");
+      const note=[clusters.length?"Cluster "+clusters.join(" · "):null,minPx!==null?(cleared?wavePrice(minPx)+" cleared (no truncation)":"Must clear "+wavePrice(minPx)+" (below = possible truncation)"):null,
+        capPx!==null?"Cap below "+wavePrice(capPx):null].filter(Boolean).join(" · ")||null;
+      const own={key:"w5",title:"W5 UP TARGETS FROM W4 LOW "+(fin(w.w4Low?.price)?wavePrice(w.w4Low.price):""),levels:w5Lv.map(l=>l===nearest?{...l,nearest:true}:l),note,
+        ...(capHit?{brokenNote:"CAP REACHED — W5 not shorter than W3: count rule broken, owner recounts"}:{}),...(inner?{inner}:{})};
+      const h=w.w4History&&typeof w.w4History==="object"?w.w4History:null;
+      const hc=h?.scenarios?.w4AbcBuilding?.cTargets?.levels;
+      const h3=h?.w3History&&typeof h.w3History==="object"?h.w3History:null;
+      const hist=[
+        ...(Array.isArray(hc)&&hc.length?[{key:"w4c",title:"W4 "+String(w.w4?.pattern||"CORRECTION").replace(/_/g," ")+" (HISTORY) — C DOWN FIBS",levels:byPrice(hc),collapsed:true}]:[]),
+        ...(Array.isArray(h?.levels)&&h.levels.length?[{key:"w4r",title:"W4 RETRACEMENT MAP (HISTORY)",levels:byPrice(h.levels),collapsed:true}]:[]),
+        ...(Array.isArray(h3?.levels)&&h3.levels.length?[{key:"w3hist",title:"W3 MAP (HISTORY) — EXTENSION",levels:byPrice(h3.levels),collapsed:true}]:[]),
+      ];
+      const W=w.w4&&typeof w.w4==="object"?w.w4:null;
+      const kill=fin(w.killRule?.price)?w.killRule.price:null;
+      const current=alt?"W5 COUNT CHALLENGED — "+String(alt.alternateLabel||"ALTERNATE").toUpperCase():
+        capHit?"W5 REACHED THE CAP "+wavePrice(capPx)+" — OWNER RECOUNTS":
+        cleared?"W5 UP DEVELOPING — ABOVE THE W3 HIGH "+wavePrice(minPx):"W5 UP DEVELOPING — BELOW THE W3 HIGH"+(minPx!==null?" "+wavePrice(minPx):"")+" (POSSIBLE TRUNCATION)";
+      return {
+        degree,label,active:true,direction:"UP",badge:alt?(alt.alternateType==="W4_EXTENDING"?"W4 EXTENDING?":"COUNT BROKEN?"):"W5 UP",hideLegacyFib:true,
+        subtitle:"Owner — W4 complete, W5 up developing, research only",
+        headline:alt?`${degree.toUpperCase()} W5 COUNT CHALLENGED — ALTERNATE PROPOSED, NEEDS OWNER CONFIRM`:
+          (typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} W5 UP`),
+        fibTitle:own.title,
+        // One box (with the inner-wave block and notes) via the scenario renderer; history folds below.
+        fibGroups:[{key:"w5box",kind:"scenarioPair",groups:[{...own,badge:null}]},...altGroups,...hist],
+        rows:[
+          {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
+          {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)+(w.w2Low?" · W2 "+at(w.w2Low):"")},
+          {label:"W3 high",value:w.w3High?at(w.w3High)+(fin(w.w3?.length)?" · W3 "+wavePrice(w.w3.length)+" PTS":""):"N/A"},
+          {label:"W4",value:W?String(W.pattern||"").replace(/_/g," ")+" (HISTORY): A "+wavePrice(W.a?.start)+" → "+wavePrice(W.a?.end)+" · B "+wavePrice(W.b?.price)+
+            " · C → "+wavePrice(W.c?.end)+(typeof W.c?.ratioOfA==="number"?" ("+W.c.ratioOfA.toFixed(2)+" × A)":""):"N/A"},
+          {label:"W4 low",value:w.w4Low?at(w.w4Low)+" — W4 COMPLETE"+ownerTag(w.w4CompletedOwnerDecisionDate):"N/A"},
+          {label:"Minimum",value:minPx!==null?wavePrice(minPx)+" — W5 MUST CLEAR THE W3 HIGH"+(cleared?" (CLEARED)":" (NOT YET: POSSIBLE TRUNCATION)"):"NOT SET"},
+          {label:"Cap",value:capPx!==null?"BELOW "+wavePrice(capPx)+" — W5 SHORTER THAN W3 (W3 CANNOT BE THE SHORTEST)":"NOT SET"},
+          {label:"Kill",value:kill!==null?"10M CLOSE BELOW "+wavePrice(kill)+" → "+String(w.killRule?.alternate||"W4 STILL EXTENDING").toUpperCase():"NOT SET"},
+          {label:"Current",value:current},
+          {label:"Nesting",value:String(w.nesting?.label||"W5 complete = parent wave complete: owner confirms").toUpperCase()},
+          ...altRows,
+          ...confirmRow,
+          ...watchRow,
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:w5Lv,
+        rules:["Owner: W4 complete at "+(fin(w.w4Low?.price)?wavePrice(w.w4Low.price):"the W4 low")+", W5 up. W5 end is proposed to the owner; nothing auto-confirms."]
       };
     }
     // A14 (owner 12/01): an owner W3 high -> W4 DOWN developing. W4 retracement (developing) with the
