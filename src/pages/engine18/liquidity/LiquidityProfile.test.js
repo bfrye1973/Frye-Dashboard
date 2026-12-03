@@ -43,3 +43,24 @@ test("map line shows counted sweeps and pokes from the backend", () => {
 test("watched level shows counted sweeps plus pokes", () => {
   expect(watchedActionParts({ side: "RESISTANCE", sweepCount: 1, pokeCount: 1, sweeps: [] })[0]).toBe("swept 1× (+1 pokes)");
 });
+
+// Dec 3: 3-day profile option, WATCH lines, prior-session label.
+test("profile window: 3-day uses profile3d; session stays default", () => {
+  const { buildProfileSpec } = require("./liquidityIndicatorModel");
+  const snap = { profile: { binPts: 1, poc: 7330, vah: 7340, val: 7320, bins: [{ price: 7330, volume: 5 }] },
+    profile3d: { binPts: 1, poc: 7389, vah: 7424, val: 7361, sessionsIncluded: 3, bins: [{ price: 7389, volume: 9 }] } };
+  expect(buildProfileSpec(snap).poc).toBe(7330);
+  const p3 = buildProfileSpec(snap, { window: "3D" });
+  expect(p3.poc).toBe(7389); expect(p3.label).toBe("3-day");
+});
+test("WATCH lines: thin dotted, labelled untested, no card", () => {
+  const { buildWatchLineSpecs } = require("./liquidityIndicatorModel");
+  const specs = buildWatchLineSpecs({ watchLines: [{ kind: "WATCH", side: "BUY", price: 7205.75, label: "WATCH 7205.75 · zone top · untested" }] });
+  expect(specs).toHaveLength(1); expect(specs[0].label).toBe("WATCH 7205.75 · zone top · untested");
+  expect(specs[0].level).toBeNull(); expect(specs[0].width).toBe(1);
+});
+test("prior-session map line gets a label suffix", () => {
+  const { buildLineSpecs } = require("./liquidityIndicatorModel");
+  const { specs } = buildLineSpecs({ lines: [{ id: "L1", side: "SELL", price: 7400, strength: 2, sources: ["PROVEN", "REFERENCE"], state: "SWEPT_AND_HELD", priorSession: true }] });
+  expect(specs[0].label).toMatch(/prior session$/);
+});
