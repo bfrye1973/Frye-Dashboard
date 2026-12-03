@@ -1251,8 +1251,10 @@ export default function Engine22MarketStructureCard({
         const pts=iw.waves.filter(x=>x&&fin(x.price)).map(x=>"inner "+x.wave+" "+wavePrice(x.price)+(x.timeAz?" ("+x.timeAz+" AZ)":"")+(x.confirmed===true?"":" — developing"));
         const flags=(Array.isArray(iw.flags)?iw.flags:[]).map(f=>typeof f==="string"?f:f?.label||f?.code).filter(Boolean);
         const bad=(Array.isArray(iw.innerCountInvalidReasons)?iw.innerCountInvalidReasons:Array.isArray(iw.reasons)?iw.reasons:[]).map(r=>typeof r==="string"?r:r?.code).filter(Boolean);
+        // Owner 12/02 (Q3): the swing size is the engine default, labelled as such.
+        const swing=typeof iw.minSwing==="number"&&Number.isFinite(iw.minSwing)?[{k:"sw",text:"Swing size "+wavePrice(iw.minSwing)+(typeof iw.minSwingNote==="string"&&iw.minSwingNote?" ("+iw.minSwingNote+")":"")}]:[];
         return {title:"W5 INNER 1-2-3-4-5 — "+(iw.activeInnerWave?"INNER "+iw.activeInnerWave+" IN PROGRESS":String(iw.status||"").replace(/_/g," ")),
-          rows:[{k:"pts",text:pts.length?pts.join(" · "):"inner 1 —"},
+          rows:[{k:"pts",text:pts.length?pts.join(" · "):"inner 1 —"},...swing,
             ...flags.map((f,i)=>({k:"f"+i,tone:"warn",text:String(f).replace(/_/g," ")})),
             ...(iw.innerCountValid===false?[{k:"inv",tone:"warn",text:"Inner count invalid: "+bad.join(", ").replace(/_/g," ")}]:[]),
             ...endRow]};
