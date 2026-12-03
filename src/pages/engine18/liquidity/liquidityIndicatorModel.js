@@ -9,7 +9,7 @@
 // Confirmation only. Never a buy/sell instruction.
 
 export const COLORS = {
-  BUY: "rgba(0, 200, 120, 1)",
+  BUY: "rgba(59, 130, 246, 1)", // blue: owner zones are green (owner 2026-12-03)
   SELL: "rgba(235, 70, 70, 1)",
   LAST_SEEN: "rgba(150, 150, 150, 1)",
   AIR_POCKET: "rgba(255, 255, 255, 0.06)",
@@ -18,7 +18,7 @@ export const COLORS = {
   OWNER_NEG: "rgba(0, 200, 120, 0.12)",
   OWNER_NEG_EDGE: "rgba(0, 200, 120, 0.6)",
   WATCHED: "rgba(192, 132, 252, 1)",
-  ZONE_MID: "rgba(56, 189, 248, 1)",
+  ZONE_MID: "rgba(0, 200, 120, 1)", // owner zone top/mid/bottom lines match his green zones
   WATCH_LINE: "rgba(203, 213, 225, 0.85)",
   ZONE_FINDER: "rgba(251, 191, 36, 1)",
 };
