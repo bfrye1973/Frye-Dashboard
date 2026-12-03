@@ -60,7 +60,32 @@ function verdictClass(state) {
 
 /* ---------- per-card extras (all values straight from the contract) ---------- */
 
+/* Engine 3 v7 / Engine 4 v8 live: the old engine's read, kept for comparison (not used for trades). */
+function OldEngineRead({ old, label }) {
+  if (!old) return null;
+  return (
+    <details className="tv-details">
+      <summary className="tv-btn">{label}</summary>
+      <div className="tv-details-body">
+        <div className="tv-details-note">{old.note}</div>
+        <div className="tv-details-row">
+          <span className="tv-details-key">read</span>
+          <span className="tv-details-val">{old.label || "—"}</span>
+        </div>
+        {old.plainEnglish ? <div className="tv-details-note">{old.plainEnglish}</div> : null}
+        {(old.facts || []).map((f, i) => (
+          <div className="tv-details-row" key={`${f.label}-${i}`}>
+            <span className="tv-details-key">{f.label}</span>
+            <span className="tv-details-val">{humanize(f.value)}</span>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 function ReactionEvidence({ section }) {
+  if (section?.engine3Version === "v7") return <OldEngineRead old={section.oldEngine3} label="Show old Engine 3 (v5)" />;
   const tf = section?.details?.timeframes;
   if (!tf) return null;
   const rows = [
@@ -84,6 +109,7 @@ function ReactionEvidence({ section }) {
 }
 
 function ReactionDetails({ section }) {
+  if (section?.engine3Version === "v7") return <DetailsRows obj={section.details} />;
   const tf = section?.details?.timeframes || {};
   return ["oneMinute", "fiveMinute", "tenMinute"].map((k) =>
     tf[k] ? (
@@ -100,6 +126,7 @@ function ReactionDetails({ section }) {
 
 function ParticipationDetails({ section }) {
   const d = section?.details || {};
+  if (section?.engine4Version === "v8") return <DetailsRows obj={d} />;
   return (
     <>
       {d.shadow ? (
@@ -208,6 +235,7 @@ function CardExtras({ cardKey, section }) {
   if (!section) return null;
   if (cardKey === "reaction") return <ReactionEvidence section={section} />;
   if (cardKey === "marketContext") return <MarketExtras section={section} />;
+  if (cardKey === "participation" && section.engine4Version === "v8") return <OldEngineRead old={section.oldEngine4} label="Show old Engine 4" />;
   return <DisplayWarnings section={section} />;
 }
 
@@ -217,6 +245,14 @@ function CardDetails({ cardKey, section }) {
   if (cardKey === "participation") return <ParticipationDetails section={section} />;
   if (cardKey === "marketContext") return <MarketDetails section={section} />;
   return <DetailsRows obj={section.details} skip={["displayWarnings"]} />;
+}
+
+/* While Engine 3 v7 is live the card titles name the engine version that drives Engine 6. */
+function cardTitle(card, section) {
+  if (card.key === "reaction" && section?.engine3Version === "v7") return "Engine 3 v7 (live) · Price reaction";
+  if (card.key === "participation" && section?.engine4Version === "v8") return "Engine 4 v8 (live) · Volume";
+  if (card.key === "permission" && section?.gate) return "Engine 6 · Permission (v7 gate)";
+  return card.title;
 }
 
 /* ---------- pure view (used by the page and by tests) ---------- */
@@ -239,7 +275,11 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
   const verdict = data.verdict || {};
   const md = data.marketDirection || {};
   const freshness = data.freshness || {};
-  const zone = factValue(sections.location, "Zone");
+  // While Engine 3 v7 is live, the top bar shows the zone v7 reads (the one Engine 6 checks).
+  const az = data.activeZone;
+  const zone = az && az.source && az.source !== "Engine 26" && typeof az.low === "number" && typeof az.high === "number"
+    ? `${fmtPrice(az.low)}–${fmtPrice(az.high)}`
+    : factValue(sections.location, "Zone");
   const mdState = String(md.state || "UNAVAILABLE").toLowerCase();
   const mdText =
     md.state && md.state !== "UNAVAILABLE"
@@ -258,7 +298,11 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
         <div className="tv-banner tv-banner--info">Last refresh failed ({err}). Showing the last good reading.</div>
       ) : null}
       {mock ? (
-        <div className="tv-banner tv-banner--info">Mock mode: showing the saved live sample from {fmtAzTime(data.generatedAt)}, not live data.</div>
+        <div className="tv-banner tv-banner--info">
+          {data._note
+            ? `Preview: ${data._note}`
+            : `Mock mode: showing the saved live sample from ${fmtAzTime(data.generatedAt)}, not live data.`}
+        </div>
       ) : null}
 
       {/* ---------- top bar ---------- */}
@@ -342,7 +386,7 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
         {CARDS.map((c) => (
           <TraderCard
             key={c.key}
-            title={c.title}
+            title={cardTitle(c, sections[c.key])}
             question={c.question}
             section={sections[c.key]}
             forceOpen={allOpen}

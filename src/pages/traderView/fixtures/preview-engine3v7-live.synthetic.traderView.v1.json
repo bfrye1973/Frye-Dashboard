@@ -1,0 +1,685 @@
+{
+  "schema": "traderView.v1",
+  "symbol": "ES",
+  "strategyId": "intraday_scalp@10m",
+  "generatedAt": "2026-11-24T00:19:00.000Z",
+  "price": 7384.5,
+  "freshness": {
+    "status": "LIVE",
+    "snapshotAsOf": "2026-11-24T00:18:44.126Z",
+    "snapshotAgeMs": 15874,
+    "meterAvailable": true,
+    "notes": []
+  },
+  "engine3Source": "v7",
+  "engine3V7Live": {
+    "role": "LIVE",
+    "direction": "SHORT",
+    "grade": "A",
+    "entryOk": "yes",
+    "heldCycles": 3,
+    "reason": "Decision: SHORT A path A (midline hold), held 3 cycles; entry OK",
+    "approved": false,
+    "blockers": [
+      "ENGINE4_V8_NOT_CONFIRMED",
+      "ENGINE4_V7_LIVE_NOT_CONFIRMED"
+    ],
+    "healthWarnings": []
+  },
+  "authority": {
+    "displayOnly": true,
+    "noPermissionCreated": true,
+    "noExecution": true,
+    "finalPermission": "Engine 6"
+  },
+  "verdict": {
+    "state": "NO_TRADE",
+    "label": "NO TRADE — WAITING",
+    "plainEnglish": "Engine 6 (v7 gate): stand down — Engine 4 not confirmed.",
+    "source": "Engine 6"
+  },
+  "position": null,
+  "marketDirection": {
+    "state": "NEUTRAL",
+    "gear": "N",
+    "gearLabel": "Neutral",
+    "masterScore": 58.52,
+    "masterState": "neutral",
+    "weights": {
+      "10m": 0.1,
+      "30m": 0.15,
+      "1h": 0.25,
+      "4h": 0.3,
+      "1d": 0.2
+    },
+    "source": "ES Master meter (/api/v1/futures/market-meter)",
+    "authority": "DISPLAY_ONLY"
+  },
+  "activeZone": {
+    "low": 7360,
+    "high": 7400,
+    "midline": 7380,
+    "source": "Engine 3 v7 (live)"
+  },
+  "rightNow": {
+    "plainEnglish": "Price is inside the 7,360.00–7,400.00 zone (4.50 pts above the midline). Engine 3 v7 (live): Sellers hold the midline (3 10m defenses) — SHORT, grade A, entry OK, waiting for volume. Market direction: Neutral (ES Master 58.52, blended 10m/30m/1H/4H/daily). 10-minute 10/20 EMA are flat on top of each other: no short-term trend. Engine 29 30-minute: DOWN; 10-minute: upside momentum weakening."
+  },
+  "checklistTitle": "What turns this into a trade",
+  "checklist": [
+    {
+      "step": 1,
+      "label": "Zone found (7,360.00–7,400.00)",
+      "done": true,
+      "source": "Engine 26 → Engine 3 v7"
+    },
+    {
+      "step": 2,
+      "label": "Price reaches the zone (or its buffer)",
+      "done": true,
+      "source": "Engine 3 v7"
+    },
+    {
+      "step": 3,
+      "label": "Reaction confirms: Engine 3 v7 (SHORT A, entry OK)",
+      "done": true,
+      "source": "Engine 3 v7"
+    },
+    {
+      "step": 4,
+      "label": "Volume backs it on 2 completed bars: Engine 4 v8",
+      "done": false,
+      "source": "Engine 4 v8"
+    }
+  ],
+  "pipeline": [
+    {
+      "key": "location",
+      "sourceEngine": "Engine 26",
+      "status": "READY"
+    },
+    {
+      "key": "reaction",
+      "sourceEngine": "Engine 3 v7",
+      "status": "READY"
+    },
+    {
+      "key": "participation",
+      "sourceEngine": "Engine 4 v8",
+      "status": "WAITING"
+    },
+    {
+      "key": "permission",
+      "sourceEngine": "Engine 6 (v7 gate)",
+      "status": "BLOCKED"
+    }
+  ],
+  "sections": {
+    "location": {
+      "key": "location",
+      "sourceEngine": "Engine 26",
+      "sourcePath": "strategies.intraday_scalp@10m.engine26LocationCandidate",
+      "status": "READY",
+      "state": "LOCATION_DETECTED",
+      "label": "Zone found",
+      "plainEnglish": "Zone 7,295.75–7,334.50. Price is 50.00 points above it. Engine 3 v7 (live) is reading a different zone: 7,360.00–7,400.00.",
+      "waitingFor": "Price to reach the top edge (7,334.50).",
+      "facts": [
+        {
+          "label": "Zone",
+          "value": "7,295.75–7,334.50"
+        },
+        {
+          "label": "Midline (A++)",
+          "value": "7,315.25"
+        },
+        {
+          "label": "Distance",
+          "value": "50.00 pts above"
+        },
+        {
+          "label": "Grade",
+          "value": "A+++"
+        },
+        {
+          "label": "Engine 26 watching",
+          "value": "SHORT (watch only)"
+        },
+        {
+          "label": "Engine 3 v7 zone",
+          "value": "7,360.00–7,400.00"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:18:50.615Z",
+      "sourceAgeMs": 9385,
+      "details": {
+        "candidateId": "E26C-10a6bd2afbe54dd8736e",
+        "zoneId": "E26Z-73cef29600d453a515b8",
+        "directionState": "SHORT_DIRECTIONAL_CHILD_ACTIVE"
+      },
+      "authority": "DISPLAY_ONLY"
+    },
+    "reaction": {
+      "key": "reaction",
+      "sourceEngine": "Engine 3 v7",
+      "sourcePath": "strategies.intraday_scalp@10m.confluence.context.reaction.engine3V7",
+      "status": "READY",
+      "state": "SHORT",
+      "label": "SHORT · grade A · entry OK",
+      "plainEnglish": "Sellers hold the midline (3 10m defenses) — SHORT, grade A, entry OK, waiting for volume.",
+      "waitingFor": null,
+      "facts": [
+        {
+          "label": "Entry OK",
+          "value": "Yes"
+        },
+        {
+          "label": "Price",
+          "value": "7,384.50"
+        },
+        {
+          "label": "Zone",
+          "value": "7,360.00–7,400.00 · mid 7,380.00"
+        },
+        {
+          "label": "To midline",
+          "value": "4.50 pts above"
+        },
+        {
+          "label": "To zone edge",
+          "value": "15.50 to top · 24.50 to bottom"
+        },
+        {
+          "label": "Midline",
+          "value": "Sellers (3 10m defenses)"
+        },
+        {
+          "label": "Plan (info)",
+          "value": "Entry 7,383.25 · stop 7,418.50 · 1st target 7,340.00"
+        },
+        {
+          "label": "Held",
+          "value": "3 cycles"
+        },
+        {
+          "label": "Path",
+          "value": "Path A — midline hold"
+        },
+        {
+          "label": "Submicro",
+          "value": "Wave C, correction, trend down"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:18:40.000Z",
+      "sourceAgeMs": 20000,
+      "details": {
+        "engine3Source": "v7 (live)",
+        "reason": "Decision: SHORT A path A (midline hold), held 3 cycles; entry OK",
+        "decidedBy": "Decision",
+        "version": null,
+        "revision": null,
+        "bufferSide": "ABOVE",
+        "approachSide": "ABOVE",
+        "priceInZoneOrBand": true,
+        "priceSource": "SNAPSHOT_PRICE",
+        "priceFeedCheck": "OK",
+        "priceNotes": [],
+        "zoneId": "Z-SYN",
+        "visitId": "V-SYN",
+        "subtype": "MIDLINE_HOLD",
+        "entryBlockers": [],
+        "watch": null,
+        "midline": {
+          "holder": "Sellers hold the midline (3 10m defenses)",
+          "bias": {
+            "side": "SELLERS",
+            "direction": "SHORT",
+            "tests": 3
+          },
+          "contested": false,
+          "chop5m": false
+        },
+        "plan": {
+          "entry": 7383.25,
+          "stop": 7418.5,
+          "firstTarget": 7340,
+          "entryRule": "SECOND_CANDLE_CONFIRMED",
+          "text": "Entry 7,383.25 · stop 7,418.50 · 1st target 7,340.00"
+        },
+        "engine22": {
+          "available": true,
+          "wave": "C",
+          "phase": "CORRECTION",
+          "trendDirection": "DOWN"
+        },
+        "warnings": []
+      },
+      "engine3Version": "v7",
+      "v7": {
+        "direction": "SHORT",
+        "grade": "A",
+        "entryOk": true,
+        "heldCycles": 3,
+        "path": "A",
+        "pathLabel": "Path A — midline hold",
+        "siren": null,
+        "midline": {
+          "side": "SELLERS",
+          "text": "Sellers hold the midline (3 10m defenses)",
+          "short": "Sellers (3 10m defenses)"
+        },
+        "price": 7384.5,
+        "zone": {
+          "low": 7360,
+          "high": 7400,
+          "midline": 7380,
+          "band": 6
+        },
+        "bufferSide": "ABOVE",
+        "distances": {
+          "where": "INSIDE",
+          "toMid": 4.5,
+          "midText": "4.50 pts above",
+          "edgeText": "15.50 to top · 24.50 to bottom",
+          "midline": 7380
+        },
+        "plan": {
+          "entry": 7383.25,
+          "stop": 7418.5,
+          "firstTarget": 7340,
+          "entryRule": "SECOND_CANDLE_CONFIRMED",
+          "text": "Entry 7,383.25 · stop 7,418.50 · 1st target 7,340.00"
+        },
+        "priceNotes": [],
+        "entryBlockers": []
+      },
+      "oldEngine3": {
+        "label": "No reaction yet",
+        "plainEnglish": "Engine 3 is watching the authorized negotiated zone and waiting for mature completed 5-minute price reaction evidence.",
+        "facts": [
+          {
+            "label": "Direction",
+            "value": "NEUTRAL"
+          },
+          {
+            "label": "Quality",
+            "value": "MIXED"
+          },
+          {
+            "label": "Readiness",
+            "value": "WAITING_FOR_5M_REACTION"
+          }
+        ],
+        "status": "WAITING",
+        "state": "NEUTRAL",
+        "note": "Engine 3 v5 — no longer used for trades while v7 is live. Shown for comparison only."
+      },
+      "explain": {
+        "officialDirection": "NEUTRAL",
+        "observedControl": {
+          "state": null,
+          "side": null,
+          "confidence": null,
+          "scores": {
+            "buyers": null,
+            "sellers": null,
+            "mixed": null
+          },
+          "diagnosticOnly": true,
+          "evidence": {
+            "buyers": [],
+            "sellers": [],
+            "mixed": []
+          }
+        },
+        "quality": {
+          "value": null,
+          "score": null,
+          "reasons": []
+        },
+        "whyWaiting": "Buyers and sellers are contested; neither side has control yet.",
+        "stillNeeds": "One side taking clear control inside the zone on completed 5-minute price action.",
+        "stateTransition": null,
+        "canonicalSource": null,
+        "sourcePrefix": "strategies.intraday_scalp@10m.confluence.context.reaction.engine3V5",
+        "ruleCodes": [],
+        "checks": [
+          {
+            "label": "Price inside the authorized zone",
+            "done": false,
+            "source": "priceAction.latestZoneCloseRelation"
+          },
+          {
+            "label": "One side has control",
+            "done": false,
+            "source": "priceAction.controlState"
+          },
+          {
+            "label": "Quality GOOD or STRONG",
+            "done": false,
+            "source": "priceAction.quality; rule FRESH_DIRECTION_REQUIRES_GOOD_OR_STRONG_QUALITY"
+          },
+          {
+            "label": "Engine 3 direction set",
+            "done": false,
+            "source": "canonical.canonical.direction"
+          }
+        ],
+        "lastCompleted5m": null,
+        "forming5m": null,
+        "directionHistory": null,
+        "v6Shadow": null
+      },
+      "authority": "DISPLAY_ONLY"
+    },
+    "participation": {
+      "key": "participation",
+      "sourceEngine": "Engine 4 v8",
+      "sourcePath": "strategies.intraday_scalp@10m.confluence.context.volume.engine4V8",
+      "status": "WAITING",
+      "state": "SELLERS_DEVELOPING",
+      "label": "Sellers developing",
+      "plainEnglish": "Sellers' volume on 1 bar (1.4× normal) — waiting for the next completed 5m bar.",
+      "waitingFor": "Two completed 5m bars with heavy volume on Engine 3's side.",
+      "facts": [
+        {
+          "label": "Volume side",
+          "value": "Sellers · developing"
+        },
+        {
+          "label": "Read",
+          "value": "Sellers developing"
+        },
+        {
+          "label": "Bar 1",
+          "value": "5:10 pm sellers 1.4× normal"
+        },
+        {
+          "label": "vs Engine 3",
+          "value": "Waiting (SHORT)"
+        },
+        {
+          "label": "Submicro",
+          "value": "Wave C, correction, wave end at this zone (7,398.25), next: sellers"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:18:40.000Z",
+      "sourceAgeMs": 20000,
+      "details": {
+        "engine4Source": "v8 (live)",
+        "reason": "SELLERS_DEVELOPING: bar 1 ...; waiting for the next completed 5m bar",
+        "state": "SELLERS_DEVELOPING",
+        "read": "SELLERS_DEVELOPING",
+        "readSide": null,
+        "bar1": {
+          "startMs": 1795479000000,
+          "side": "SELLERS",
+          "relVol20": 1.4,
+          "relVolTod": 1.2,
+          "how": "BOTH"
+        },
+        "bar2": null,
+        "namedReads": {},
+        "early": null,
+        "visitId": "V-SYN",
+        "submicroContext": {
+          "available": true,
+          "wave": "C",
+          "phase": "CORRECTION",
+          "waveEndNearZone": true,
+          "waveEndPrice": 7398.25,
+          "expectedNextSide": "SELLERS"
+        },
+        "warnings": []
+      },
+      "engine4Version": "v8",
+      "v8": {
+        "state": "SELLERS_DEVELOPING",
+        "side": null,
+        "developingSide": "SELLERS",
+        "read": "SELLERS_DEVELOPING",
+        "readWords": "Sellers developing",
+        "bar1": {
+          "startMs": 1795479000000,
+          "side": "SELLERS",
+          "relVol20": 1.4,
+          "relVolTod": 1.2,
+          "how": "BOTH"
+        },
+        "bar2": null
+      },
+      "oldEngine4": {
+        "label": "Waiting for volume",
+        "plainEnglish": "Volume is light (0.81× normal on the last completed 5-minute bar). No warning signs.",
+        "facts": [
+          {
+            "label": "Engine 4 state",
+            "value": "UNRESOLVED"
+          },
+          {
+            "label": "Quality",
+            "value": "WEAK"
+          },
+          {
+            "label": "5-min vs normal (shadow)",
+            "value": "0.81×"
+          },
+          {
+            "label": "Warnings",
+            "value": "None"
+          }
+        ],
+        "note": "Old Engine 4 — not used for trades while Engine 3 v7 is live."
+      },
+      "authority": "DISPLAY_ONLY"
+    },
+    "permission": {
+      "key": "permission",
+      "sourceEngine": "Engine 6 (v7 gate)",
+      "sourcePath": "strategies.intraday_scalp@10m.permission.paper (engine3Source v7)",
+      "status": "BLOCKED",
+      "state": "STAND_DOWN",
+      "label": "Stand down",
+      "plainEnglish": "Stand down — Engine 4 not confirmed.",
+      "waitingFor": null,
+      "facts": [
+        {
+          "label": "Decision",
+          "value": "Stand down"
+        },
+        {
+          "label": "Engine 3",
+          "value": "SHORT · A · entry OK"
+        },
+        {
+          "label": "Engine 4",
+          "value": "Not confirmed"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:18:45.761Z",
+      "sourceAgeMs": 14239,
+      "details": {
+        "engine3Source": "v7",
+        "blockersInWords": [
+          "Engine 4 not confirmed [ENGINE4_V8_NOT_CONFIRMED]"
+        ],
+        "blockerCodes": [
+          "ENGINE4_V8_NOT_CONFIRMED",
+          "ENGINE4_V7_LIVE_NOT_CONFIRMED"
+        ],
+        "healthWarnings": [],
+        "gateVersion": null,
+        "v5Diagnostic": null
+      },
+      "gate": {
+        "approved": false,
+        "direction": "SHORT",
+        "blockers": [
+          {
+            "code": "ENGINE4_V8_NOT_CONFIRMED",
+            "text": "Engine 4 not confirmed"
+          }
+        ]
+      },
+      "authority": "DISPLAY_ONLY"
+    },
+    "structure": {
+      "key": "structure",
+      "sourceEngine": "Engine 22",
+      "sourcePath": "strategies.intraday_scalp@10m.engine22WaveStrategy",
+      "status": "INFO",
+      "state": "UNKNOWN",
+      "label": "Wave count unknown",
+      "plainEnglish": "The wave count is context only: an UP candidate is not a LONG signal. Engine 6 decides.",
+      "waitingFor": "Context only. The wave count never creates a trade by itself.",
+      "facts": [
+        {
+          "label": "Micro",
+          "value": "Unknown"
+        },
+        {
+          "label": "Submicro",
+          "value": "Unknown"
+        },
+        {
+          "label": "Count status",
+          "value": "UNKNOWN"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:18:37.653Z",
+      "sourceAgeMs": 22347,
+      "details": {
+        "authorizedWaveContext": {
+          "available": false,
+          "sourcePath": "strategies.intraday_scalp@10m.engine22WaveStrategy.authorizedWorkingStructure"
+        },
+        "researchWaveContext": {
+          "available": false,
+          "sourcePath": "strategies.intraday_scalp@10m.engine22WaveStrategy.currentWavelength.ownerWaveRoadmap"
+        },
+        "reconciliation": {
+          "status": "UNKNOWN",
+          "conflicts": [],
+          "trackedIn": "frye-market-backend#378",
+          "rule": "Research is context only. It never replaces the authorized count and never creates permission."
+        },
+        "focusDegree": "micro",
+        "chartMinutePanel": null,
+        "retiredHeadline": {
+          "text": "POSSIBLE MINOR W5 UP COMPLETE — WATCH PULLBACK ENTRY ZONES",
+          "note": "Older trade-summary headline; not shown as the current count."
+        },
+        "displayWarnings": []
+      },
+      "authority": "DISPLAY_ONLY"
+    },
+    "marketContext": {
+      "key": "marketContext",
+      "sourceEngine": "Engines 25 / 29 + ES Master",
+      "sourcePath": "engine25Context · engine4V2Shadow.engine29Context · futures/market-meter.master",
+      "status": "INFO",
+      "state": "NEUTRAL",
+      "label": "Neutral — no short-term trend",
+      "plainEnglish": "Market direction: Neutral (ES Master 58.52, blended 10m/30m/1H/4H/daily). 10-minute 10/20 EMA are flat on top of each other: no short-term trend. Engine 29 30-minute: DOWN; 10-minute: upside momentum weakening.",
+      "waitingFor": "Context only.",
+      "facts": [
+        {
+          "label": "ES Master",
+          "value": "58.52 · neutral"
+        },
+        {
+          "label": "Market health",
+          "value": "57 · MIXED_BULLISH"
+        },
+        {
+          "label": "10m 10/20 EMA",
+          "value": "Flat (no trend)"
+        },
+        {
+          "label": "Engine 29 30m",
+          "value": "DOWN"
+        }
+      ],
+      "sourceTimestamp": "2026-11-24T00:20:36.344Z",
+      "sourceAgeMs": 0,
+      "details": {
+        "engine25": {
+          "score": 57,
+          "regime": "MIXED_BULLISH",
+          "permissionContext": "A_PLUS_ONLY_INTRADAY_DAMAGE_REQUIRES_RECLAIM",
+          "plainEnglish": "ES is trading below institutional support and the zone is at risk. No normal longs until ES reclaims value and Engine 6 confirms permission. First reclaim level: 7334.5."
+        },
+        "engine29": {
+          "trend": "DOWN",
+          "parentDirection": "FLAT",
+          "live": {
+            "direction": "UP",
+            "state": "UPSIDE_MOMENTUM_WEAKENING",
+            "momentum": "WEAKENING",
+            "contextVsParent": "NO_ACTIVE_PARENT",
+            "persistence20m": true
+          },
+          "squeeze": null,
+          "receipt": {
+            "schema": "engine29.downstreamContext.v1",
+            "timestamp": "2026-11-24T00:18:12.341Z",
+            "receiptAgeMs": 25312
+          }
+        },
+        "ema10m": {
+          "ema10": 7255.51,
+          "ema20": 7257.67,
+          "flat": true,
+          "flatRule": "|EMA10-EMA20| < 0.05% of price (display heuristic)"
+        },
+        "esTrendByTimeframe": {
+          "10m": {
+            "score": 40.59,
+            "state": "bear"
+          },
+          "30m": {
+            "score": 58,
+            "state": "neutral"
+          },
+          "1h": {
+            "score": 56.95,
+            "state": "neutral"
+          },
+          "4h": {
+            "score": 85.06,
+            "state": "bull"
+          },
+          "1d": {
+            "score": 30.01,
+            "state": "bear"
+          }
+        },
+        "esTrendSource": "ES Master meter lights (price/EMA technicals per timeframe) — same inputs as the gear",
+        "marketBreadthByTimeframe": {
+          "10m": {
+            "score": 20,
+            "state": "bear"
+          },
+          "30m": {
+            "score": 51,
+            "state": "neutral"
+          },
+          "1h": {
+            "score": 63.33,
+            "state": "bull"
+          },
+          "4h": {
+            "score": 58,
+            "state": "neutral"
+          },
+          "eod": {
+            "score": 23.1,
+            "state": "bear"
+          }
+        },
+        "marketBreadthSource": "marketMind (whole-market internals: breadth/volume) — what the old Engine 25 panel shows"
+      },
+      "authority": "DISPLAY_ONLY"
+    }
+  },
+  "_note": "SYNTHETIC preview: Engine 3 v7 / Engine 4 v8 / Engine 6 v7-gate values are made up (zone 7360-7400). Not market data."
+}

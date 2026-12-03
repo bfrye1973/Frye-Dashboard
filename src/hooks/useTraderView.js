@@ -5,11 +5,13 @@
 // - Keeps last-good data on a failed refresh; never wipes it
 // - Refreshes when the tab becomes visible
 // - Mock mode (?mock=1 or REACT_APP_TRADER_VIEW_MOCK=1) serves the live sample
+//   (?mock=v7 serves the SYNTHETIC Engine 3 v7 live preview: owner preview of the v7/v8 cards)
 //   fixture from backend PR #374 without any network call.
 // Cards never fetch on their own; they only receive props from this hook.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import liveSample from "../pages/traderView/fixtures/live-2026-11-24T0018Z.traderView.v1.json";
+import v7PreviewSample from "../pages/traderView/fixtures/preview-engine3v7-live.synthetic.traderView.v1.json";
 
 const DEFAULT_POLL_MS = 15000;
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -36,10 +38,21 @@ export const TRADER_VIEW_API_BASE = normalizeApiBase(
 export function isTraderViewMock() {
   if (env("REACT_APP_TRADER_VIEW_MOCK") === "1") return true;
   try {
-    return new URLSearchParams(window.location.search).get("mock") === "1";
+    const m = new URLSearchParams(window.location.search).get("mock");
+    return m === "1" || m === "v7";
   } catch {
     return false;
   }
+}
+
+/** Which saved sample mock mode shows: ?mock=v7 = synthetic Engine 3 v7 live preview. */
+export function traderViewMockSample() {
+  try {
+    if (new URLSearchParams(window.location.search).get("mock") === "v7") return v7PreviewSample;
+  } catch {
+    /* no window */
+  }
+  return liveSample;
 }
 
 async function fetchJson(url, signal) {
@@ -83,7 +96,7 @@ export function useTraderView(
 
   const [state, setState] = useState(() =>
     useMock
-      ? { data: liveSample, err: null, lastFetch: new Date().toISOString(), loading: false, refreshing: false }
+      ? { data: traderViewMockSample(), err: null, lastFetch: new Date().toISOString(), loading: false, refreshing: false }
       : { data: null, err: null, lastFetch: null, loading: true, refreshing: false }
   );
 
