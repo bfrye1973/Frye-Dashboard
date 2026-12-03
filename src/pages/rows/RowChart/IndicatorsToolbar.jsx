@@ -242,6 +242,7 @@ export default function IndicatorsToolbar({
   engine18ZoneCards = true,
   engine18ZoneMode = "NEAR",
   engine18ProfileWindow = "SESSION",
+  engine18DetailedLevels = false,
   engine2ZoneFinder = false,
   engine2ZoneFinderMode = "NEAR",
   
@@ -445,6 +446,14 @@ export default function IndicatorsToolbar({
                   <option value="SESSION">Session (default)</option>
                   <option value="3D">3-day</option>
                 </select>
+              </label>):null}
+              {engine18LiquidityMap?(
+              <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:20}}>
+                <input type="checkbox" data-testid="e18-detailed-levels" checked={!!engine18DetailedLevels}
+                  onChange={e=>{const on=e.target.checked;
+                    try{window.localStorage?.setItem("engine18DetailedLevelsV1",on?"1":"0");}catch{}
+                    onChange?.({engine18DetailedLevels:on});}}/>
+                Show all levels (detailed)
               </label>):null}
               {engine18LiquidityMap&&engine18ZoneCards?(
               <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4,marginLeft:36}}>

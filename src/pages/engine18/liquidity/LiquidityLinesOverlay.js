@@ -26,7 +26,7 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
   let canvas = document.createElement("canvas");
   Object.assign(canvas.style, { position: "absolute", inset: 0, pointerEvents: "none", zIndex: 14 });
   container.appendChild(canvas);
-  let data = { specs: [], airPockets: [], zones: [], markers: [], selectedId: null, profile: null };
+  let data = { specs: [], airPockets: [], zones: [], markers: [], selectedId: null, profile: null, bands: [] };
   let lastPlotW = 0;
   let raf = 0;
 
@@ -76,6 +76,22 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       ctx.fillRect(0, Math.min(yt, yb), plotW, Math.max(1, Math.abs(yb - yt)));
     }
 
+    // MAJOR bands (shaded, bold edges)
+    for (const b of data.bands || []) {
+      const yt = y(b.hi);
+      const yb = y(b.lo);
+      if (yt == null || yb == null) continue;
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(0, Math.min(yt, yb), plotW, Math.max(2, Math.abs(yb - yt)));
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(0, yt); ctx.lineTo(plotW, yt); ctx.moveTo(0, yb); ctx.lineTo(plotW, yb); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
     // Liquidity lines
     ctx.font = FONT;
     const labels = [];
@@ -93,7 +109,7 @@ export default function LiquidityLinesOverlay({ chart, priceSeries, container })
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
-      labels.push({ s, y: yy });
+      if (!s.noLabel) labels.push({ s, y: yy });
     }
     for (const it of layoutLabels(labels)) {
       const { s } = it;

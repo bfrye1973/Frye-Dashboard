@@ -4,7 +4,7 @@ import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
 import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -38,14 +38,16 @@ export function cardLevel(level){
 // opts: showMap (liquidity lines/profile), showZones (owner zone cards), zoneMode NEAR|ALL,
 // showFinder (Zone Finder AI proposals), finderMode NEAR|ALL.
 function pushData(ov,view,selected,opts={}){
-  const {showMap=true,showZones=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR",profileWindow="SESSION"}=opts;
+  const {showMap=true,showZones=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR",profileWindow="SESSION",detailed=false}=opts;
   const s=view?.status==="LIVE"?view.snapshot:null;
-  const {specs}=showMap?buildLineSpecs(s):{specs:[]};
-  const watched=showMap?buildWatchedSpecs(s):{specs:[],markers:[]};
+  const raw=showMap?buildLineSpecs(s):{specs:[]};
+  const {specs,bands}=showMap?applyMajorView(raw.specs,s,{detailed}):{specs:[],bands:[]};
+  const watched0=showMap?buildWatchedSpecs(s):{specs:[],markers:[]};
+  const watched=detailed?watched0:{...watched0,specs:watched0.specs.map(w=>({...w,hoverLabel:w.label,label:shortWatchedLabel(w)}))};
   const zoneSpecs=showMap&&showZones&&s?buildZoneSpecs(s,{mode:zoneMode}):[];
   const finderSpecs=showFinder&&s?buildZoneFinderSpecs(s,{mode:finderMode}):[];
   const watchSpecs=showMap&&s?buildWatchLineSpecs(s):[];
-  ov.setData({specs:[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],markers:watched.markers,airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
+  ov.setData({specs:[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],bands,markers:watched.markers,airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
     profile:showMap&&s?buildProfileSpec(s,{window:profileWindow}):null,
     selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.kind==="ZONE_FINDER"?`F:${selected.id}`:selected.id):null});
 }
@@ -53,14 +55,14 @@ const BADGE_COLORS={LIVE:"#34d399",STALE:"#fbbf24",WARMING_UP:"#93c5fd",DISCONNE
 const BADGE_TEXT={LIVE:"Live",STALE:"Stale",WARMING_UP:"Warming up",DISCONNECTED:"Disconnected"};
 
 export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeries,url=ENGINE18_LIVE_URL,fetchImpl,showZones=true,
-  showMap=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR",profileWindow="SESSION"}){
+  showMap=true,zoneMode="NEAR",showFinder=false,finderMode="NEAR",profileWindow="SESSION",detailed=false}){
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
   const selRef=useRef(selected);selRef.current=selected;
-  const opts={showMap,showZones,zoneMode,showFinder,finderMode,profileWindow};
+  const opts={showMap,showZones,zoneMode,showFinder,finderMode,profileWindow,detailed};
   const optsRef=useRef(opts);optsRef.current=opts;
 
   // Poll the read-only endpoint while visible.
@@ -100,7 +102,10 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
     const onMove=e=>{
       const rect=host.getBoundingClientRect();
       const bin=ov.profileHitTest?.(e.clientX-rect.left,e.clientY-rect.top);
-      setHover(bin?{bin,x:e.clientX-rect.left,y:e.clientY-rect.top}:null);
+      if(bin){setHover({bin,x:e.clientX-rect.left,y:e.clientY-rect.top});return;}
+      const hit=ov.hitTest?.(e.clientY-rect.top,5);
+      const txt=hit?.hoverLabel||null;
+      setHover(txt?{text:txt,x:e.clientX-rect.left,y:e.clientY-rect.top}:null);
     };
     const onLeave=()=>setHover(null);
     host.addEventListener("mousemove",onMove);host.addEventListener("mouseleave",onLeave);
@@ -111,7 +116,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
   // Push data to the canvas. Stale or disconnected -> no lines (fail closed).
   useEffect(()=>{
     const ov=overlayRef.current;if(ov)pushData(ov,view,selected,optsRef.current);
-  },[view,selected,showMap,showZones,zoneMode,showFinder,finderMode,profileWindow]);
+  },[view,selected,showMap,showZones,zoneMode,showFinder,finderMode,profileWindow,detailed]);
 
   if(!visible)return null;
   const s=view.snapshot;
@@ -126,6 +131,8 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
           color:"#e2e8f0",background:"rgba(15,23,42,0.88)",border:`1px solid ${color}`,maxWidth:420}}>
         <span style={{color,fontWeight:700}}>● Engine 18 Liquidity · {BADGE_TEXT[view.status]||view.status}</span>
         <span style={{color:"#94a3b8"}}> · confirmation only</span>
+        {view.status==="LIVE"&&!detailed&&majorSummary(s)?(
+          <div data-testid="e18-major-summary" style={{marginTop:2,color:"#e2e8f0",fontWeight:700}}>{majorSummary(s)}</div>):null}
         {view.status==="LIVE"&&s?.currentRead?.line?(
           <div style={{marginTop:2,color:s.currentRead.tone==="WARNING"?"#fbbf24":"#cbd5e1"}}>
             {s.currentRead.tone==="WARNING"?"⚠ ":""}{s.currentRead.line}
@@ -141,7 +148,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
       {hover?(
         <div data-testid="e18-profile-hover" style={{position:"absolute",left:Math.max(0,hover.x-190),top:Math.max(0,hover.y-44),zIndex:96,
           padding:"4px 8px",fontSize:12,borderRadius:6,color:"#e2e8f0",background:"rgba(15,23,42,0.92)",border:"1px solid #475569",pointerEvents:"none"}}>
-          <b>{hover.bin.price}</b> · vol {fmtK(hover.bin.volume)} · buy {fmtK(hover.bin.buy)} / sell {fmtK(hover.bin.sell)}
+          {hover.bin?<><b>{hover.bin.price}</b> · vol {fmtK(hover.bin.volume)} · buy {fmtK(hover.bin.buy)} / sell {fmtK(hover.bin.sell)}</>:hover.text}
         </div>):null}
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
