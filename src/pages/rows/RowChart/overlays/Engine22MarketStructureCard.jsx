@@ -1294,6 +1294,8 @@ export default function Engine22MarketStructureCard({
           {label:"W4",value:W?String(W.pattern||"").replace(/_/g," ")+" (HISTORY): A "+wavePrice(W.a?.start)+" → "+wavePrice(W.a?.end)+" · B "+wavePrice(W.b?.price)+
             " · C → "+wavePrice(W.c?.end)+(typeof W.c?.ratioOfA==="number"?" ("+W.c.ratioOfA.toFixed(2)+" × A)":""):"N/A"},
           {label:"W4 low",value:w.w4Low?at(w.w4Low)+" — W4 COMPLETE"+ownerTag(w.w4CompletedOwnerDecisionDate):"N/A"},
+          // Owner recount 12/03: a DIAGONAL (W4 overlapped W1; owner kept the 5-wave label).
+          ...(w.waveStructure==="DIAGONAL"?[{label:"Structure",value:String(w.diagonalNote||"DIAGONAL — W4 overlaps W1").toUpperCase()}]:[]),
           {label:"Minimum",value:minPx!==null?wavePrice(minPx)+" — W5 MUST CLEAR THE W3 HIGH"+(cleared?" (CLEARED)":" (NOT YET: POSSIBLE TRUNCATION)"):"NOT SET"},
           {label:"Cap",value:capPx!==null?"BELOW "+wavePrice(capPx)+" — W5 SHORTER THAN W3 (W3 CANNOT BE THE SHORTEST)":"NOT SET"},
           {label:"Kill",value:kill!==null?"10M CLOSE BELOW "+wavePrice(kill)+" → "+String(w.killRule?.alternate||"W4 STILL EXTENDING").toUpperCase():"NOT SET"},

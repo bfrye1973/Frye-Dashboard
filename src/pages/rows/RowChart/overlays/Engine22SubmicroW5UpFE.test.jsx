@@ -84,3 +84,24 @@ test("chart lines: W5 targets, truncation line and cap from workingWaveNodes; W4
   const flat=engine22FlatLevelLines({...packet,degrees:{submicro:{models:[],levelLines:[line("c1000","C_TARGET","W4 expanded flat — C down 1.000",7390.5)]}}});
   expect(flat.activeWave).toBeUndefined();
 });
+
+test("owner recount 12/03: DIAGONAL card — W4 low 7318.00, C 2.52 × A, W3 high cleared, kill 7315.50 with no floor",()=>{
+  const lv2=(key,ratio,price,basis)=>lv(key,ratio,price,basis);
+  const v=cardMarkup(submicroW5({headline:"SUBMICRO W5 UP — W4 COMPLETE AT 7318.00 (OWNER 12/03) — DIAGONAL",
+    waveStructure:"DIAGONAL",diagonalNote:"Owner keeps the 5-wave label: DIAGONAL, W4 overlaps W1 (W1-overlap rule does not apply; W4 stays above the W2 low 7223.50)",
+    w4Low:{price:7318,dateAz:"2026-12-03",timeAz:"05:15"},w4CompletedOwnerDecisionDate:"2026-12-03",
+    w4:{pattern:"EXPANDED_FLAT",a:{start:7428.25,end:7380.5,length:47.75},b:{price:7438.25},c:{start:7438.25,end:7318,length:120.25,ratioOfA:2.52}},
+    levels:[lv2("w3e0382",.382,7396.25,"W3"),lv2("w3e0500",.5,7420.5,"W3"),lv2("w3e0618",.618,7444.5,"W3"),lv2("w1e0382",.382,7446,"W1"),
+      lv2("w3e0786",.786,7479,"W3"),lv2("w13e0382",.382,7479.5,"W1_START_TO_W3_HIGH"),lv2("w1e0500",.5,7485.75,"W1")],
+    targetClusters:[{prices:[7444.5,7446]},{prices:[7479,7479.5]}],
+    minimum:{above:7428.25,status:"CLEARED",clearedBy:{source:"OWNER_RECORDED_FEED",high:7432.25,close:7429}},truncationFlag:{active:false},
+    cap:{below:7522.75,status:"OK"},killRule:{rule:"10m close below 7315.50",price:7315.5,alternate:"C still extending: no floor, owner recounts"},hardFloor:null,
+    armedRules:[{rule:"10m close below 7315.50",alternateType:"W4_EXTENDING",alternateLabel:"C still extending below 7315.50: no floor, owner recounts"}]}),7400);
+  const up=v.toUpperCase();
+  for(const t of ["SUBMICRO W5 UP — W4 COMPLETE AT 7318.00 (OWNER 12/03) — DIAGONAL","7318.00 (12/03 05:15 AZ) — W4 COMPLETE (OWNER 12/03)",
+    "C → 7318.00 (2.52 × A)","DIAGONAL, W4 OVERLAPS W1","7428.25 — W5 MUST CLEAR THE W3 HIGH (CLEARED)","BELOW 7522.75",
+    "10M CLOSE BELOW 7315.50 → C STILL EXTENDING: NO FLOOR, OWNER RECOUNTS","W5 UP DEVELOPING — ABOVE THE W3 HIGH 7428.25"]) expect(up).toContain(t);
+  expect(v).toContain("Cluster 7444.50 / 7446.00 · 7479.00 / 7479.50");
+  for(const p of ["7396.25","7420.50","7444.50","7446.00","7479.00","7479.50","7485.75"]) expect(v).toContain(p);
+  expect(up).not.toContain("FLOOR 7340.50");
+});
