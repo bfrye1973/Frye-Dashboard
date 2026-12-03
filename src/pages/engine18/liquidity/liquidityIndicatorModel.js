@@ -379,7 +379,7 @@ export function buildZoneFinderSpecs(snapshot, { mode = "NEAR" } = {}) {
 // snapshot.majorLevels only (no client-side invention). Major levels get a short pill label and a band;
 // other qualifying map lines become thin grey lines without text (hover/click for detail); broken levels are
 // hidden. detailed=true returns the specs unchanged (old view).
-export const MAJOR_COLORS = { ABOVE: "#ef4444", BELOW: "#22c55e", MINOR: "#94a3b8" };
+export const MAJOR_COLORS = { ABOVE: "#ef4444", BELOW: "#3b82f6", MINOR: "#94a3b8" }; // BELOW blue: owner zones are green
 export function applyMajorView(specs, snapshot, { detailed = false } = {}) {
   const ml = snapshot?.majorLevels;
   if (detailed || !ml || ml.error) return { specs, bands: [] };
