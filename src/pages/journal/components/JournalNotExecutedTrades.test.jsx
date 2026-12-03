@@ -43,3 +43,16 @@ test("actual points = best per-contract move; total = all contracts", () => {
   expect(actualPoints(filledStrategy1Trades([filled])[0])).toBe(69);
   expect(actualPoints({ legs: [] })).toBe(null);
 });
+
+test("tracked closed trades add up for the PAPER summary tiles", () => {
+  const { trackedRealizedTotal } = require("./JournalNotExecutedTrades.jsx");
+  const rows = [
+    { status: "CLOSED", realizedDollars: 2177.5, legs: [{ exitTime: "2026-11-25T18:20:00Z" }] },
+    { status: "CLOSED", realizedDollars: 2015, legs: [{ exitTime: "2026-11-27T03:50:00Z" }] },
+    { status: "CLOSED", realizedDollars: 902.5, legs: [{ exitTime: "2026-11-27T18:00:00Z" }] },
+    { status: "OPEN", realizedDollars: 100 },
+  ];
+  expect(trackedRealizedTotal(rows)).toBe(5095);
+  expect(trackedRealizedTotal(rows, { todayOnly: true, todayKey: "2026-11-27" })).toBe(902.5);
+  expect(trackedRealizedTotal(rows, { todayOnly: true, todayKey: "2026-12-02" })).toBe(0);
+});
