@@ -1,0 +1,902 @@
+{
+ "_note": "Engine 22 backend output at 2026-12-03T23:40Z (owner 16:19 AZ: Submicro (2) zigzag ABC; owner one-list standard 16:29 AZ) on a synthetic 10m tape. Research only.",
+ "schema": "engine22.ownerNov29LowerDegreeResearch.v1",
+ "noExecution": true,
+ "noPermissionCreated": true,
+ "micro": {
+  "degree": "micro",
+  "activeWave": "W5",
+  "direction": "UP",
+  "stage": "W5_UP_END_ZONE",
+  "headline": "MICRO ⑤ UP — ④ COMPLETE AT 7318.00 (OWNER 12/03)",
+  "parentDegree": "minute",
+  "parentWave": "W3",
+  "parentLabel": "Minute (iii)",
+  "parentConfirmed": true,
+  "w1": {
+   "low": {
+    "price": 6982.75,
+    "dateAz": "2026-11-25",
+    "timeAz": "07:30",
+    "note": "MINUTE (ii) LOW"
+   },
+   "high": {
+    "price": 7340.5,
+    "dateAz": "2026-11-27",
+    "timeAz": "01:50"
+   },
+   "length": 357.75
+  },
+  "w2Low": {
+   "price": 7223.5,
+   "dateAz": "2026-11-27",
+   "timeAz": "08:00"
+  },
+  "w2CompletionConfirmed": true,
+  "w3High": {
+   "price": 7438.25,
+   "dateAz": "2026-12-02",
+   "timeAz": "06:30"
+  },
+  "w3CompletionConfirmed": true,
+  "w3": {
+   "origin": 7223.5,
+   "high": 7438.25,
+   "length": 214.75,
+   "w1Length": 357.75
+  },
+  "w4Low": {
+   "price": 7318,
+   "dateAz": "2026-12-03",
+   "timeAz": "05:15",
+   "ownerDecisionDate": "2026-12-03",
+   "ownerPointOnly": true
+  },
+  "w4CompletionConfirmed": true,
+  "waves": [
+   {
+    "wave": 1,
+    "mark": "①",
+    "from": {
+     "price": 6982.75
+    },
+    "to": {
+     "price": 7340.5,
+     "dateAz": "2026-11-27",
+     "timeAz": "01:50"
+    },
+    "length": 357.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 2,
+    "mark": "②",
+    "from": {
+     "price": 7340.5
+    },
+    "to": {
+     "price": 7223.5,
+     "dateAz": "2026-11-27",
+     "timeAz": "08:00"
+    },
+    "length": 117,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 3,
+    "mark": "③",
+    "from": {
+     "price": 7223.5
+    },
+    "to": {
+     "price": 7438.25,
+     "dateAz": "2026-12-02",
+     "timeAz": "06:30"
+    },
+    "length": 214.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 4,
+    "mark": "④",
+    "from": {
+     "price": 7438.25
+    },
+    "to": {
+     "price": 7318,
+     "dateAz": "2026-12-03",
+     "timeAz": "05:15"
+    },
+    "length": 120.25,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 5,
+    "mark": "⑤",
+    "from": {
+     "price": 7318
+    },
+    "to": null,
+    "length": null,
+    "status": "IN_PROGRESS"
+   }
+  ],
+  "overlap": {
+   "w1High": 7340.5,
+   "label": "④ dipped below the ① high 7340.50 (overlap): the owner keeps the count"
+  },
+  "fibMethod": "W5_END_W4_LOW_PLUS_LEG_LENGTH_TIMES_RATIO",
+  "fibSource": "engine22.microW2W3TransitionFibs.v1",
+  "levels": [
+   {
+    "key": "w3e0618",
+    "ratio": 0.618,
+    "label": "0.618",
+    "price": 7450.75,
+    "basis": "W3",
+    "basisLabel": "③",
+    "basisLength": 214.75,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W5_END_ZONE_FROM_W4_LOW",
+    "notWaveEnding": true,
+    "touchedAt": null,
+    "touchEvidence": null
+   },
+   {
+    "key": "w3e1000",
+    "ratio": 1,
+    "label": "1.000",
+    "price": 7532.75,
+    "basis": "W3",
+    "basisLabel": "③",
+    "basisLength": 214.75,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W5_END_ZONE_FROM_W4_LOW",
+    "notWaveEnding": true,
+    "capLevel": true,
+    "capFlag": "AT_CAP",
+    "capLabel": "= the cap 7532.75 (⑤ must stay below)",
+    "touchedAt": null,
+    "touchEvidence": null
+   },
+   {
+    "key": "w1e0618",
+    "ratio": 0.618,
+    "label": "0.618",
+    "price": 7539,
+    "basis": "W1",
+    "basisLabel": "①",
+    "basisLength": 357.75,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W5_END_ZONE_FROM_W4_LOW",
+    "notWaveEnding": true,
+    "aboveCap": true,
+    "capFlag": "ABOVE_CAP",
+    "capLabel": "above the cap 7532.75: out of reach while the count holds",
+    "touchedAt": null,
+    "touchEvidence": null
+   }
+  ],
+  "endZone": {
+   "title": "WHERE MICRO ⑤ ENDS",
+   "levelKeys": [
+    "w3e0618",
+    "w3e1000",
+    "w1e0618"
+   ],
+   "bound": {
+    "low": 7508.25,
+    "high": 7532.75,
+    "lowSource": "Submicro (3) 1.000 as built from (2) 7394.25",
+    "highSource": "Micro ⑤ cap (below)",
+    "asBuilt": true,
+    "label": "Likely end zone (as built from Submicro (2) 7394.25): Submicro (3) 1.000 7508.25 up to the cap 7532.75 (below)"
+   },
+   "label": "⑤ from ④ 7318.00: ③ x 0.618 / 1.000 (cap) and ① x 0.618",
+   "remeasure": {
+    "status": "PENDING_SUBMICRO_W3",
+    "label": "Re-measured once Submicro (3) starts (Submicro (2) is an ABC, C in progress; owner 12/03 16:19 AZ)"
+   }
+  },
+  "cap": {
+   "below": 7532.75,
+   "rule": "W5_SHORTER_THAN_W3",
+   "status": "OK",
+   "label": "⑤ shorter than ③ 214.75 (③ shorter than ① 357.75): below 7532.75"
+  },
+  "w5MaxLength": 214.75,
+  "ruleNote": "③ (214.75) is shorter than ① (357.75), so ⑤ must be shorter than ③: below 7532.75",
+  "killRule": {
+   "rule": "10m close below 7315.50",
+   "price": 7315.5,
+   "alternate": "Micro ④ still extending: owner recounts",
+   "armedFromUtc": "2026-12-03T22:44:00Z"
+  },
+  "structuralReference": 7315.5,
+  "structuralReferenceLabel": "④ feed low 7315.50 (under the owner ④ 7318.00): Micro ⑤ count invalid on a 10m close below",
+  "earlyWarning": null,
+  "earlyWarningLabel": null,
+  "innerDegree": {
+   "degree": "submicro",
+   "label": "Micro ⑤ = Submicro (1)-(5) from 7318.00"
+  },
+  "nesting": {
+   "parentLabel": "Minute (iii)",
+   "status": "WAITING_FOR_W5_END",
+   "label": "Micro ⑤ end = Minute (iii) end: proposed to the owner only, never auto-confirmed"
+  },
+  "next": {
+   "status": "AWAITING_W5_END",
+   "label": "Micro ⑤ end -> Minute (iii) complete (owner confirms)",
+   "levels": []
+  },
+  "completionConfirmed": false,
+  "publishFromUtc": "2026-12-03T22:44:00Z",
+  "supersedes": {
+   "stage": "W4_DOWN_DEVELOPING"
+  },
+  "source": "OWNER_20261203_RECOUNT_MICRO_4_7318",
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "touchesEvaluatedAt": "2026-12-03T23:40:00.000Z",
+  "w5RulesEvaluatedAt": "2026-12-03T23:40:00.000Z",
+  "transitionState": "CURRENT",
+  "transitionId": null,
+  "watching": true,
+  "watchStatus": "WATCHING",
+  "watchLabel": "KILL RULE ARMED",
+  "armedRules": [
+   {
+    "ruleId": "micro-w5-below-7315-50-20261203",
+    "rule": "10m close below 7315.50",
+    "alternateType": "W4_EXTENDING",
+    "alternateLabel": "Micro ④ still extending below 7315.50: owner recounts"
+   }
+  ],
+  "ownerCountStatus": "CURRENT",
+  "proposedAlternate": null
+ },
+ "submicro": {
+  "degree": "submicro",
+  "activeWave": "W2",
+  "direction": "DOWN",
+  "stage": "W2_DOWN_DEVELOPING_NOT_COMPLETE",
+  "headline": "SUBMICRO (2) DOWN — ABC, C IN PROGRESS",
+  "parentDegree": "micro",
+  "parentWave": "W5",
+  "parentLabel": "Micro ⑤",
+  "parentConfirmed": true,
+  "w1": {
+   "low": {
+    "price": 7318,
+    "dateAz": "2026-12-03",
+    "timeAz": "05:15"
+   },
+   "high": {
+    "price": 7432,
+    "dateAz": "2026-12-03",
+    "timeAz": "11:00"
+   },
+   "length": 114
+  },
+  "w2Low": null,
+  "w2CompletionConfirmed": false,
+  "w2ALow": {
+   "price": 7392.75,
+   "dateAz": "2026-12-03",
+   "timeAz": "12:30",
+   "ownerValue": true,
+   "publishFromUtc": "2026-12-03T23:19:00Z"
+  },
+  "w2BHigh": {
+   "price": 7422.5,
+   "dateAz": "2026-12-03",
+   "timeAz": "14:00",
+   "ownerValue": true,
+   "correctionType": "ZIGZAG",
+   "percentOfA": 76,
+   "publishFromUtc": "2026-12-03T23:19:00Z"
+  },
+  "w2Pattern": "ZIGZAG",
+  "waves": [
+   {
+    "wave": 1,
+    "mark": "(1)",
+    "from": {
+     "price": 7318,
+     "dateAz": "2026-12-03",
+     "timeAz": "05:15"
+    },
+    "to": {
+     "price": 7432,
+     "dateAz": "2026-12-03",
+     "timeAz": "11:00"
+    },
+    "length": 114,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 2,
+    "mark": "(2)",
+    "from": {
+     "price": 7432
+    },
+    "to": null,
+    "length": null,
+    "status": "IN_PROGRESS"
+   }
+  ],
+  "abc": {
+   "a": {
+    "start": 7432,
+    "end": 7392.75,
+    "length": 39.25
+   },
+   "b": {
+    "price": 7422.5,
+    "percentOfA": 76
+   },
+   "c": {
+    "status": "IN_PROGRESS"
+   },
+   "label": "(2) zigzag: A 7432.00 -> 7392.75 (39.25), B 7422.50, C down"
+  },
+  "fibMethod": "W2_DOWN_W1_HIGH_MINUS_W1_LENGTH_TIMES_RATIO",
+  "fibSource": "engine22.microW2W3TransitionFibs.v1",
+  "levels": [
+   {
+    "key": "r236",
+    "ratio": 0.236,
+    "label": "0.236",
+    "price": 7405,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": true,
+    "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+    "levelType": "CORRECTION_RETRACEMENT_OF_PRIOR_IMPULSE",
+    "notWaveEnding": true,
+    "cConfirms": null,
+    "touchedAt": "2026-12-03T19:20:00.000Z",
+    "touchEvidence": {
+     "verified": true,
+     "evidenceClass": "COMPLETED_CANDLE",
+     "rule": "BAR_LOW_AT_OR_BELOW_LEVEL"
+    }
+   },
+   {
+    "key": "r382",
+    "ratio": 0.382,
+    "label": "0.382",
+    "price": 7388.5,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "CORRECTION_RETRACEMENT_OF_PRIOR_IMPULSE",
+    "notWaveEnding": true,
+    "cConfirms": null,
+    "touchedAt": null,
+    "touchEvidence": null
+   },
+   {
+    "key": "r500",
+    "ratio": 0.5,
+    "label": "0.500",
+    "price": 7375,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "CORRECTION_RETRACEMENT_OF_PRIOR_IMPULSE",
+    "notWaveEnding": true,
+    "cConfirms": {
+     "ratio": 1.272,
+     "price": 7372.5,
+     "label": "C confirms (1.272 × A at 7372.50)"
+    },
+    "touchedAt": null,
+    "touchEvidence": null
+   },
+   {
+    "key": "r618",
+    "ratio": 0.618,
+    "label": "0.618",
+    "price": 7361.5,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "CORRECTION_RETRACEMENT_OF_PRIOR_IMPULSE",
+    "notWaveEnding": true,
+    "cConfirms": {
+     "ratio": 1.618,
+     "price": 7359,
+     "label": "C confirms (1.618 × A at 7359.00)"
+    },
+    "touchedAt": null,
+    "touchEvidence": null
+   },
+   {
+    "key": "r786",
+    "ratio": 0.786,
+    "label": "0.786",
+    "price": 7342.5,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "CORRECTION_RETRACEMENT_OF_PRIOR_IMPULSE",
+    "notWaveEnding": true,
+    "cConfirms": {
+     "ratio": 2,
+     "price": 7344,
+     "label": "C confirms (2.0 × A at 7344.00)"
+    },
+    "touchedAt": null,
+    "touchEvidence": null
+   }
+  ],
+  "cTargets": {
+   "status": "C_DOWN_FROM_OWNER_B",
+   "fibMethod": "W2_C_DOWN_B_HIGH_MINUS_A_LENGTH_TIMES_RATIO",
+   "ratios": [
+    1,
+    1.272,
+    1.618,
+    2
+   ],
+   "levels": [
+    {
+     "key": "c1000",
+     "ratio": 1,
+     "label": "1.000",
+     "price": 7383.25,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "W2_C_DOWN_FROM_OWNER_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true
+    },
+    {
+     "key": "c1272",
+     "ratio": 1.272,
+     "label": "1.272",
+     "price": 7372.5,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "W2_C_DOWN_FROM_OWNER_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true
+    },
+    {
+     "key": "c1618",
+     "ratio": 1.618,
+     "label": "1.618",
+     "price": 7359,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "W2_C_DOWN_FROM_OWNER_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true
+    },
+    {
+     "key": "c2000",
+     "ratio": 2,
+     "label": "2.000",
+     "price": 7344,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "W2_C_DOWN_FROM_OWNER_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true
+    }
+   ],
+   "label": "C down from B 7422.50: B - A 39.25 x ratio",
+   "internalOnly": true
+  },
+  "hardLimit": {
+   "price": 7318,
+   "rule": "W2_NEVER_BEYOND_W1_START",
+   "label": "(2) must hold above the (1) start 7318.00"
+  },
+  "killRule": {
+   "rule": "10m close below 7318.00",
+   "price": 7318,
+   "alternate": "Submicro (2) broke the (1) start: owner recounts",
+   "armedFromUtc": "2026-12-03T23:19:00Z"
+  },
+  "structuralReference": 7318,
+  "structuralReferenceLabel": "(1) start 7318.00: (2) must hold above (count invalid on a 10m close below)",
+  "earlyWarning": 7359,
+  "earlyWarningLabel": "10m close below 7359.00: C past 1.618 x A (early warning, not a kill)",
+  "earlyWarningRule": {
+   "timeframe": "10m",
+   "type": "CLOSE_BELOW",
+   "price": 7359,
+   "fromBarUtc": null,
+   "status": "WATCHING"
+  },
+  "completionRule": "(2) is complete only when C's inner a-b-c is done and C reaches about 1.0 x A (owner confirms)",
+  "next": {
+   "status": "AWAITING_C_END",
+   "label": "(3) W2 extension from the C low x (1) 114.00 once C ends (proposed with the correction end)",
+   "levels": []
+  },
+  "completionConfirmed": false,
+  "recountFromUtc": "2026-12-03T22:44:00Z",
+  "publishFromUtc": "2026-12-03T23:19:00Z",
+  "supersedes": {
+   "stage": "W3_UP_DEVELOPING"
+  },
+  "source": "OWNER_20261203_SUBMICRO_2_A_LOW_7392_75",
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "retraceStandard": {
+   "fromUtc": "2026-12-03T23:29:00Z",
+   "ratios": [
+    0.236,
+    0.382,
+    0.5,
+    0.618,
+    0.786
+   ],
+   "confirmPoints": 3,
+   "cTagsAfterB": true,
+   "label": "One list: retracement of the prior impulse + hard limit; C targets only tag the nearest level within 3.00 pts"
+  },
+  "touchesEvaluatedAt": "2026-12-03T23:40:00.000Z",
+  "transitionState": "CURRENT",
+  "transitionId": null,
+  "watching": true,
+  "watchStatus": "WATCHING",
+  "watchLabel": "KILL RULE ARMED",
+  "armedRules": [
+   {
+    "ruleId": "submicro-w2-below-7318-20261203",
+    "rule": "10m close below 7318.00",
+    "alternateType": "COUNT_INVALID",
+    "alternateLabel": "Submicro (2) broke below the (1) start 7318.00: owner recounts"
+   }
+  ],
+  "legs": {
+   "schema": "engine22.correctionInnerLegs.v1",
+   "degree": "submicro",
+   "wave": "W2",
+   "direction": "DOWN",
+   "activeLeg": "C",
+   "aLength": 39.25,
+   "minSwing": 9.25,
+   "evaluatedAt": "2026-12-03T23:40:00.000Z",
+   "rule": "Every corrective leg subdivides (owner 2026-12-02): a counter-move inside a leg is that leg's inner b, not the next leg; a leg is complete only when its inner pattern is done; the whole correction also needs C >= 1.0 x A.",
+   "A": {
+    "leg": "A",
+    "direction": "DOWN",
+    "start": {
+     "price": 7432,
+     "barStartUtc": "2026-12-03T18:00:00.000Z",
+     "dateAz": "2026-12-03",
+     "timeAz": "11:00"
+    },
+    "end": {
+     "price": 7392.75,
+     "barStartUtc": "2026-12-03T19:30:00.000Z",
+     "dateAz": "2026-12-03",
+     "timeAz": "12:30",
+     "ownerMarked": true
+    },
+    "status": "COMPLETE_OWNER_MARKED",
+    "phase": "INNER_A_DEVELOPING",
+    "coverage": "FULL",
+    "minSwing": 9.25,
+    "innerCountValid": true,
+    "innerPatternComplete": false,
+    "inner": {
+     "a": {
+      "price": 7398,
+      "barStartUtc": "2026-12-03T19:30:00.000Z",
+      "dateAz": "2026-12-03",
+      "timeAz": "12:30",
+      "confirmed": false,
+      "length": 34
+     },
+     "b": null,
+     "c": null,
+     "cTargets": [],
+     "clusters": [],
+     "fibMethod": "INNER_B_PLUS_OR_MINUS_INNER_A_LENGTH_TIMES_RATIO"
+    },
+    "extremeSoFar": {
+     "price": 7398,
+     "barStartUtc": "2026-12-03T19:30:00.000Z"
+    },
+    "storeKey": "submicro|W2|A|-1|7432.00|2026-12-03T18:00:00.000Z|7392.75@2026-12-03T19:30:00.000Z|9.25"
+   },
+   "B": {
+    "leg": "B",
+    "direction": "UP",
+    "start": {
+     "price": 7392.75,
+     "barStartUtc": "2026-12-03T19:30:00.000Z",
+     "dateAz": "2026-12-03",
+     "timeAz": "12:30"
+    },
+    "end": {
+     "price": 7422.5,
+     "barStartUtc": "2026-12-03T21:00:00.000Z",
+     "dateAz": "2026-12-03",
+     "timeAz": "14:00",
+     "ownerMarked": true
+    },
+    "status": "COMPLETE_OWNER_MARKED",
+    "phase": "INNER_A_DEVELOPING",
+    "coverage": "FULL",
+    "minSwing": 9.25,
+    "innerCountValid": true,
+    "innerPatternComplete": false,
+    "inner": {
+     "a": {
+      "price": 7416.5,
+      "barStartUtc": "2026-12-03T21:00:00.000Z",
+      "dateAz": "2026-12-03",
+      "timeAz": "14:00",
+      "confirmed": false,
+      "length": 23.75
+     },
+     "b": null,
+     "c": null,
+     "cTargets": [],
+     "clusters": [],
+     "fibMethod": "INNER_B_PLUS_OR_MINUS_INNER_A_LENGTH_TIMES_RATIO"
+    },
+    "extremeSoFar": {
+     "price": 7416.5,
+     "barStartUtc": "2026-12-03T21:00:00.000Z"
+    },
+    "storeKey": "submicro|W2|B|1|7392.75|2026-12-03T19:30:00.000Z|7422.50@2026-12-03T21:00:00.000Z|9.25"
+   },
+   "C": {
+    "leg": "C",
+    "direction": "DOWN",
+    "start": {
+     "price": 7422.5,
+     "barStartUtc": "2026-12-03T21:00:00.000Z",
+     "dateAz": "2026-12-03",
+     "timeAz": "14:00"
+    },
+    "end": null,
+    "status": "DEVELOPING",
+    "phase": "INNER_A_DEVELOPING",
+    "coverage": "FULL",
+    "minSwing": 9.25,
+    "innerCountValid": false,
+    "innerCountInvalidReason": "C_INNER_B_ABOVE_B_HIGH",
+    "innerCountInvalidAt": {
+     "barStartUtc": "2026-12-03T21:30:00.000Z",
+     "price": 7425
+    },
+    "innerPatternComplete": false,
+    "inner": {
+     "a": {
+      "price": 7416.5,
+      "barStartUtc": "2026-12-03T21:10:00.000Z",
+      "dateAz": "2026-12-03",
+      "timeAz": "14:10",
+      "confirmed": false,
+      "length": 6
+     },
+     "b": null,
+     "c": null,
+     "cTargets": [],
+     "clusters": [],
+     "fibMethod": "INNER_B_PLUS_OR_MINUS_INNER_A_LENGTH_TIMES_RATIO"
+    },
+    "extremeSoFar": {
+     "price": 7416.5,
+     "barStartUtc": "2026-12-03T21:10:00.000Z"
+    },
+    "storeKey": "submicro|W2|C|-1|7422.50|2026-12-03T21:00:00.000Z|open|9.25",
+    "vsA": {
+     "aLength": 39.25,
+     "cMinimum": {
+      "ratio": 1,
+      "price": 7383.25
+     },
+     "cLengthSoFar": 6,
+     "reached": false,
+     "rule": "C must reach about 1.0 x A (7383.25) for the correction to be complete"
+    },
+    "biggerTargets": [
+     {
+      "label": "C 1.000",
+      "price": 7383.25
+     },
+     {
+      "label": "C 1.272",
+      "price": 7372.5
+     },
+     {
+      "label": "C 1.618",
+      "price": 7359
+     },
+     {
+      "label": "C 2.000",
+      "price": 7344
+     }
+    ]
+   },
+   "noExecution": true,
+   "noPermissionCreated": true,
+   "notProbabilities": true
+  },
+  "correctionEnd": {
+   "status": "BLOCKED",
+   "label": "SUBMICRO (2) COMPLETE NOT PROPOSED: C inner b above the B high: inner count invalid; C inner a-b-c not complete; C shorter than 1.0 x A",
+   "gate": {
+    "allowed": false,
+    "reasons": [
+     "C_INNER_B_ABOVE_B_HIGH",
+     "C_INNER_PATTERN_INCOMPLETE",
+     "C_SHORTER_THAN_1_0_A"
+    ]
+   },
+   "reversalTest": {
+    "status": "NOT_MET",
+    "extreme": {
+     "price": 7416.5,
+     "barStartUtc": "2026-12-03T21:10:00.000Z"
+    },
+    "rule": "10m close back through the latest confirmed counter swing after the extreme, then a confirmed swing that holds"
+   },
+   "rule": "Every corrective leg subdivides (owner 2026-12-02): a counter-move inside a leg is that leg's inner b, not the next leg; a leg is complete only when its inner pattern is done; the whole correction also needs C >= 1.0 x A.",
+   "ownerConfirms": true,
+   "noExecution": true,
+   "noPermissionCreated": true
+  },
+  "ownerCountStatus": "CURRENT",
+  "proposedAlternate": null
+ },
+ "minute": {
+  "degree": "minute",
+  "activeWave": "W3",
+  "direction": "UP",
+  "stage": "W3_UP_DEVELOPING",
+  "headline": "MINUTE (iii) UP — (ii) COMPLETE AT 6982.75",
+  "parentDegree": "minor",
+  "parentWave": "W1",
+  "parentLabel": "Minor 1",
+  "parentConfirmed": true,
+  "w1": {
+   "low": {
+    "price": 6899,
+    "dateAz": "2026-11-20",
+    "timeAz": null
+   },
+   "high": {
+    "price": 7314.25,
+    "dateAz": "2026-11-23",
+    "timeAz": "08:30"
+   },
+   "length": 415.25
+  },
+  "w2Low": {
+   "price": 6982.75,
+   "dateAz": "2026-11-25",
+   "timeAz": "07:30"
+  },
+  "w2CompletionConfirmed": true,
+  "waves": [
+   {
+    "wave": 1,
+    "mark": "(i)",
+    "from": {
+     "price": 6899,
+     "dateAz": "2026-11-20",
+     "timeAz": null
+    },
+    "to": {
+     "price": 7314.25,
+     "dateAz": "2026-11-23",
+     "timeAz": "08:30"
+    },
+    "length": 415.25,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 2,
+    "mark": "(ii)",
+    "from": {
+     "price": 7314.25
+    },
+    "to": {
+     "price": 6982.75,
+     "dateAz": "2026-11-25",
+     "timeAz": "07:30"
+    },
+    "length": 331.5,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 3,
+    "mark": "(iii)",
+    "from": {
+     "price": 6982.75
+    },
+    "to": null,
+    "length": null,
+    "status": "IN_PROGRESS"
+   }
+  ],
+  "innerDegree": {
+   "degree": "micro",
+   "label": "Minute (iii) = Micro ①-⑤ from 6982.75"
+  },
+  "endNote": "(iii) ends where Micro ⑤ ends (Micro ⑤ cap below 7532.75)",
+  "w3EndsWith": {
+   "degree": "micro",
+   "wave": "W5",
+   "capBelow": 7532.75
+  },
+  "structuralReference": 6899,
+  "structuralReferenceLabel": "(i) start 6899.00: (ii) must hold above",
+  "levels": [],
+  "targetsPublished": false,
+  "completionConfirmed": false,
+  "publishFromUtc": "2026-12-03T22:44:00Z",
+  "source": "OWNER_20261203_RECOUNT_MINUTE_II_6982_75",
+  "noExecution": true,
+  "noPermissionCreated": true
+ },
+ "minor": {
+  "degree": "minor",
+  "activeWave": "W1",
+  "direction": "UP",
+  "stage": "W1_UP_DEVELOPING",
+  "headline": "MINOR 1 UP — IN PROGRESS FROM 6899 (= Minute i–v)",
+  "parentDegree": "intermediate",
+  "parentWave": "W1",
+  "parentLabel": "Intermediate (1)",
+  "parentConfirmed": true,
+  "start": {
+   "price": 6899,
+   "dateAz": "2026-11-20",
+   "timeAz": null
+  },
+  "innerDegree": {
+   "degree": "minute",
+   "label": "Minor 1 = Minute (i)-(v) from 6899.00",
+   "activeWave": "W3",
+   "activeMark": "(iii)"
+  },
+  "note": "Minor 1 completes when Minute (v) completes; then Minor 2 down",
+  "structuralReference": 6899,
+  "structuralReferenceLabel": "Minor 1 start 6899.00 (Primary W4 low)",
+  "levels": [],
+  "targetsPublished": false,
+  "completionConfirmed": false,
+  "publishFromUtc": "2026-12-03T22:44:00Z",
+  "source": "OWNER_20261203_RECOUNT_MINOR_1_START_6899",
+  "noExecution": true,
+  "noPermissionCreated": true
+ }
+}
