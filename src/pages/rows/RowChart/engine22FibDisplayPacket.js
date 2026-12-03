@@ -4,8 +4,10 @@
 const DEGREES = ["primary", "intermediate", "minor", "minute", "micro", "submicro"];
 
 // W5 UP (owner 12/02): W5 targets, W3-high minimum (truncation line) and cap lines use their own colors.
-const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316", TRUNCATION_LINE: "#facc15", CAP: "#a78bfa" };
-const LINE_KINDS = ["C_TARGET", "HARD_FLOOR", "INVALIDATION", "W5_TARGET", "TRUNCATION_LINE", "CAP"];
+// Owner 12/03: W5 inner retrace lines (inner 2 / inner 4 levels, inner-3 targets, inner-4 hard limit).
+const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316", TRUNCATION_LINE: "#facc15", CAP: "#a78bfa",
+  INNER_RETRACE: "#38bdf8", INNER_TARGET: "#34d399", INNER_HARD_LIMIT: "#ef4444" };
+const LINE_KINDS = ["C_TARGET", "HARD_FLOOR", "INVALIDATION", "W5_TARGET", "TRUNCATION_LINE", "CAP", "INNER_RETRACE", "INNER_TARGET", "INNER_HARD_LIMIT"];
 const tickPrice = v => typeof v === "number" && Number.isFinite(v) && v > 0 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-8;
 // Validated read of the Engine 22 Submicro level lines (fails closed: null).
 export function engine22FlatLevelLines(packet) {
@@ -22,6 +24,9 @@ export function engine22FlatLevelLines(packet) {
     label: typeof section.levelLinesLabel === "string" ? section.levelLinesLabel : null,
     modelVersion: model?.modelVersion ?? null,
     levels: ok.map(l => ({ ratio: l.label, price: l.price, status: l.status === "TOUCHED" ? "TOUCHED" : "WATCH", kind: l.kind,
+      ...(l.kind.startsWith("INNER_") && (l.pivotSource === "OWNER" || l.pivotSource === "AUTO") ? { pivotSource: l.pivotSource } : {}),
+      // An inner level closed through (BROKEN) was reached: drawn as touched and flagged broken.
+      ...(l.kind.startsWith("INNER_") && l.status === "BROKEN" ? { status: "TOUCHED", broken: true } : {}),
       ...(LINE_COLORS[l.kind] ? { color: LINE_COLORS[l.kind] } : {}) })),
   };
 }
