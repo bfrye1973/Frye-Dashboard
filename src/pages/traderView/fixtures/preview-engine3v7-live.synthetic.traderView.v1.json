@@ -206,7 +206,7 @@
         },
         {
           "label": "Submicro",
-          "value": "Wave C, correction, trend down"
+          "value": "Submicro W2 DOWN developing from W1 7318.00 -> 7432.00; levels 0.236 7405.00 / 0.382 7388.50 / 0.5 7375.00 / 0.618 7361.50 touched / 0.786 7342.50 next; invalid on a 10m close below 7318.00; next: W3 UP after W2 completes"
         }
       ],
       "sourceTimestamp": "2026-11-24T00:18:40.000Z",
@@ -369,7 +369,14 @@
         "directionHistory": null,
         "v6Shadow": null
       },
-      "authority": "DISPLAY_ONLY"
+      "authority": "DISPLAY_ONLY",
+      "lookedAt": [
+        "1. Submicro W2 DOWN developing from W1 7318.00 -> 7432.00; levels 0.236 7405.00 / 0.382 7388.50 / 0.5 7375.00 / 0.618 7361.50 touched / 0.786 7342.50 next; invalid on a 10m close below 7318.00; next: W3 UP after W2 completes",
+        "2. zone 7360-7400, midline 7380, buffer 6 (ABOVE side), alarm IN_ZONE",
+        "3. Engine 18 in zone: midline defended (BIG); sellers held 7 of the last 10 (midline, 60 min); WATCH: defense in progress at midline; defense held 7 of 10 minutes, failing 1, sweep 2.75",
+        "4. midline: sellers hold it",
+        "5. Engine 4 not read (record only)"
+      ]
     },
     "participation": {
       "key": "participation",

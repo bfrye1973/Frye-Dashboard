@@ -320,3 +320,5 @@
 .tv-mini-check--done { color: var(--tv-text); }
 .tv-mini-check--done span { color: var(--tv-ready); font-weight: 800; }
 .tv-bar { font-size: 12px; overflow-wrap: anywhere; }
+.tv-lookedat { margin: 4px 0 8px 18px; padding: 0; font-size: 0.85em; line-height: 1.35; }
+.tv-lookedat li { margin: 2px 0; }
