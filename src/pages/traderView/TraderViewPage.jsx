@@ -84,8 +84,29 @@ function OldEngineRead({ old, label }) {
   );
 }
 
+/* Engine 3 v7 read order (owner §11): the 5 sources Engine 3 read this cycle, in the owner's order. Display only. */
+function LookedAt({ lines }) {
+  if (!Array.isArray(lines) || !lines.length) return null;
+  return (
+    <>
+      <div className="tv-subhead">What Engine 3 looked at</div>
+      <ol className="tv-lookedat" data-testid="engine3-looked-at">
+        {lines.map((l, i) => (
+          <li key={i}>{String(l).replace(/^\d+\.\s*/, "")}</li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
 function ReactionEvidence({ section }) {
-  if (section?.engine3Version === "v7") return <OldEngineRead old={section.oldEngine3} label="Show old Engine 3 (v5)" />;
+  if (section?.engine3Version === "v7")
+    return (
+      <>
+        <LookedAt lines={section.lookedAt} />
+        <OldEngineRead old={section.oldEngine3} label="Show old Engine 3 (v5)" />
+      </>
+    );
   const tf = section?.details?.timeframes;
   if (!tf) return null;
   const rows = [

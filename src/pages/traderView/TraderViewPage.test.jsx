@@ -189,6 +189,19 @@ test("Engine 3 v7 live: v7 / v8 / v7-gate cards in plain words; old Engine 3 and
   expect(view).toContain('<div class="tv-price tv-mono">7,384.50</div>');
 });
 
+test("Engine 3 v7 live: 'What Engine 3 looked at' lists the 5 read-order lines; the Submicro box shows what v7 read", () => {
+  const view = markup(v7Preview, { mock: true });
+  expect(view).toContain("What Engine 3 looked at");
+  expect(view).toContain('data-testid="engine3-looked-at"');
+  expect((view.match(/<li>/g) || []).length).toBeGreaterThanOrEqual(5);
+  expect(view).toContain("<li>Submicro W2 DOWN developing from W1 7318.00 -&gt; 7432.00");
+  expect(view).toContain("<li>Engine 4 not read (record only)</li>");
+  expect(view).not.toContain("Wave C, correction, trend down");
+  const noList = JSON.parse(JSON.stringify(v7Preview));
+  delete noList.sections.reaction.lookedAt;
+  expect(markup(noList, { mock: true })).not.toContain("What Engine 3 looked at");
+});
+
 test("v5 contract (v7 off) keeps the original card titles", () => {
   const view = markup(live);
   expect(view).toContain("Engine 3 · Price reaction");
