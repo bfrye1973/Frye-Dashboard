@@ -129,3 +129,25 @@ describe("Engine 11 v2 adapter guards on the normal path", () => {
     }
   });
 });
+
+describe("Engine 11 v2 — no key needed (owner decision 2026-12-05)", () => {
+  test("no key: the request carries no access header and the history loads", async () => {
+    const frame = "1d";
+    const page = v2Page(frame, ARCHIVE_END - SEC[frame], 3, null, null);
+    const seen = [];
+    global.fetch = jest.fn(async (url, opts) => { seen.push(opts.headers); return { ok: true, status: 200, json: async () => page }; });
+    for (const accessKey of [undefined, null, ""]) {
+      const r = await fetchEngine11ContinuousUnadjusted2020PlusPage({ frame, accessKey });
+      expect(r.bars).toHaveLength(3);
+    }
+    for (const h of seen) expect(h).not.toHaveProperty("X-Engine2C-Access");
+  });
+  test("a saved key is still sent when present", async () => {
+    const frame = "1d";
+    const page = v2Page(frame, ARCHIVE_END - SEC[frame], 1, null, null);
+    let sent;
+    global.fetch = jest.fn(async (url, opts) => { sent = opts.headers; return { ok: true, status: 200, json: async () => page }; });
+    await fetchEngine11ContinuousUnadjusted2020PlusPage({ frame, accessKey: "owner-key" });
+    expect(sent["X-Engine2C-Access"]).toBe("owner-key");
+  });
+});
