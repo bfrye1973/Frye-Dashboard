@@ -2,6 +2,7 @@
 // Engine 17 + Premarket Fib controls
 
 import React from "react";
+import { e1ReplayMonths } from "../../engine1/engine1ZonesModel";
 import {WAVE_NODE_DEGREES,waveNodeDisplayStyle} from "./waveNodePresentation";
 
 // Ironbeam Level 2 test overlay is retired; keep the code, hide the menu item.
@@ -245,6 +246,12 @@ export default function IndicatorsToolbar({
   engine18DetailedLevels = false,
   engine2ZoneFinder = false,
   engine2ZoneFinderMode = "NEAR",
+  e1ZonesCurrent = false,
+  e1ZonesReplay = false,
+  e1ReplayMonth = "2026-11",
+  e1ReplayShift = false,
+  e1WatchLines = false,
+  e1AirPockets = false,
   
   showPremarketFibs = false,
 
@@ -486,6 +493,49 @@ export default function IndicatorsToolbar({
               <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
                 Fixed liquidity lines from the Engine 18 live worker (trades + best bid/ask; order book later).
                 Click a line for its card. Confirmation only — never buy/sell.
+              </div>
+              {divider}
+
+              <div style={{ color: "#9ca3af", fontSize: 12, margin: "6px 0 4px" }}>Engine 1 — Zone Finder (shadow)</div>
+              {[["e1ZonesCurrent","E1 zones (current)","e1ZonesCurrentV1",e1ZonesCurrent],
+                ["e1ZonesReplay","E1 replay month","e1ZonesReplayV1",e1ZonesReplay]].map(([key,text,ls,val])=>(
+                <label key={key} style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4}}>
+                  <input type="checkbox" data-testid={`toggle-${key}`} checked={!!val}
+                    onChange={e=>{const on=e.target.checked;
+                      try{window.localStorage?.setItem(ls,on?"on":"off");}catch{}
+                      onChange?.({[key]:on});}}/>
+                  {text}
+                </label>))}
+              {e1ZonesReplay?(
+              <div style={{marginLeft:20,marginTop:4}}>
+                <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12}}>
+                  Month:
+                  <select data-testid="e1-replay-month" value={e1ReplayMonth} onChange={e=>{const v=e.target.value;
+                      try{window.localStorage?.setItem("e1ReplayMonthV1",v);}catch{}
+                      onChange?.({e1ReplayMonth:v});}} style={{fontSize:12}}>
+                    {e1ReplayMonths().map(m=><option key={m} value={m}>{m}</option>)}
+                  </select>
+                </label>
+                <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4}}>
+                  <input type="checkbox" checked={!!e1ReplayShift}
+                    onChange={e=>{const on=e.target.checked;
+                      try{window.localStorage?.setItem("e1ReplayShiftV1",on?"on":"off");}catch{}
+                      onChange?.({e1ReplayShift:on});}}/>
+                  Draw in today's contract prices
+                </label>
+              </div>):null}
+              {[["e1WatchLines","E1 round-number WATCH lines","e1WatchLinesV1",e1WatchLines],
+                ["e1AirPockets","E1 air pockets","e1AirPocketsV1",e1AirPockets]].map(([key,text,ls,val])=>(
+                <label key={key} style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginTop:4}}>
+                  <input type="checkbox" data-testid={`toggle-${key}`} checked={!!val}
+                    onChange={e=>{const on=e.target.checked;
+                      try{window.localStorage?.setItem(ls,on?"on":"off");}catch{}
+                      onChange?.({[key]:on});}}/>
+                  {text}
+                </label>))}
+              <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
+                Engine 1 Surveyor zones (gold) for testing. Replay = the zones the bot drew at the start of that month from earlier bars only.
+                Not your zones, not trade signals.
               </div>
               {divider}
 
