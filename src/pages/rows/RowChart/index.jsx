@@ -69,6 +69,7 @@ import OwnerWaveAnchorsOverlay from "./overlays/OwnerWaveAnchorsOverlay";
 import Engine16SubmicroResearchOverlay from "./overlays/Engine16SubmicroResearchOverlay";
 import Engine18LiquidityZonesOverlay from "./overlays/Engine18LiquidityZonesOverlay";
 import Engine18LiquidityMapLiveOverlay from "./overlays/Engine18LiquidityMapLiveOverlay";
+import Engine1ZonesOverlay from "./overlays/Engine1ZonesOverlay";
 import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentation";
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
@@ -1111,6 +1112,13 @@ export default function RowChart({
     traderViewPanel: true,
 
     showPremarketFibs: false,
+    // Engine 1 Zone Finder (shadow) toggles: all default OFF, remembered in localStorage.
+    e1ZonesCurrent: (()=>{try{return window.localStorage?.getItem("e1ZonesCurrentV1")==="on";}catch{return false;}})(),
+    e1ZonesReplay: (()=>{try{return window.localStorage?.getItem("e1ZonesReplayV1")==="on";}catch{return false;}})(),
+    e1ReplayMonth: (()=>{try{const v=window.localStorage?.getItem("e1ReplayMonthV1");return /^\d{4}-\d{2}$/.test(v||"")?v:"2026-11";}catch{return "2026-11";}})(),
+    e1ReplayShift: (()=>{try{return window.localStorage?.getItem("e1ReplayShiftV1")==="on";}catch{return false;}})(),
+    e1WatchLines: (()=>{try{return window.localStorage?.getItem("e1WatchLinesV1")==="on";}catch{return false;}})(),
+    e1AirPockets: (()=>{try{return window.localStorage?.getItem("e1AirPocketsV1")==="on";}catch{return false;}})(),
   });
 
   // Trader View panel (Indicators menu, on by default) replaces the original engine panels.
@@ -2759,6 +2767,12 @@ export default function RowChart({
      engine18DetailedLevels: (()=>{try{return window.localStorage?.getItem("engine18DetailedLevelsV1")==="1";}catch{return false;}})(),
      engine2ZoneFinder: (()=>{try{return window.localStorage?.getItem("engine2ZoneFinderV1")==="on";}catch{return false;}})(),
      engine2ZoneFinderMode: (()=>{try{return window.localStorage?.getItem("engine2ZoneFinderModeV1")==="ALL"?"ALL":"NEAR";}catch{return "NEAR";}})(),
+     e1ZonesCurrent: (()=>{try{return window.localStorage?.getItem("e1ZonesCurrentV1")==="on";}catch{return false;}})(),
+     e1ZonesReplay: (()=>{try{return window.localStorage?.getItem("e1ZonesReplayV1")==="on";}catch{return false;}})(),
+     e1ReplayMonth: (()=>{try{const v=window.localStorage?.getItem("e1ReplayMonthV1");return /^\d{4}-\d{2}$/.test(v||"")?v:"2026-11";}catch{return "2026-11";}})(),
+     e1ReplayShift: (()=>{try{return window.localStorage?.getItem("e1ReplayShiftV1")==="on";}catch{return false;}})(),
+     e1WatchLines: (()=>{try{return window.localStorage?.getItem("e1WatchLinesV1")==="on";}catch{return false;}})(),
+     e1AirPockets: (()=>{try{return window.localStorage?.getItem("e1AirPocketsV1")==="on";}catch{return false;}})(),
     fibSubminute: false,
     fibSubmicroScenario: "option1",
     fibSubminuteScenario: "wick",
@@ -2833,6 +2847,12 @@ export default function RowChart({
     engine18DetailedLevels: state.engine18DetailedLevels,
     engine2ZoneFinder: state.engine2ZoneFinder,
     engine2ZoneFinderMode: state.engine2ZoneFinderMode,
+    e1ZonesCurrent: state.e1ZonesCurrent,
+    e1ZonesReplay: state.e1ZonesReplay,
+    e1ReplayMonth: state.e1ReplayMonth,
+    e1ReplayShift: state.e1ReplayShift,
+    e1WatchLines: state.e1WatchLines,
+    e1AirPockets: state.e1AirPockets,
 
     showPremarketFibs: state.showPremarketFibs,
 
@@ -3055,6 +3075,19 @@ export default function RowChart({
             detailed={!!state.engine18DetailedLevels}
             showFinder={!!state.engine2ZoneFinder}
             finderMode={state.engine2ZoneFinderMode==="ALL"?"ALL":"NEAR"}
+          />
+
+          <Engine1ZonesOverlay
+            visible={(!!state.e1ZonesCurrent||!!state.e1ZonesReplay||!!state.e1WatchLines||!!state.e1AirPockets) && normalizeSymbol(state.symbol)==="ES"}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            apiBase={API_BASE}
+            showCurrent={!!state.e1ZonesCurrent}
+            showReplay={!!state.e1ZonesReplay}
+            replayMonth={state.e1ReplayMonth}
+            replayShift={!!state.e1ReplayShift}
+            showWatch={!!state.e1WatchLines}
+            showAir={!!state.e1AirPockets}
           />
 
           <Engine16SubmicroResearchOverlay
