@@ -12,23 +12,23 @@ export const ENGINE11_CONTINUOUS_UNADJUSTED_LEGACY = Object.freeze({
     "price-basis:fcbfa10815555415c8afdfddbbc28a96a4f42207db162a0db853b549546b3908",
 });
 
+// Engine 11 history v2 (rebuilt Dec 2026 from Massive; served from the backend's persistent disk).
+// Pins must equal backend services/core/logic/engine11/historyV2/pins.js.
 export const ENGINE11_CONTINUOUS_UNADJUSTED_2020PLUS = Object.freeze({
   view: "UNADJUSTED",
   datasetVersion:
-    "research-dataset:2e555ba83cbf25466d3e8d157371cc423401f30a25ed35b33a95fca5f81aaae2",
+    "research-dataset:8fdd3630e1e9746de8cdf05c0e2edc1fd45dace24cad5ca804d9e29ec9897965",
   priceBasisVersion:
-    "price-basis:04ec3639248269336f8df3626c6c9a3eb119ac18cbc39429addbbb2f24d22b15",
-  artifactId: 13158459519,
-  artifactDigest:
-    "sha256:23970f762925894907d790292d47dd5f1d537f9f3bf47aa4a7e541709fc926fb",
+    "price-basis:5e3c36ed524aabbf8e73011cdcc705bbd6740728de4a6ccc5689f1f0de8c9b5c",
+  asOf: "2026-12-05T00:00:00.000Z",
   expectedRows: Object.freeze({
-    "5m": 471044,
-    "10m": 235733,
-    "1h": 39364,
-    "4h": 9319,
-    "1d": 1645,
-    "1w": 321,
-    "1mo": 53,
+    "5m": 477815,
+    "10m": 239119,
+    "1h": 39929,
+    "4h": 9452,
+    "1d": 1670,
+    "1w": 325,
+    "1mo": 54,
   }),
 });
 
