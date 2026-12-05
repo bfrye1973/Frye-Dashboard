@@ -1387,11 +1387,7 @@ export default function RowChart({
       } catch { return null; }
     })();
 
-    if (!ownerKey) {
-      setHistoryStatus("RECENT FUTURES FALLBACK · PRIVATE KEY UNAVAILABLE");
-      setEngine11RecentFallbackKey(fallbackKey);
-      return;
-    }
+    // Owner decision 2026-12-05: the history loads with no key. A saved key is still sent if present.
 
     const bucketSeconds = TF_SEC[state.timeframe];
     const bufferedOneMinute = new Map(); // bounded while the first page is loading

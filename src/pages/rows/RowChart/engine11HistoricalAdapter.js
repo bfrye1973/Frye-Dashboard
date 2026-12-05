@@ -113,9 +113,9 @@ export async function fetchEngine11Page({
 } = {}) {
   assertDataset(dataset);
   if (!SUPPORTED_FRAMES.has(frame)) throw new Error("ENGINE11_UNSUPPORTED_FRAME");
-  if (typeof accessKey !== "string" || !accessKey) {
-    throw new Error("ENGINE11_RESEARCH_ACCESS_REQUIRED");
-  }
+  // Owner decision 2026-12-05: history loads with no key. A saved key is still sent if present.
+  const headers = { Accept: "application/json" };
+  if (typeof accessKey === "string" && accessKey) headers["X-Engine2C-Access"] = accessKey;
 
   const q = new URLSearchParams({
     view: dataset.view,
@@ -131,10 +131,7 @@ export async function fetchEngine11Page({
     cache: "no-store",
     credentials: "omit",
     signal,
-    headers: {
-      Accept: "application/json",
-      "X-Engine2C-Access": accessKey,
-    },
+    headers,
   });
 
   if (response.status === 401) throw new Error("ENGINE11_RESEARCH_ACCESS_REJECTED");
