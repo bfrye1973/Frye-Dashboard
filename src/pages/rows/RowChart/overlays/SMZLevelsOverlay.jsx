@@ -1,3 +1,4 @@
+import { watchPriceScale, nextFrame } from "./priceScaleWatch";
 // src/pages/rows/RowChart/overlays/SMZLevelsOverlay.jsx
 // Engine 1 Overlay — INSTITUTIONAL PARENTS ONLY (yellow)
 //
@@ -502,8 +503,12 @@ export default function SMZLevelsOverlay({
 
   loadLevels();
 
+  const drawNextFrame = nextFrame(() => draw());
+
   const unsubVisible =
-    ts.subscribeVisibleLogicalRangeChange?.(() => draw()) || (() => {});
+    ts.subscribeVisibleLogicalRangeChange?.(drawNextFrame) || (() => {});
+  // Redraw whenever the PRICE scale moves (zoom, pan, autoscale, axis drag, resize) — see priceScaleWatch.js
+  const stopPriceWatch = watchPriceScale({ priceSeries, container: chartContainer, onChange: () => draw() });
 
   function seed() {
     draw();
@@ -527,6 +532,12 @@ export default function SMZLevelsOverlay({
 
     try {
       unsubVisible();
+    } catch {}
+
+    try {
+
+      stopPriceWatch();
+
     } catch {}
   }
 

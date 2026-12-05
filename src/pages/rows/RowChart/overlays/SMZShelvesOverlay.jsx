@@ -1,3 +1,4 @@
+import { watchPriceScale, nextFrame } from "./priceScaleWatch";
 // src/pages/rows/RowChart/overlays/SMZShelvesOverlay.jsx
 // Overlay for Accumulation / Distribution shelves
 //
@@ -403,8 +404,12 @@ export default function SMZShelvesOverlay({
 
   document.addEventListener("click", handleClick, true);
 
+  const drawNextFrame = nextFrame(() => draw());
+
   const unsubVisible =
-    ts.subscribeVisibleLogicalRangeChange?.(() => draw()) || (() => {});
+    ts.subscribeVisibleLogicalRangeChange?.(drawNextFrame) || (() => {});
+  // Redraw whenever the PRICE scale moves (zoom, pan, autoscale, axis drag, resize) — see priceScaleWatch.js
+  const stopPriceWatch = watchPriceScale({ priceSeries, container: chartContainer, onChange: () => draw() });
 
   const ro = new ResizeObserver(() => draw());
 
@@ -429,6 +434,12 @@ export default function SMZShelvesOverlay({
 
     try {
       unsubVisible();
+    } catch {}
+
+    try {
+
+      stopPriceWatch();
+
     } catch {}
 
     try {
