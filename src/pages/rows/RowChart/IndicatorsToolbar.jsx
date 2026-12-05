@@ -534,7 +534,7 @@ export default function IndicatorsToolbar({
                   {text}
                 </label>))}
               <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
-                Engine 1 Surveyor zones (orange) for testing. Replay = the zones the bot drew at the start of that month from earlier bars only.
+                Engine 1 Surveyor zones (gold) for testing. Replay = the zones the bot drew at the start of that month from earlier bars only.
                 Not your zones, not trade signals.
               </div>
               {divider}

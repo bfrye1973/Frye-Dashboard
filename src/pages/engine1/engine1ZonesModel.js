@@ -3,8 +3,8 @@
 // Draws the Engine 1 Surveyor's derived levels only. Not the owner's zones, not trade signals, confirmation only.
 // Colours must not clash: green = owner zones, blue/red = Engine 18 liquidity, purple = Engine 22, yellow = POC,
 // amber = Engine 18 zone finder. Engine 1 = ORANGE (one constant).
-export const E1_COLOR = "rgba(249, 115, 22, 1)"; // orange-500
-export const E1_FILL = "rgba(249, 115, 22, 0.07)";
+export const E1_COLOR = "rgba(184, 134, 11, 1)"; // dark gold (owner choice Dec 5; distinct from E18 amber #fbbf24, E22 orange, POC yellow)
+export const E1_FILL = "rgba(184, 134, 11, 0.08)";
 export const E1_WATCH_COLOR = "rgba(156, 163, 175, 0.85)"; // grey
 export const E1_AIR_FILL = "rgba(156, 163, 175, 0.06)"; // faint grey shading
 

@@ -16,7 +16,7 @@ test("month picker covers 2021-01 to 2026-11, newest first", () => {
   expect(m[m.length - 1]).toBe("2021-01");
 });
 
-test("zone = orange band with dashed top/bottom and solid mid; label says SHADOW", () => {
+test("zone = gold band with dashed top/bottom and solid mid; label says SHADOW", () => {
   const s = buildE1Specs(doc, { showZones: true });
   expect(s.bands).toHaveLength(1);
   const mid = s.lines.find((l) => l.price === 1100);
