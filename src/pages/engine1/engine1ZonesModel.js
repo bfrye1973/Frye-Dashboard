@@ -2,9 +2,9 @@
 // Owner request Dec 5 2026 09:44 AZ: "make an indicator in the chart section. I can turn these on and off so I can test them."
 // Draws the Engine 1 Surveyor's derived levels only. Not the owner's zones, not trade signals, confirmation only.
 // Colours must not clash: green = owner zones, blue/red = Engine 18 liquidity, purple = Engine 22, yellow = POC,
-// amber = Engine 18 zone finder. Engine 1 = ORANGE (one constant).
-export const E1_COLOR = "rgba(184, 134, 11, 1)"; // dark gold (owner choice Dec 5; distinct from E18 amber #fbbf24, E22 orange, POC yellow)
-export const E1_FILL = "rgba(184, 134, 11, 0.08)";
+// amber = Engine 18 zone finder. Engine 1 = GREEN (owner, Dec 5 15:01 AZ; one constant).
+export const E1_COLOR = "rgba(34, 197, 94, 1)"; // green (owner choice Dec 5 15:01 AZ: "turn level green")
+export const E1_FILL = "rgba(34, 197, 94, 0.08)";
 export const E1_WATCH_COLOR = "rgba(156, 163, 175, 0.85)"; // grey
 export const E1_AIR_FILL = "rgba(156, 163, 175, 0.06)"; // faint grey shading
 
@@ -40,8 +40,9 @@ export function buildE1Specs(doc, { showZones = true, showWatch = false, showAir
   const k = num(shift) || 0;
   if (showZones) {
     for (const z of Array.isArray(doc.zones) ? doc.zones : []) {
-      const lo = num(z.low), hi = num(z.high), mid = num(z.mid);
-      if (lo === null || hi === null || mid === null || hi <= lo) continue;
+      const lo = num(z.low), hi = num(z.high);
+      if (lo === null || hi === null || hi <= lo) continue;
+      const mid = (lo + hi) / 2; // ENGINE1.md rule 11 (owner, Dec 5): midline always dead center of the zone
       const id = `E1:${prefix}:${z.proposalId || mid}`;
       const level = { ...z, kind: "E1_ZONE" };
       out.bands.push({ id, lo: lo + k, hi: hi + k, fill: E1_FILL, fromTime });

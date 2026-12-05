@@ -16,15 +16,15 @@ test("month picker covers 2021-01 to 2026-11, newest first", () => {
   expect(m[m.length - 1]).toBe("2021-01");
 });
 
-test("zone = gold band with dashed top/bottom and solid mid; label says SHADOW", () => {
+test("zone = green band with dashed top/bottom and solid mid; label says SHADOW", () => {
   const s = buildE1Specs(doc, { showZones: true });
   expect(s.bands).toHaveLength(1);
-  const mid = s.lines.find((l) => l.price === 1100);
+  const mid = s.lines.find((l) => l.price === 1097.5);
   const top = s.lines.find((l) => l.price === 1115);
   expect(mid.color).toBe(E1_COLOR);
   expect(mid.dash).toEqual([]);
   expect(top.dash.length).toBeGreaterThan(0);
-  expect(mid.label).toBe("E1 TIME MAJOR mid 1100 [SHADOW]");
+  expect(mid.label).toBe("E1 TIME MAJOR mid 1097.5 [SHADOW]");
   expect(s.airPockets).toHaveLength(0);
   expect(s.lines.some((l) => l.color === E1_WATCH_COLOR)).toBe(false);
 });
@@ -48,4 +48,9 @@ test("no buy/sell wording; urls", () => {
   const text = [e1ZoneLabel(doc.zones[0]), e1HoverText({ ...doc.zones[0], kind: "E1_ZONE" }), e1HoverText({ price: 1200, kind: "E1_WATCH" })].join(" ").toLowerCase();
   expect(text).not.toMatch(/\bbuy\b|\bsell\b|\blong\b|\bshort\b/);
   expect(e1Urls("https://x/", "2023-06")).toEqual({ current: "https://x/api/v1/engine1/zones", replay: "https://x/api/v1/engine1/zones/replay?month=2023-06" });
+});
+
+test("midline is always dead center (rule 11), even if the doc mid is off-center", () => {
+  const s = buildE1Specs({ zones: [{ low: 7390, high: 7428, mid: 7420 }] });
+  expect(s.lines.find((l) => !l.noLabel).price).toBe(7409);
 });

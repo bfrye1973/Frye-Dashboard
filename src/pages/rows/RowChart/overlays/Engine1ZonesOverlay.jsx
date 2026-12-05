@@ -80,7 +80,7 @@ export function e1HoverText(level){
   if(!level)return null;
   if(level.kind==="E1_WATCH")return `E1 WATCH ${level.price} · round number the zone rules could not include${level.reason?` (${level.reason})`:""} · SHADOW`;
   const owner=level.matchedOwnerZone?.stableId?` · owner ${level.matchedOwnerZone.stableId}`:level.matchedOwnerZone?.needsOwnerMatch?` · owner decides (${(level.matchedOwnerZone.candidates||[]).join(", ")})`:" · no owner zone";
-  return `E1 ${level.type} ${level.tier||""} ${level.low}–${level.high} mid ${level.mid} · width ${level.width}${level.lookLeft!=null?` · look-left ${level.lookLeft}`:""}${owner} · SHADOW, not a signal`;
+  return `E1 ${level.type} ${level.tier||""} ${level.low}–${level.high} mid ${(Number(level.low)+Number(level.high))/2} · width ${level.width}${level.lookLeft!=null?` · look-left ${level.lookLeft}`:""}${owner} · SHADOW, not a signal`;
 }
 
 export default function Engine1ZonesOverlay({visible,chart,priceSeries,apiBase,showCurrent=false,showReplay=false,replayMonth="2026-11",
