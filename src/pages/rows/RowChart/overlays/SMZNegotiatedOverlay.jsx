@@ -1,3 +1,4 @@
+import { watchPriceScale, nextFrame } from "./priceScaleWatch";
 // src/pages/rows/RowChart/overlays/SMZNegotiatedOverlay.jsx
 // Engine 1 — NEGOTIATED/VALUE zones ONLY (turquoise)
 // Reads from /api/v1/smz-levels?symbol=SPY
@@ -232,8 +233,12 @@ export default function SMZNegotiatedOverlay({
     draw();
   }
 
+  const drawNextFrame = nextFrame(() => draw());
+
   const unsubVisible =
-    ts.subscribeVisibleLogicalRangeChange?.(() => draw()) || (() => {});
+    ts.subscribeVisibleLogicalRangeChange?.(drawNextFrame) || (() => {});
+  // Redraw whenever the PRICE scale moves (zoom, pan, autoscale, axis drag, resize) — see priceScaleWatch.js
+  const stopPriceWatch = watchPriceScale({ priceSeries, container: chartContainer, onChange: () => draw() });
 
   function destroy() {
     try {
@@ -246,6 +251,9 @@ export default function SMZNegotiatedOverlay({
     stickyStructures = [];
     try {
       unsubVisible();
+    } catch {}
+    try {
+      stopPriceWatch();
     } catch {}
   }
 
