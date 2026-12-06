@@ -26,6 +26,8 @@ export function validatedEngine22WorkingNodeAnchors(packet,degree){
        !(n.sourcePath?.startsWith("currentWavelength.degrees."+degree+".")||
          // A11: owner-approved Micro/Submicro W3 UP count (W1 low/high, W2 low).
          (["micro","submicro"].includes(degree)&&n.sourcePath==="currentWavelength.ownerNov29LowerDegree."+degree)||
+         // Owner 12/06 15:36 AZ: Minute (0)-(iv) and the (iv) A / B / C legs from the owner-anchor Minute card.
+         (degree==="minute"&&n.sourcePath==="currentWavelength.ownerNov29LowerDegree.minute")||
          (["primary","intermediate","minor"].includes(degree)&&n.sourcePath==="degreeStates."+degree))||
        typeof n.nodeId!=="string"||!n.nodeId||
        typeof n.modelVersion!=="string"||!n.modelVersion||

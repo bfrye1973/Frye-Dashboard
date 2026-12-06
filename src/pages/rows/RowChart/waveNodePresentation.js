@@ -4,7 +4,7 @@ export const WAVE_NODE_DEGREES=Object.freeze([
   ["PRIMARY","Primary","#facc15"],
   ["INTERMEDIATE","Intermediate","#fb7185"],
   ["MINOR","Minor","#f472b6"],
-  ["MINUTE","Minute","#a78bfa"],
+  ["MINUTE","Minute","#ef4444"], // owner chart colour: Minute = red (12/06)
   ["SUBMINUTE","Subminute","#38bdf8"],
   ["MICRO","Micro","#22c55e"],
   ["SUBMICRO","Submicro","#f59e0b"],
