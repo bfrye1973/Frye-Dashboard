@@ -13,6 +13,8 @@ function isActive(item, location) {
 
   const [path, hash = ""] = item.href.split("#");
 
+  if (item.prefixMatch && location.pathname.startsWith(`${path}/`)) return true;
+
   if (location.pathname !== path) return false;
 
   if (!hash) return true;
@@ -114,6 +116,16 @@ function RedlineIcon({ type, size = 22 }) {
     );
   }
 
+  if (type === "learning") {
+    return (
+      <svg {...common}>
+        <path d="M2 9l10-5 10 5-10 5-10-5z" />
+        <path d="M6 11v5c2 2 10 2 12 0v-5" />
+        <path d="M22 9v6" />
+      </svg>
+    );
+  }
+
   return (
     <svg {...common}>
       <path d="M6 4h12v16H6z" />
@@ -161,6 +173,7 @@ export function RedlineNavRail() {
     { icon: "chart", short: "Chart", label: "Chart", href: "/chart" },
     { icon: "journal", short: "Journal", label: "Journal", href: "/journal-full" },
     { icon: "journal", short: "Review", label: "Daily Trade Review", href: "/daily-trade-review" },
+    { icon: "learning", short: "Learning", label: "Engine Learning", href: "/engine-learning", prefixMatch: true },
     { icon: "journal", short: "PAPER", label: "Manual PAPER Accounts", href: "/manual-paper-accounts" },
     { icon: "controls", short: "Tools", label: "Controls / Replay / AI Listen", href: "/controls" },
   ];
