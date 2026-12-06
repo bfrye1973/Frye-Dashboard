@@ -14,7 +14,7 @@ on:
       - 'src/pages/rows/RowChart/overlays/Engine22W5InnerRetraceFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.fixture.json'
-      - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteW4FloorFE.test.jsx'
+      - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.fixture.json'
       - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4FloorFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4FloorFE.fixture.json'
