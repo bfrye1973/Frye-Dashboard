@@ -197,18 +197,21 @@ function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS"
             level.touchEvidence?.verified === true;
           // A12: a locked W2 level reached below the W2 low after W2 is a count break (red), never green.
           const countBreak = level.status === "BELOW_W2_LOW" || level.status === "LIVE_BELOW_W2_LOW";
-          const pending = !ownerObserved && !observedTouch && !verified && !countBreak;
+          // Owner 12/06 15:19 AZ: a level below the (iv) floor is not live (greyed, never WATCH).
+          const dead = level.belowFloor === true || level.status === "BELOW_FLOOR";
+          const pending = !dead && !ownerObserved && !observedTouch && !verified && !countBreak;
           // A14: a W4 level at or below the W1 high (overlap line) sits in the count-break zone.
           const breakZone = level.countBreakZone === true;
-          const color = countBreak ? "#fca5a5" : pending ? (breakZone ? "#fda4af" : "#fbbf24") : "#86efac";
+          const color = dead ? "#64748b" : countBreak ? "#fca5a5" : pending ? (breakZone ? "#fda4af" : "#fbbf24") : "#86efac";
           return (
             <div
               key={`${level.key || level.label || "level"}-${index}`}
               style={{
                 // A12: the level nearest to the live price is highlighted (blue frame).
-                border: level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : breakZone ? "1px dashed #be123c" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
+                border: dead ? "1px dashed #334155" : level.nearest === true ? "2px solid #60a5fa" : countBreak ? "1px solid #7f1d1d" : breakZone ? "1px dashed #be123c" : pending ? "1px solid rgba(245,158,11,.45)" : "1px solid rgba(34,197,94,.35)",
                 borderRadius: 8,
-                background: countBreak || breakZone ? "#1b1013" : pending ? "#19150b" : "#081509",
+                background: dead ? "#0f141c" : countBreak || breakZone ? "#1b1013" : pending ? "#19150b" : "#081509",
+                opacity: dead ? 0.6 : 1,
                 padding: "5px 6px",
                 minWidth: 0,
               }}
@@ -220,6 +223,7 @@ function Engine22TargetGrid({ title, levels, collapsed = false, badge = "LEVELS"
                 {wavePrice(level.price)}
               </div>
               {pending ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>WATCH</div> : null}
+              {dead ? <div data-e22-below-floor="1" style={{color,fontSize:FS.tiny,fontWeight:1000}}>{String(level.floorLabel || "below the floor: not live").toUpperCase()}</div> : null}
               {ownerObserved ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>TOUCHED · OWNER CHART</div> : null}
               {observedTouch ? <div style={{color,fontSize:FS.tiny,fontWeight:900}}>{level.touchEvidenceType === "OWNER_W2_LOW_ANCHOR" ? "TOUCHED · W2 (OWNER W2 LOW)" :
                 level.touchEvidenceType === "OWNER_C_LOW" ? "TOUCHED · OWNER C LOW" :
@@ -594,8 +598,10 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5}}>
           {box("CONFIRM (ABOVE)",w4c.confirmRule?.price,String(w4c.confirmRule?.label||"10m close above B"),false)}
-          {box("KILL — (IV) DONE",w4c.killRule?.price,"10m close below: "+String(w4c.killRule?.alternate||"C extending"),true)}
-          {box("HARD LIMIT",w4c.hardLimit?.price,String(w4c.hardLimit?.label||""),true)}
+          {w4c.floor?box("FLOOR — COUNT DEAD BELOW",w4c.floor.price,"10m close below: "+String(w4c.killRule?.alternate||"count dead: owner to recount"),true)
+            :box("KILL — (IV) DONE",w4c.killRule?.price,"10m close below: "+String(w4c.killRule?.alternate||"C extending"),true)}
+          {w4c.w1TopLimit?box("(I) TOP — PASSED",w4c.w1TopLimit.price,String(w4c.w1TopLimit.label||""),false)
+            :box("HARD LIMIT",w4c.hardLimit?.price,String(w4c.hardLimit?.label||""),true)}
         </div>
         <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
       </div>
@@ -1317,8 +1323,10 @@ export default function Engine22MarketStructureCard({
       const nearest=livePrice!==null&&rLv.length?rLv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
       const vLv=desc(w.next?.levels).map(l=>({...l,compactStatus:true,label:String(l.basisLabel||"")+" × "+(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):"")}));
       const w3=waves.find(x=>x?.wave===3), lim=fin(w.hardLimit?.price)?w.hardLimit.price:null;
+      // Owner 12/06 15:19 AZ: after the floor fix the (iv) floor / kill is the C low; the (i) top hard limit is already passed.
+      const flo=w.floor&&fin(w.floor.price)?w.floor:null, top=w.w1TopLimit&&fin(w.w1TopLimit.price)?w.w1TopLimit:null;
       const groups=[
-        {key:"r",title:mk(4)+" RETRACE OF "+mk(3)+" "+wavePrice(w3?.from?.price)+" → "+wavePrice(w3?.to?.price)+" — ONE LIST"+(lim!==null?" · HARD LIMIT "+wavePrice(lim):""),
+        {key:"r",title:mk(4)+" RETRACE OF "+mk(3)+" "+wavePrice(w3?.from?.price)+" → "+wavePrice(w3?.to?.price)+" — ONE LIST"+(flo?" · FLOOR "+wavePrice(flo.price)+" (COUNT DEAD BELOW)":lim!==null?" · HARD LIMIT "+wavePrice(lim):""),
           levels:rLv.map(l=>l===nearest?{...l,nearest:true}:l),note:String(w.waveEnd?.label||"").toUpperCase()||null},
         // Owner wording 12/06: (v) only as "next if (iv) holds", below the (iv) table.
         ...(vLv.length?[{key:"v",title:"NEXT IF "+mk(4)+" HOLDS: "+mk(5)+" UP — TARGETS FROM THE "+mk(4)+" LOW "+wavePrice(w.next?.cLow)+" (PROVISIONAL)",levels:vLv}]:[])];
@@ -1337,8 +1345,11 @@ export default function Engine22MarketStructureCard({
           {label:"Status",value:String(w.waveEnd?.label||"CANDIDATE").toUpperCase()},
           {label:"Confirm",value:w.confirmRule?"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
           {label:"Kill",value:w.killRule?"10M CLOSE BELOW "+wavePrice(w.killRule.price)+" → "+String(w.killRule.alternate||"").toUpperCase():"NOT SET"},
-          {label:"Hard limit",value:lim!==null?wavePrice(lim)+" — "+String(w.hardLimit?.label||"").toUpperCase():"NOT SET"},
+          ...(flo?[{label:"Hard limit",value:top?String(top.label||"").toUpperCase():"(I) TOP"},
+            {label:"Floor",value:wavePrice(flo.price)+" — 10M CLOSE BELOW = COUNT DEAD, OWNER RECOUNTS"}]
+            :[{label:"Hard limit",value:lim!==null?wavePrice(lim)+" — "+String(w.hardLimit?.label||"").toUpperCase():"NOT SET"}]),
           ...(w.overlap?.label?[{label:"Overlap",value:String(w.overlap.label).toUpperCase()}]:[]),
+          ...(w.bearCase?.label?[{label:"Bear case",value:String(w.bearCase.label).toUpperCase()}]:[]),
           {label:"Next",value:String(w.next?.label||"").toUpperCase()},
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:rLv,
@@ -1448,10 +1459,12 @@ export default function Engine22MarketStructureCard({
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const cp=currentWavelength?.currentPrice;
       const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
-      const lv=[...(w.levels||[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,
+      const lv=[...(w.levels||[]),...(Array.isArray(w.belowFloorLevels)?w.belowFloorLevels:[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,
         label:"C "+(Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"")),
         ...(l.hit===true?{priority:String(l.hitLabel||"HIT").toUpperCase()}:{})}));
-      const nearest=livePrice!==null&&lv.length?lv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const flo=w.floor&&fin(w.floor.price)?w.floor:null;
+      const liveLv=lv.filter(l=>l.belowFloor!==true);
+      const nearest=livePrice!==null&&liveLv.length?liveLv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
       const L=w.parentLegs, g=w.abc||{}, pl=String(w.parentLabel||"MINUTE (IV) C").toUpperCase();
       const own={key:"c",title:"C TARGETS — "+String(w.levelsLabel||"").toUpperCase(),levels:lv.map(l=>l===nearest?{...l,nearest:true}:l),
         note:String(w.waveEnd?.label||"").toUpperCase()||null};
@@ -1467,7 +1480,9 @@ export default function Engine22MarketStructureCard({
           {label:"C",value:at(L.cLow)+(fin(g.c?.length)?" ("+wavePrice(g.c.length)+" PTS = "+Number(g.c.ratioOfA).toFixed(2)+" × A)":"")+" — END CANDIDATE"},
           {label:"Confirm",value:w.confirmRule?"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
           {label:"Kill",value:w.killRule?"10M CLOSE BELOW "+wavePrice(w.killRule.price)+" → "+String(w.killRule.alternate||"").toUpperCase():"NOT SET"},
-          {label:"Hard limit",value:w.hardLimit?wavePrice(w.hardLimit.price)+" — "+String(w.hardLimit.label||"").toUpperCase():"NOT SET"},
+          ...(flo?[{label:"Floor",value:wavePrice(flo.price)+" — 10M CLOSE BELOW = COUNT DEAD, OWNER RECOUNTS"},
+            ...(w.w1TopLimit?.label?[{label:"Hard limit",value:String(w.w1TopLimit.label).toUpperCase()}]:[])]
+            :[{label:"Hard limit",value:w.hardLimit?wavePrice(w.hardLimit.price)+" — "+String(w.hardLimit.label||"").toUpperCase():"NOT SET"}]),
           {label:"Next",value:String(w.next?.label||"").toUpperCase()},
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:lv,
