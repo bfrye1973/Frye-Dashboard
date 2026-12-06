@@ -6,8 +6,9 @@ const DEGREES = ["primary", "intermediate", "minor", "minute", "micro", "submicr
 // W5 UP (owner 12/02): W5 targets, W3-high minimum (truncation line) and cap lines use their own colors.
 // Owner 12/03: W5 inner retrace lines (inner 2 / inner 4 levels, inner-3 targets, inner-4 hard limit).
 const LINE_COLORS = { HARD_FLOOR: "#ef4444", INVALIDATION: "#f97316", TRUNCATION_LINE: "#facc15", CAP: "#a78bfa",
-  INNER_RETRACE: "#38bdf8", INNER_TARGET: "#34d399", INNER_HARD_LIMIT: "#ef4444" };
-const LINE_KINDS = ["C_TARGET", "HARD_FLOOR", "INVALIDATION", "W5_TARGET", "TRUNCATION_LINE", "CAP", "INNER_RETRACE", "INNER_TARGET", "INNER_HARD_LIMIT"];
+  INNER_RETRACE: "#38bdf8", INNER_TARGET: "#34d399", INNER_HARD_LIMIT: "#ef4444", CONFIRM: "#22c55e" };
+// Owner recount 12/06: CONFIRM = the Minute (iv) end confirms on a 10m close above this line (B), on the Submicro C-targets card.
+const LINE_KINDS = ["C_TARGET", "HARD_FLOOR", "INVALIDATION", "W5_TARGET", "TRUNCATION_LINE", "CAP", "INNER_RETRACE", "INNER_TARGET", "INNER_HARD_LIMIT", "CONFIRM"];
 const tickPrice = v => typeof v === "number" && Number.isFinite(v) && v > 0 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-8;
 // Validated read of the Engine 22 Submicro level lines (fails closed: null).
 export function engine22FlatLevelLines(packet) {
