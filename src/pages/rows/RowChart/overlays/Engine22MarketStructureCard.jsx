@@ -1320,11 +1320,12 @@ export default function Engine22MarketStructureCard({
       const groups=[
         {key:"r",title:mk(4)+" RETRACE OF "+mk(3)+" "+wavePrice(w3?.from?.price)+" → "+wavePrice(w3?.to?.price)+" — ONE LIST"+(lim!==null?" · HARD LIMIT "+wavePrice(lim):""),
           levels:rLv.map(l=>l===nearest?{...l,nearest:true}:l),note:String(w.waveEnd?.label||"").toUpperCase()||null},
-        ...(vLv.length?[{key:"v",title:mk(5)+" UP TARGETS FROM THE "+mk(4)+" LOW "+wavePrice(w.next?.cLow)+" (PROVISIONAL)",levels:vLv}]:[])];
+        // Owner wording 12/06: (v) only as "next if (iv) holds", below the (iv) table.
+        ...(vLv.length?[{key:"v",title:"NEXT IF "+mk(4)+" HOLDS: "+mk(5)+" UP — TARGETS FROM THE "+mk(4)+" LOW "+wavePrice(w.next?.cLow)+" (PROVISIONAL)",levels:vLv}]:[])];
       const g=w.abc||{};
       return {
-        degree,label,active:true,direction:"DOWN",badge:mk(4)+" DOWN",hideLegacyFib:true,
-        subtitle:"Owner recount 12/06 — "+mk(4)+" regular flat, end CANDIDATE, research only",
+        degree,label,active:true,direction:"DOWN",badge:mk(4)+" DOWN — CANDIDATE",hideLegacyFib:true,
+        subtitle:"Owner recount 12/06 — "+mk(4)+" "+String(w.patternLabel||"ABC").toLowerCase()+", might be done (CANDIDATE), research only",
         headline:w.headline,fibTitle:groups[0].title,fibGroups:groups,
         rows:[
           {label:"Parent",value:String(w.parentLabel||"").toUpperCase()},

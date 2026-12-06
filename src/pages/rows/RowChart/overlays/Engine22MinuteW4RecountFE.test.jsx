@@ -15,13 +15,15 @@ const card=(v,head)=>{const i=v.indexOf(head);expect(i).toBeGreaterThan(-1);cons
   const m=/">(MINOR|MINUTE|SUBMINUTE|MICRO|SUBMICRO)<\/DIV>/i.exec(rest);return m?rest.slice(0,m.index):rest;};
 
 test("MINUTE (iv) DOWN: one list 7329.75 / 7263.50 / 7210.00 / 7156.25 / 7080.00, hard limit 6982.75, confirm / kill, overlap, (v) targets",()=>{
-  const v=markup(),m=card(v,"MINUTE (iv) DOWN — REGULAR FLAT, END CANDIDATE 7278.75"),up=m.toUpperCase();
+  const v=markup(),m=card(v,"MINUTE (iv) DOWN — FIBS IN, MIGHT BE DONE (CANDIDATE)"),up=m.toUpperCase();
   for(const p of ["7329.75","7263.50","7210.00","7156.25","7080.00"]) expect(m).toContain(p);
   for(const t of ["(IV) RETRACE OF (III) 6982.75 → 7437.00 — ONE LIST · HARD LIMIT 6982.75","10M CLOSE ABOVE 7433.50","10M CLOSE BELOW 7278.75",
     "(I) HIGH 7314.25 (R2 OVERLAP): OWNER ACCEPTED","REGULAR FLAT","(97% OF A)","1.27 × A","END CANDIDATE","06:30 KEPT; 10:30 PENDING OWNER",
-    "(V) UP TARGETS FROM THE (IV) LOW 7278.75 (PROVISIONAL)","CONFIRM (ABOVE)","KILL — (IV) DONE"]) expect(up).toContain(t);
+    "NEXT IF (IV) HOLDS: (V) UP — TARGETS FROM THE (IV) LOW 7278.75 (PROVISIONAL)","CONFIRM (ABOVE)","KILL — (IV) DONE"]) expect(up).toContain(t);
   for(const p of ["7535.25","7611.25","7694.00"]) expect(m).toContain(p);
   expect(up).not.toContain("(III) UP");
+  // the (iv) table comes before the (v) "next if (iv) holds" list
+  expect(up.indexOf("0.786")).toBeLessThan(up.indexOf("NEXT IF (IV) HOLDS: (V) UP — TARGETS"));
 });
 
 test("SUBMICRO = (iv) C targets: 7312.00 / 7279.00 HIT / 7237.00 / 7190.50; no Submicro (1)/(2) content",()=>{

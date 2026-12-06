@@ -521,7 +521,8 @@
   "activeWave": "W4",
   "direction": "DOWN",
   "stage": "W4_DOWN_END_CANDIDATE",
-  "headline": "MINUTE (iv) DOWN — REGULAR FLAT, END CANDIDATE 7278.75",
+  "headline": "MINUTE (iv) DOWN — FIBS IN, MIGHT BE DONE (CANDIDATE)",
+  "patternLabel": "REGULAR FLAT",
   "parentDegree": "minor",
   "parentWave": "W1",
   "parentLabel": "Minor 1",
@@ -946,7 +947,7 @@
   "ruleNote": "(iii) 454.25 is longer than (i) 415.25: no length cap on (v)",
   "next": {
    "status": "AWAITING_W4_CONFIRM",
-   "label": "Minute (v) UP next (completes Minor 1); targets from the (iv) low 7278.75 (provisional)",
+   "label": "Next if (iv) holds: Minute (v) UP (completes Minor 1); targets from the (iv) low 7278.75 (provisional)",
    "cLow": 7278.75,
    "levels": [
     {
