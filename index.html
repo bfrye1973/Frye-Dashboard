@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline Trading — Your strategy, tuned every week</title>
+<meta name="description" content="Trading intelligence for disciplined traders: market breadth, institutional zones, wave structure, and a strategy coach that tests your own rules every week.">
+<meta property="og:title" content="Redline Trading">
+<meta property="og:description" content="Everyone sees the same charts. The edge is what you do next.">
+<meta property="og:image" content="cockpit.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#08090C}
+a{color:#F2F3F5;text-decoration:none}a:hover{color:#FF4D5E}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#F5C542;font-weight:700}
+.h2{font-size:clamp(34px,4.4vw,56px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:14px 0 0;color:#F2F3F5}
+.lede{font-size:18px;line-height:1.6;color:#A3A8B4;max-width:720px;margin:20px 0 0}
+.card{background:#101218;border:1px solid #1F232D;border-radius:14px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.num{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#FF4D5E;letter-spacing:.12em}
+.ct{font-size:20px;font-weight:700;color:#F2F3F5;margin:0;letter-spacing:-.01em}
+.cq{font-size:15px;line-height:1.55;color:#A3A8B4;margin:0}
+.how{border-top:1px solid #1F232D;padding-top:14px;margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.howl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:#F5C542;font-weight:700}
+.howt{font-size:14px;line-height:1.55;color:#D5D8DF;margin:0}
+.badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.live{background:#0F2A1C;color:#4ADE80;border:1px solid #1E5A38}
+.beta{background:#2A2410;color:#F5C542;border:1px solid #5A4A1E}
+.soon{background:#1A1D24;color:#A3A8B4;border:1px solid #2E333E}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:10px;font-weight:700;font-size:15px;box-sizing:border-box}
+.btnp{background:#E11D35;color:#fff}.btnp:hover{background:#FF3348;color:#fff}
+.btng{border:1px solid #2E333E;color:#F2F3F5}.btng:hover{border-color:#FF4D5E;color:#fff}
+.sec{padding:110px 0;border-top:1px solid #161920}
+.tool{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1A1D24;font-size:14px;color:#D5D8DF}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+.dot{width:44px;height:44px;border-radius:50%;background:#1A0B0E;border:1px solid #5A1620;color:#FF4D5E;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;padding:16px 20px;font-size:12px;letter-spacing:.12em;font-family:'JetBrains Mono',monospace;color:#A3A8B4;border-bottom:1px solid #1F232D}
+.tbl td{padding:16px 20px;border-bottom:1px solid #1A1D24;color:#A3A8B4}
+.tbl td:last-child{color:#F2F3F5;font-weight:600}
+input::placeholder{color:#6B7180}
+</style>
+
+<style>html{scroll-behavior:smooth}@media(max-width:600px){.wrap{padding:0 18px}.sec{padding:72px 0}}[style*="minmax(420px"]{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))!important}[style*="minmax(340px"]{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))!important}.grid3{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important}</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; background: #08090C; color: #F2F3F5; min-height: 100vh">
+
+<!-- NAV -->
+<header style="position: sticky; top: 0; z-index: 10; background: rgba(8,9,12,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid #161920">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; flex-wrap: wrap">
+<a href="#top" style="display: flex; align-items: center; gap: 12px">
+<span style="width: 38px; height: 38px; border-radius: 9px; border: 2px solid #E11D35; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #E11D35; font-size: 20px">R</span>
+<span style="display: flex; flex-direction: column; line-height: 1.1">
+<span style="font-weight: 800; letter-spacing: .14em; font-size: 15px">REDLINE TRADING</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .3em; color: #A3A8B4">POWERED BY AI</span>
+</span>
+</a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 26px; flex-wrap: wrap; font-size: 14px; font-weight: 500">
+<a href="#coach">Strategy Coach</a>
+<a href="#edge">The Edge</a>
+<a href="#essentials">The 9 Essentials</a>
+<a href="#how">How It Connects</a>
+<a href="#platform">The Platform</a>
+<a href="#roadmap">Roadmap</a>
+<a class="btn btnp" href="#waitlist" style="min-height: 44px; padding: 0 18px">Book a Live Demo</a>
+</nav>
+</div>
+</header>
+
+<!-- HERO -->
+<section id="top" style="background: radial-gradient(1000px 520px at 78% 30%, rgba(225,29,53,0.18), transparent 70%); padding: 96px 0 72px">
+<div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 56px; align-items: center">
+<div>
+<div class="eyebrow">Trading Intelligence for Disciplined Traders</div>
+<h1 style="font-size: clamp(44px, 5.6vw, 76px); line-height: 1.0; letter-spacing: -.045em; font-weight: 800; margin: 18px 0 0">Everyone sees the same charts. <span style="color: #FF3348">The edge is what you do next.</span></h1>
+<p class="lede" style="font-size: 19px">Knowing when to act, when to wait and what not to do. Redline weighs the whole market, the structure and your own rules before every trade, so discipline is built into the process, for new and experienced traders alike.</p>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 34px">
+<a class="btn btnp" href="#waitlist">Book a Live Demo</a>
+<a class="btn btng" href="#edge">See How Redline Decides</a>
+</div>
+<a href="#coach" style="display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; font-size: 15px; font-weight: 600; color: #F2F3F5; min-height: 44px"><span class="badge soon">COMING</span>Your own strategy, tuned every week →</a>
+<p style="font-size: 13px; color: #6B7180; margin: 22px 0 0">Analysis and decision-support platform. Automated execution is a separate, later release.</p>
+</div>
+<figure style="margin: 0; border: 1px solid #3A1219; border-radius: 16px; overflow: hidden; background: #0B0C10; box-shadow: 0 40px 120px rgba(225,29,53,0.18)">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #1F232D; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .12em">
+<span style="display: flex; align-items: center; gap: 8px; color: #F2F3F5; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80"></span>REDLINE COCKPIT</span>
+<span style="color: #F5C542; font-weight: 700">ENGINES 22 · 25 · 29</span>
+</div>
+<img src="cockpit.png" alt="Redline cockpit showing the ES master meter, gear state Bear 3, market health 23 of 100, breadth, stock volume, distribution and sector readings" style="display: block; width: 100%; height: auto">
+<figcaption style="padding: 10px 16px; font-size: 12px; color: #6B7180; border-top: 1px solid #1F232D">Actual product screenshot · historical capture, not live data or a trade signal</figcaption>
+</figure>
+</div>
+
+<!-- STAT BAR -->
+<div class="wrap" style="margin-top: 72px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border: 1px solid #1F232D; border-radius: 14px; overflow: hidden; background: #0D0F14">
+<div style="padding: 26px 28px; border-right: 1px solid #1F232D"><div style="font-size: 40px; font-weight: 800; letter-spacing: -.03em">5,000+</div><div class="howl" style="color: #A3A8B4; margin-top: 6px">STOCKS MONITORED</div></div>
+<div style="padding: 26px 28px; border-right: 1px solid #1F232D"><div style="font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: #FF3348">5</div><div class="howl" style="color: #A3A8B4; margin-top: 6px">TIMEFRAMES · 10M TO EOD</div></div>
+<div style="padding: 26px 28px; border-right: 1px solid #1F232D"><div style="font-size: 40px; font-weight: 800; letter-spacing: -.03em">11</div><div class="howl" style="color: #A3A8B4; margin-top: 6px">SECTORS TRACKED</div></div>
+<div style="padding: 26px 28px"><div style="font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: #FF3348">15</div><div class="howl" style="color: #A3A8B4; margin-top: 6px">TOOLS · ONE PLATFORM</div></div>
+</div>
+</div>
+</section>
+
+<!-- STRATEGY COACH -->
+<section id="coach" class="sec" style="background: radial-gradient(900px 480px at 85% 10%, rgba(225,29,53,0.12), transparent 70%)">
+<div class="wrap">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span class="eyebrow">Strategy Coach · for intermediate and advanced traders</span><span class="badge soon">COMING</span></div>
+<h2 class="h2">Your strategy. <span style="color: #FF3348">Tuned every week.</span></h2>
+<p class="lede">You already have charts, scanners and a journal. What you don't have is a coach that studies your own rules. Give Redline your strategy and every week it replays your trades, the ones you took, missed and avoided, tests what would make them better, and shows you the evidence. You decide what changes.</p>
+
+<div class="grid3" style="margin-top: 44px">
+<article class="card"><span class="num">01 / BRING YOUR RULES</span>
+<h3 class="ct">Your strategy and your history.</h3>
+<p class="cq">Setups, entries, stops, targets and size, plus your past trades if you have them. We turn them into a strategy Redline can replay and measure.</p></article>
+<article class="card"><span class="num">02 / WE TEST EVERY TRADE</span>
+<h3 class="ct">Taken, missed and avoided.</h3>
+<p class="cq">Each idea is tested against your current rules on past data, with no peeking ahead, alongside the market structure and breadth at every entry.</p></article>
+<article class="card"><span class="num">03 / YOU APPROVE THE CHANGES</span>
+<h3 class="ct">A short weekly report.</h3>
+<p class="cq">One or two tested suggestions, each with the before and after and the trade-off. Approve, ignore, or ask it to test something else.</p></article>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; margin-top: 22px; align-items: stretch">
+
+<figure style="margin: 0; border: 1px solid #3A1219; border-radius: 14px; overflow: hidden; background: #0B0C10; display: flex; flex-direction: column">
+<div class="row" style="padding: 14px 20px; border-bottom: 1px solid #1F232D"><span class="howl" style="color: #F2F3F5">REAL EXAMPLE · FOUNDER'S STRATEGY · DEC 4, 2026</span><span class="badge beta">HYPOTHETICAL BACKTEST</span></div>
+<div style="padding: 22px 20px; display: flex; flex-direction: column; gap: 18px">
+<div><div class="howl">WHAT WE FOUND</div><p class="howt" style="margin-top: 6px; font-size: 16px">Your fixed stop is too wide when the zone is wide. One trade gave back a +51-point open gain while the stop sat 38 points away.</p></div>
+<div><div class="howl">15+ VARIANTS TESTED ON YOUR LAST 31 TRADES</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px">
+<div style="border: 1px solid #1F232D; border-radius: 10px; padding: 14px; background: #0D0F14"><div class="howl" style="color: #A3A8B4">CURRENT RULE</div><p class="howt" style="margin-top: 6px">Stop 0.25% past the zone</p><p style="margin: 8px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A8B4">Avg loss / contract: −$227</p></div>
+<div style="border: 1px solid #1E5A38; border-radius: 10px; padding: 14px; background: #0C1A12"><div class="howl" style="color: #4ADE80">BEST ALTERNATIVE</div><p class="howt" style="margin-top: 6px; color: #F2F3F5">Stop sized to 15% of the zone</p><p style="margin: 8px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4ADE80">Avg loss / contract: −$188</p></div>
+</div>
+<p class="howt" style="margin-top: 10px; color: #A3A8B4"><span style="font-family: 'JetBrains Mono', monospace; color: #D5D8DF">Net over the same trades: <span style="color: #4ADE80">+$1,669</span> vs current · winners cut short: 0</span><br>Also tested and rejected: locking profit early (cut the biggest winners in half) and a hard 25-point stop cap.</p></div>
+<div><div class="howl">THE TRADE-OFF</div><p class="howt" style="margin-top: 6px; color: #A3A8B4">Tighter on some trades: one recent trade would have been stopped instead of staying open. Small sample, so the suggestion is a 2-week paper trial first.</p></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" class="btn btnp" style="border: 0; min-height: 44px; font-family: inherit; cursor: pointer">Approve for paper trial</button>
+<button type="button" class="btn btng" style="background: none; min-height: 44px; font-family: inherit; cursor: pointer">Ignore</button>
+<button type="button" class="btn btng" style="background: none; min-height: 44px; font-family: inherit; cursor: pointer">Test something else</button>
+</div>
+</div>
+<figcaption style="margin-top: auto; padding: 10px 20px; font-size: 12px; color: #6B7180; border-top: 1px solid #1F232D">Hypothetical backtest of the founder's own strategy on 31 past trades, per contract. Hypothetical or simulated results have inherent limitations, do not represent actual trading, and don't guarantee future results.</figcaption>
+</figure>
+
+<div class="card" style="padding: 30px; gap: 18px">
+<span class="howl">WHY TRADERS TRUST IT</span>
+<div><h3 class="ct" style="font-size: 18px">Evidence, not opinions.</h3><p class="cq" style="margin-top: 4px">Every suggestion is tested on your own trades and comes with its trade-off.</p></div>
+<div><h3 class="ct" style="font-size: 18px">You stay in control.</h3><p class="cq" style="margin-top: 4px">Nothing changes automatically. It never places trades and never edits your rules without your approval.</p></div>
+<div><h3 class="ct" style="font-size: 18px">It learns from what didn't happen.</h3><p class="cq" style="margin-top: 4px">Missed trades and losses avoided count, not just wins and losses.</p></div>
+<div><h3 class="ct" style="font-size: 18px">Honest about uncertainty.</h3><p class="cq" style="margin-top: 4px">It tells you when a sample is too small to trust.</p></div>
+</div>
+
+</div>
+
+<!-- PRIVACY PROMISE -->
+<div id="privacy" style="margin-top: 22px; border: 1px solid #5A1620; border-radius: 16px; padding: 36px; background: #0D0F14; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px; align-items: start">
+<div>
+<div class="eyebrow">Our Privacy Promise</div>
+<p style="margin: 14px 0 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -.025em; color: #F2F3F5">Your strategy stays yours. <span style="color: #FF3348">Always.</span></p>
+<p class="cq" style="margin-top: 14px">Your strategy is your edge. We built Strategy Coach so it never leaves your hands.</p>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+<li class="howt" style="font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px"><span style="color: #FF4D5E; font-weight: 800" aria-hidden="true">✓</span><span><strong style="color: #F2F3F5">Private to your account.</strong> Your rules, trades and reports are yours alone.</span></li>
+<li class="howt" style="font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px"><span style="color: #FF4D5E; font-weight: 800" aria-hidden="true">✓</span><span><strong style="color: #F2F3F5">Never shared or sold.</strong> Not with other users, partners or anyone else.</span></li>
+<li class="howt" style="font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px"><span style="color: #FF4D5E; font-weight: 800" aria-hidden="true">✓</span><span><strong style="color: #F2F3F5">Never used to improve anyone else's strategy.</strong> What Redline learns from your trades works only for you.</span></li>
+<li class="howt" style="font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px"><span style="color: #FF4D5E; font-weight: 800" aria-hidden="true">✓</span><span><strong style="color: #F2F3F5">Delete it any time.</strong> Ask and your strategy and trade history are removed.</span></li>
+<li class="howt" style="font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px"><span style="color: #FF4D5E; font-weight: 800" aria-hidden="true">✓</span><span><strong style="color: #F2F3F5">Research software, not advice.</strong> It tests your own rules. It never tells you to buy or sell.</span></li>
+</ul>
+</div>
+
+<div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 36px; align-items: center">
+<a class="btn btnp" href="#waitlist">Book a Live Demo</a>
+<a class="btn btng" href="#waitlist">Reserve a Founding Beta Spot</a>
+<span style="font-size: 14px; color: #A3A8B4">Strategy Coach is in development. Founding members get first access.</span>
+</div>
+</div>
+</section>
+
+<!-- THE EDGE -->
+<section id="edge" class="sec" style="background: linear-gradient(180deg, #0B0C10, #08090C)">
+<div class="wrap">
+<div class="eyebrow">Where the Edge Really Is</div>
+<h2 class="h2">Finding the trade is the easy part. <span style="color: #FF3348">Managing it is everything.</span></h2>
+<p class="lede">Every trader is watching the same index, the same levels and the same names. What separates consistent traders from everyone else is how they handle the decision: the risk, the timing and the discipline to sit out. That is exactly what Redline is built around.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 44px">
+
+<article class="card"><span class="num">01 / CONTROL RISK</span>
+<h3 class="ct">Know your loss before you enter.</h3>
+<p class="cq">Every setup carries a stop, a size and an invalidation level before you commit, with your daily limit always in view.</p>
+<div class="how"><span class="howl">RISK PLAN + INVALIDATION</span></div></article>
+
+<article class="card"><span class="num">02 / WHEN TO ACT</span>
+<h3 class="ct">Act when the evidence lines up.</h3>
+<p class="cq">Price reaches an institutional zone, the wave structure agrees and the broad market confirms. Only then does Redline show GO.</p>
+<div class="how"><span class="howl">ZONES + ENGINE 22 + CONFIRMATION</span></div></article>
+
+<article class="card"><span class="num">03 / WHEN TO WAIT</span>
+<h3 class="ct">WAIT is a position too.</h3>
+<p class="cq">When thousands of stocks underneath disagree with the index, Redline tells you. The chart can look strong while the market quietly weakens.</p>
+<div class="how"><span class="howl">ENGINE 25 BREADTH + GEAR STATE</span></div></article>
+
+<article class="card"><span class="num">04 / WHAT NOT TO DO</span>
+<h3 class="ct">The best trade is often no trade.</h3>
+<p class="cq">No-trade states and rules you set in advance stop impulse, revenge and boredom trades before they start.</p>
+<div class="how"><span class="howl">TRADE-READINESS STATES</span></div></article>
+
+</div>
+<div style="margin-top: 40px; border: 1px solid #3A1219; border-radius: 14px; padding: 28px 32px; background: #0D0F14">
+<p style="margin: 0; font-size: 20px; line-height: 1.5; color: #F2F3F5; font-weight: 600; letter-spacing: -.01em">Trading isn't only science. <span style="color: #FF3348">Redline gives you the evidence; the discipline to follow it is yours.</span></p>
+<p class="cq" style="margin-top: 10px">And your journal and Daily Trade Review show you, trade by trade, where that discipline held and where it slipped.</p>
+</div>
+</div>
+</section>
+
+<!-- 9 ESSENTIALS -->
+<section id="essentials" class="sec">
+<div class="wrap">
+<div class="eyebrow">The 9 Essentials</div>
+<h2 class="h2">Nine things every serious trader must master. <span style="color: #FF3348">One platform built for all nine.</span></h2>
+<p class="lede">You already know the challenges. Here is how Redline supports each one, and exactly what is available today.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; align-items: center">
+<span class="badge live">LIVE</span><span style="font-size: 13px; color: #A3A8B4; margin-right: 14px">Available now</span>
+<span class="badge beta">BETA</span><span style="font-size: 13px; color: #A3A8B4; margin-right: 14px">In testing</span>
+<span class="badge soon">COMING</span><span style="font-size: 13px; color: #A3A8B4">On the roadmap</span>
+</div>
+<div class="grid3" style="margin-top: 36px">
+
+<article class="card"><div class="row"><span class="num">01 / STRATEGY</span><span class="badge beta">BETA</span></div>
+<h3 class="ct">Trade a Plan, Not a Hunch.</h3>
+<p class="cq">Do you have a written strategy with a measurable edge, or are you hoping the next trade works?</p>
+<div class="how"><span class="howl">STRATEGY FRAMEWORK + ENGINE 22</span><p class="howt">Define setups, triggers, targets and invalidation once, then see them alongside wave structure on every chart.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">02 / RISK</span><span class="badge soon">COMING</span></div>
+<h3 class="ct">Protect Capital First.</h3>
+<p class="cq">Do you know exactly what you can lose before you enter, on the trade and for the day?</p>
+<div class="how"><span class="howl">RISK BUDGET + POSITION PLAN</span><p class="howt">Turn stop distance into contract size, set per-trade and daily loss limits, and see invalidation before you commit.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">03 / DIRECTION</span><span class="badge live">LIVE</span></div>
+<h3 class="ct">Trade With the Market.</h3>
+<p class="cq">Is the market trending, weakening or ranging, and does your setup fit that environment?</p>
+<div class="how"><span class="howl">ENGINE 29 + GEAR STATE</span><p class="howt">A live read of market character, from supported to unconfirmed, across 10-minute to end-of-day timeframes.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">04 / DISCIPLINE</span><span class="badge live">LIVE</span></div>
+<h3 class="ct">Take Emotion Out of the Trade.</h3>
+<p class="cq">Fear cuts winners short. Greed holds losers too long. Who is really making your decisions?</p>
+<div class="how"><span class="howl">COCKPIT + TRADE-READINESS STATES</span><p class="howt">Objective evidence and clear go, wait and no-trade states replace impulse with rules you set in advance.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">05 / STRUCTURE</span><span class="badge live">LIVE</span></div>
+<h3 class="ct">Know the Structure First.</h3>
+<p class="cq">Are you trading with the larger wave and trend, or fighting a move you don't understand?</p>
+<div class="how"><span class="howl">ENGINE 22 + INSTITUTIONAL ZONES</span><p class="howt">Elliott Wave degrees, Fibonacci levels and negotiated institutional zones together in chart context.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">06 / ENTRY &amp; EXIT</span><span class="badge beta">BETA</span></div>
+<h3 class="ct">Know When to Strike and When to Leave.</h3>
+<p class="cq">Is your entry confirmed, and is your exit planned before fear or hope decides for you?</p>
+<div class="how"><span class="howl">ZONES + TARGETS + CONFIRMATION</span><p class="howt">Align entries with waves, zones and broad-market confirmation; manage exits with targets and invalidation.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">07 / JOURNAL</span><span class="badge beta">BETA</span></div>
+<h3 class="ct">Every Trade Has a Story.</h3>
+<p class="cq">If you aren't recording your decisions and results, how do you know what actually works?</p>
+<div class="how"><span class="howl">TRANSACTION JOURNAL</span><p class="howt">Trades, fees and decisions, each recorded with the strategy and market conditions at entry.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">08 / LEARNING</span><span class="badge soon">COMING</span></div>
+<h3 class="ct">Learn From Every Trade.</h3>
+<p class="cq">Your trading history holds the answers. Are you actually using it?</p>
+<div class="how"><span class="howl">YOUR PERSONAL STRATEGY AI</span><p class="howt">Studies your trades by setup and market condition: what to keep, what to change and what to stop.</p></div></article>
+
+<article class="card"><div class="row"><span class="num">09 / UNDER THE HOOD</span><span class="badge live">LIVE</span></div>
+<h3 class="ct">See What Price Can't Tell You.</h3>
+<p class="cq">Is the index strong, or are thousands of stocks quietly flashing warnings underneath?</p>
+<div class="how"><span class="howl">ENGINE 25 + MARKET BREADTH</span><p class="howt">Market health, breadth, directional volume, distribution and 11-sector participation in one view.</p></div></article>
+
+</div>
+</div>
+</section>
+
+<!-- HOW IT CONNECTS -->
+<section id="how" class="sec" style="background: linear-gradient(180deg, #0B0C10, #08090C)">
+<div class="wrap">
+<div class="eyebrow">How It Connects</div>
+<h2 class="h2">One trade. <span style="color: #FF3348">Every step connected.</span></h2>
+<p class="lede">This is what turnkey means: each tool feeds the next, so nothing lives in a separate window or spreadsheet.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px 40px; margin-top: 48px">
+<div class="step"><span class="dot">01</span><div><div class="howl">ANALYZE</div><p class="howt" style="font-size: 16px; margin-top: 6px">Engine 25 shows market health at 23/100. Engine 29 reads <strong style="color: #FF4D5E">Bear 3 · strong downside</strong>.</p></div></div>
+<div class="step"><span class="dot">02</span><div><div class="howl">PLAN</div><p class="howt" style="font-size: 16px; margin-top: 6px">Your rule allows longs only in Gear 1–2. Redline shows <strong style="color: #F5C542">WAIT</strong>.</p></div></div>
+<div class="step"><span class="dot">03</span><div><div class="howl">STRUCTURE</div><p class="howt" style="font-size: 16px; margin-top: 6px">Engine 22 shows wave 5 nearly complete as price enters an institutional zone.</p></div></div>
+<div class="step"><span class="dot">04</span><div><div class="howl">ENTER</div><p class="howt" style="font-size: 16px; margin-top: 6px">The gear shifts and the zone holds. Your setup is confirmed.</p></div></div>
+<div class="step"><span class="dot">05</span><div><div class="howl">SIZE</div><p class="howt" style="font-size: 16px; margin-top: 6px">12-point stop × 3 MES contracts = $180 at risk, inside your daily limit.</p></div></div>
+<div class="step"><span class="dot">06</span><div><div class="howl">EXIT</div><p class="howt" style="font-size: 16px; margin-top: 6px">Target at the next zone. Invalidation at the zone low.</p></div></div>
+<div class="step"><span class="dot">07</span><div><div class="howl">JOURNAL</div><p class="howt" style="font-size: 16px; margin-top: 6px">The trade is saved with the gear, health score and wave count at entry.</p></div></div>
+<div class="step"><span class="dot">08</span><div><div class="howl">LEARN</div><p class="howt" style="font-size: 16px; margin-top: 6px">Your AI finds this setup's expectancy drops when market health is below 30.</p></div></div>
+</div>
+<p style="font-size: 13px; color: #6B7180; margin: 36px 0 0">Illustrative example of the intended workflow. Not a real trade or a recommendation.</p>
+</div>
+</section>
+
+<!-- 15 TOOLS / 5 SYSTEMS -->
+<section id="platform" class="sec">
+<div class="wrap">
+<div class="eyebrow">The Platform</div>
+<h2 class="h2">15 tools. 5 systems. <span style="color: #FF3348">One platform.</span></h2>
+<p class="lede">Most traders stitch these together from five separate products. Redline organizes them into five connected systems.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 44px">
+
+<div class="card" style="padding: 22px; gap: 4px"><span class="num">01</span><h3 class="ct" style="font-size: 17px; margin-bottom: 8px">Market Intelligence</h3>
+<div class="tool"><span>Professional chart</span><span class="badge live">LIVE</span></div>
+<div class="tool"><span>Wave structure</span><span class="badge live">LIVE</span></div>
+<div class="tool"><span>Institutional zones</span><span class="badge beta">BETA</span></div>
+<div class="tool"><span>Market breadth</span><span class="badge live">LIVE</span></div>
+<div class="tool"><span>Market character</span><span class="badge live">LIVE</span></div>
+<div class="tool" style="border: 0"><span>Market data</span><span class="badge live">LIVE</span></div></div>
+
+<div class="card" style="padding: 22px; gap: 4px"><span class="num">02</span><h3 class="ct" style="font-size: 17px; margin-bottom: 8px">Trade Planning</h3>
+<div class="tool"><span>Fibonacci &amp; targets</span><span class="badge live">LIVE</span></div>
+<div class="tool" style="border: 0"><span>Strategy &amp; trade plan</span><span class="badge beta">BETA</span></div></div>
+
+<div class="card" style="padding: 22px; gap: 4px"><span class="num">03</span><h3 class="ct" style="font-size: 17px; margin-bottom: 8px">Risk &amp; Discipline</h3>
+<div class="tool"><span>Market health</span><span class="badge live">LIVE</span></div>
+<div class="tool"><span>Position sizing &amp; limits</span><span class="badge soon">COMING</span></div>
+<div class="tool" style="border: 0"><span>Economic calendar</span><span class="badge soon">COMING</span></div></div>
+
+<div class="card" style="padding: 22px; gap: 4px"><span class="num">04</span><h3 class="ct" style="font-size: 17px; margin-bottom: 8px">Trading Journal</h3>
+<div class="tool" style="border: 0"><span>Transaction journal</span><span class="badge beta">BETA</span></div></div>
+
+<div class="card" style="padding: 22px; gap: 4px"><span class="num">05</span><h3 class="ct" style="font-size: 17px; margin-bottom: 8px">Performance Intelligence</h3>
+<div class="tool"><span>Strategy analytics</span><span class="badge soon">COMING</span></div>
+<div class="tool"><span>Backtest &amp; replay</span><span class="badge soon">COMING</span></div>
+<div class="tool" style="border: 0"><span>Personal strategy AI</span><span class="badge soon">COMING</span></div></div>
+
+</div>
+</div>
+</section>
+
+<!-- UNDER THE HOOD -->
+<section class="sec" style="background: radial-gradient(900px 480px at 15% 20%, rgba(225,29,53,0.10), transparent 70%)">
+<div class="wrap">
+<div class="eyebrow">Beneath the Price Chart</div>
+<h2 class="h2">Price shows the move. <span style="color: #FF3348">Redline shows what's behind it.</span></h2>
+<p class="lede">One index can hide what thousands of stocks are revealing. Redline brings participation, directional volume, distribution and market character into every decision.</p>
+<div class="grid3" style="margin-top: 44px">
+<article class="card"><div class="row"><span class="howl">ENGINE 25</span><span class="badge live">LIVE</span></div><h3 class="ct">Market Health</h3><p class="cq">Breadth, buying and selling volume, distribution pressure and the longer-term health trend, scored in one readout.</p></article>
+<article class="card"><div class="row"><span class="howl">ENGINE 29</span><span class="badge live">LIVE</span></div><h3 class="ct">Market Character</h3><p class="cq">The 1-hour bigger picture, current pressure, 30-minute shifts and confirmation, with plain-language reasons for every reading.</p></article>
+<article class="card"><div class="row"><span class="howl">SECTOR PARTICIPATION</span><span class="badge live">LIVE</span></div><h3 class="ct">11 Sectors</h3><p class="cq">See where strength and weakness are concentrated, and whether a move is broad or carried by a few large names.</p></article>
+</div>
+</div>
+</section>
+
+<!-- ROADMAP: AI -->
+<section id="roadmap" class="sec">
+<div class="wrap">
+<div class="eyebrow">Coming Next</div>
+<h2 class="h2">Two AI systems. <span style="color: #FF3348">Built around your trading.</span></h2>
+<div class="grid3" style="margin-top: 44px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr))">
+<article class="card" style="padding: 32px; border-color: #3A1219"><div class="row"><span class="howl">STRATEGY AI BOT</span><span class="badge soon">COMING</span></div><h3 class="ct" style="font-size: 24px">A private research assistant for every trader.</h3><p class="cq">Learns your rules, studies every journaled trade against Engine 22, 25 and 29 conditions, finds where each strategy works or struggles, and tests improvements on out-of-sample data before suggesting them.</p><p class="howt" style="color: #F5C542">Suggestions only. You approve every change.</p></article>
+<article class="card" style="padding: 32px; border-color: #3A1219"><div class="row"><span class="howl">ENZO</span><span class="badge soon">COMING</span></div><h3 class="ct" style="font-size: 24px">Your market intelligence. Now you can talk to it.</h3><p class="cq">Ask why the market is weak when the index barely moved, review your last trade, or locate the zones. ENZO answers from your data and cites the readings behind every answer.</p><p class="howt" style="color: #F5C542">Uses only your authorized data.</p></article>
+</div>
+</div>
+</section>
+
+<!-- SCATTERED VS CONNECTED -->
+<section class="sec">
+<div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 56px; align-items: center">
+<div>
+<div class="eyebrow">Why Turnkey Matters</div>
+<h2 class="h2">From scattered tools to <span style="color: #FF3348">one connected process.</span></h2>
+<p class="lede">The real cost of a fragmented setup isn't another subscription. It's context-switching, manual reconciliation, and decisions made with pieces of the picture missing.</p>
+</div>
+<div style="border: 1px solid #1F232D; border-radius: 14px; overflow-x: auto; background: #0D0F14">
+<table class="tbl">
+<thead><tr><th>THE USUAL STACK</th><th style="color: #FF4D5E">REDLINE</th></tr></thead>
+<tbody>
+<tr><td>Charting platform</td><td>Chart + waves + zones together</td></tr>
+<tr><td>Breadth scanner</td><td>Engines 25 and 29 in one view</td></tr>
+<tr><td>Position calculator</td><td>Risk plan tied to every setup</td></tr>
+<tr><td>Trade journal</td><td>Journal linked to market conditions</td></tr>
+<tr><td style="border: 0">Spreadsheet analytics</td><td style="border: 0">Strategy AI that learns from you</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- LOOP -->
+<section class="sec" style="padding-bottom: 90px">
+<div class="wrap">
+<div class="eyebrow">The Continuous Improvement Loop</div>
+<h2 class="h2">Every decision should <span style="color: #FF3348">teach you something.</span></h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 40px">
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Analyze</span><span style="color: #FF4D5E" aria-hidden="true">→</span>
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Plan</span><span style="color: #FF4D5E" aria-hidden="true">→</span>
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Protect</span><span style="color: #FF4D5E" aria-hidden="true">→</span>
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Execute</span><span style="color: #FF4D5E" aria-hidden="true">→</span>
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Journal</span><span style="color: #FF4D5E" aria-hidden="true">→</span>
+<span class="badge" style="font-size: 14px; padding: 12px 20px; background: #160A0D; border: 1px solid #5A1620; color: #F2F3F5">Learn</span><span style="color: #FF4D5E" aria-hidden="true">↺</span>
+</div>
+<div style="margin-top: 48px; border: 1px solid #1F232D; border-radius: 12px; padding: 20px 24px; background: #0D0F14; font-size: 14px; line-height: 1.6; color: #A3A8B4"><strong style="color: #F2F3F5">Launch transparency:</strong> Redline launches as an analysis and decision-support platform. Automated execution is planned as a separate later release. Features marked Beta or Coming are in development. Historical analysis and analytics cannot guarantee profitable trades.</div>
+</div>
+</section>
+
+<!-- CTA -->
+<section id="waitlist" style="padding: 110px 0; border-top: 1px solid #3A1219; background: radial-gradient(800px 400px at 50% 0%, rgba(225,29,53,0.22), transparent 70%); text-align: center">
+<div class="wrap" style="max-width: 760px">
+<div class="eyebrow">Free Live Demo</div>
+<h2 class="h2">Don't just watch the market. <span style="color: #FF3348">Understand your trading.</span></h2>
+<p class="lede" style="margin-left: auto; margin-right: auto">See Redline on today's market, live, with the founder. Leave your email and we'll set up a time.</p>
+<div id="demo-form-wrap">
+<form id="demo-form" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 32px">
+<label for="email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Email address</label>
+<input id="email" type="email" required="required" placeholder="you@example.com" style="flex: 1 1 280px; max-width: 380px; min-height: 52px; padding: 0 18px; border-radius: 10px; border: 1px solid #2E333E; background: #0D0F14; color: #F2F3F5; font-size: 16px; font-family: inherit; box-sizing: border-box">
+<button type="submit" class="btn btnp" style="border: 0; cursor: pointer; min-height: 52px; font-family: inherit">Book My Demo</button>
+</form>
+</div>
+<div id="demo-thanks" hidden>
+<p style="margin: 32px 0 0; font-size: 18px; color: #4ADE80; font-weight: 600">Thanks. We'll email you to schedule your demo.</p>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #161920; padding: 28px 0">
+<div class="wrap" style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #6B7180">
+<span>© 2026 Redline Trading. Powered by AI. Trading intelligence for serious traders.</span>
+<span>Trading futures involves substantial risk of loss. No performance or profit is guaranteed.</span>
+</div>
+</footer>
+
+</div>
+
+<script>
+document.getElementById('demo-form').addEventListener('submit',function(e){e.preventDefault();document.getElementById('demo-form-wrap').hidden=true;document.getElementById('demo-thanks').hidden=false;});
+</script>
+</body>
+</html>
