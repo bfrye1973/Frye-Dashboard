@@ -3,6 +3,8 @@
 //   /engine-learning            one bordered panel per learning engine
 //   /engine-learning/:engineId  what it is doing, last run, latest entry, recent entries, items for owner review
 // Data: GET /api/v1/learning/engines[/:id] (backend registry; read-only).
+// Cards are grouped by area (owner, Dec 7 2026): group headings come from the backend `groups` list;
+// an engine without a known group goes under "Other". No groups from the backend -> one flat grid (as before).
 // Border: green = ran OK recently, orange = stale / no data yet / not learning yet, red = last run failed.
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -38,30 +40,55 @@ function Header() {
   return <RedlinePageHeader title="ENGINE LEARNING" subtitle="What every engine learned, and what it's doing now" />;
 }
 
+/** [{ id, label, engines }] in the backend's group order; empty groups are dropped. */
+export function groupEngines(engines = [], groups = []) {
+  if (!Array.isArray(groups) || !groups.length) return [{ id: "all", label: null, engines }];
+  const known = new Set(groups.map((g) => g.id));
+  const out = groups.map((g) => ({ id: g.id, label: g.label || g.id, engines: engines.filter((e) => e.group === g.id) }));
+  out.push({ id: "other", label: "Other", engines: engines.filter((e) => !known.has(e.group)) });
+  return out.filter((g) => g.engines.length);
+}
+
+function EngineCard({ e }) {
+  return (
+    <Link to={`/engine-learning/${encodeURIComponent(e.id)}`} style={{ textDecoration: "none", color: "inherit" }} data-engine={e.id}>
+      <Card title={e.name} accent={statusColor(e.status)} style={{ height: "100%", boxSizing: "border-box" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+          <StatusPill color={statusColor(e.status)}>{e.status}</StatusPill>
+          {e.openProposals ? <StatusPill color={C.yellow}>{e.openProposals} for review</StatusPill> : null}
+        </div>
+        <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 8 }}>{e.role}</div>
+        <div style={label}>Last run</div>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>{fmtWhen(e.lastRunAt)}</div>
+        <div style={label}>{e.status === "OK" || e.status === "STALE" ? "Latest" : "Why"}</div>
+        <div style={{ fontSize: 13, color: "#cbd5e1" }}>{e.latestSummary || e.reason || "—"}</div>
+      </Card>
+    </Link>
+  );
+}
+
+const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 12 };
+
 export function EngineLearningListView({ data, error = null, loading = false }) {
   const engines = data?.engines || [];
+  const sections = groupEngines(engines, data?.groups);
   return (
     <div data-page="engine-learning" style={{ display: "grid", gap: 14, minWidth: 0 }}>
       <Header />
       {error ? <Card accent={C.red}><div style={{ color: "#fecaca" }}>Could not load the learning engines: {error}</div></Card> : null}
       {loading && !data ? <div style={{ color: C.muted }}>Loading learning engines…</div> : null}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 12 }}>
-        {engines.map((e) => (
-          <Link key={e.id} to={`/engine-learning/${encodeURIComponent(e.id)}`} style={{ textDecoration: "none", color: "inherit" }} data-engine={e.id}>
-            <Card title={e.name} accent={statusColor(e.status)} style={{ height: "100%", boxSizing: "border-box" }}>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-                <StatusPill color={statusColor(e.status)}>{e.status}</StatusPill>
-                {e.openProposals ? <StatusPill color={C.yellow}>{e.openProposals} for review</StatusPill> : null}
-              </div>
-              <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 8 }}>{e.role}</div>
-              <div style={label}>Last run</div>
-              <div style={{ fontSize: 13, marginBottom: 6 }}>{fmtWhen(e.lastRunAt)}</div>
-              <div style={label}>{e.status === "OK" || e.status === "STALE" ? "Latest" : "Why"}</div>
-              <div style={{ fontSize: 13, color: "#cbd5e1" }}>{e.latestSummary || e.reason || "—"}</div>
-            </Card>
-          </Link>
-        ))}
-      </div>
+      {sections.map((g) => (
+        <section key={g.id} data-group={g.id} style={{ display: "grid", gap: 8, minWidth: 0 }}>
+          {g.label ? (
+            <div style={{ ...label, fontSize: 12, color: "#cbd5e1", borderBottom: "1px solid rgba(148,163,184,.18)", paddingBottom: 4 }}>
+              {g.label} <span style={{ color: C.muted, fontWeight: 400 }}>({g.engines.length})</span>
+            </div>
+          ) : null}
+          <div style={grid}>
+            {g.engines.map((e) => <EngineCard key={e.id} e={e} />)}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
