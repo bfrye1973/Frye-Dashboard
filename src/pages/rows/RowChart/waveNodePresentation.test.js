@@ -9,13 +9,15 @@ test("seven degrees each have independent colors and lines OFF by default",()=>{
  ]);
  expect(Object.keys(defaults)).toHaveLength(7);
  expect(new Set(Object.values(defaults).map(x=>x.color)).size).toBe(7);
+ // Owner 12/06 17:25 AZ: Primary larger / bold, Micro smaller; the others 5 px / 16 px.
+ const size={PRIMARY:[7,19],MICRO:[4,13]};
  for(const degree of Object.keys(defaults)){
   const style=waveNodeDisplayStyle(defaults,degree);
   expect(style.showDots).toBe(true);
   expect(style.showLabels).toBe(true);
   expect(style.showLines).toBe(false);
-  expect(style.markerRadius).toBe(5);
-  expect(style.labelFontPx).toBe(16);
+  expect(style.markerRadius).toBe((size[degree]||[5,16])[0]);
+  expect(style.labelFontPx).toBe((size[degree]||[5,16])[1]);
  }
 });
 
@@ -40,8 +42,8 @@ test("malformed style values cannot create invalid canvas widths or colors",()=>
     labelFontPx:-50,markerRadius:100,showDots:false,showLabels:false,
     showLines:true}
  },"MICRO");
- expect(style.color).toBe("#22c55e");
- expect(style.lineColor).toBe("#22c55e");
+ expect(style.color).toBe("#cbd5e1"); // owner Micro default (silver stand-in for black)
+ expect(style.lineColor).toBe("#cbd5e1");
  expect(style.lineWidth).toBe(8);
  expect(style.labelFontPx).toBe(12);
  expect(style.markerRadius).toBe(12);

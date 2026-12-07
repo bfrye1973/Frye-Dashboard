@@ -6,6 +6,8 @@ on:
       - 'src/pages/rows/RowChart/IndicatorsToolbar.jsx'
       - 'src/pages/rows/RowChart/index.jsx'
       - 'src/pages/rows/RowChart/waveNodePresentation*'
+      - 'src/pages/rows/RowChart/waveNodeLabelsColors.test.js'
+      - 'src/pages/rows/RowChart/overlays/OwnerWaveAnchorsOverlay.jsx'
       - 'src/pages/rows/RowChart/overlays/OwnerWaveAnchorsOverlay*'
       - 'src/pages/rows/RowChart/overlays/Engine22ManualWaveStage.test.jsx'
       - '.github/workflows/engine2-wave-nodes-indicators-toolbar.yml'
@@ -23,7 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Wave Nodes relocated and all 7 degree style controls verified
-        run: CI=true npm test -- --watch=false --runInBand --testPathPattern=waveNodePresentation.test.js
+        run: CI=true npm test -- --watch=false --runInBand --testPathPattern='(waveNodePresentation|waveNodeLabelsColors).test.js'
       - name: Prior chart wave controls and no floating UI regressions
         run: CI=true npm test -- --watch=false --runInBand --testPathPattern=Engine22ManualWaveStage.test.jsx
       - name: Historical source and blank-completion guard

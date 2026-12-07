@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { validatedEngine22WorkingNodeAnchors, currentEngine22DegreeAnchors } from "../engine22WorkingNodeReader";
-import {waveNodeDisplayStyle} from "../waveNodePresentation";
+import {waveNodeDisplayStyle,shortWaveLabels} from "../waveNodePresentation";
 import { primaryDisplayCandleOpen } from "../primaryDisplayCandleMapping";
 import { checkedDisplayCandleOpen } from "../intermediateMinorReview";
 import {assessOwnerNodeAgainstLoadedCandle} from "../ownerNodeCandleAlignment";
@@ -141,11 +141,8 @@ export default function OwnerWaveAnchorsOverlay({
         samePivot.set(key,node);
       }
       for(const p of plotted){
-        p.text=`${p.a.degree.toUpperCase()} ${p.labels.join(" / ")} · ${p.a.price.toFixed(2)}`+
-          (p.outOfView?" [PRICE OFF SCALE]":
-           p.a.classification?.startsWith("CONFLICT")?" [SHEET CONFLICT]":
-           p.a.classification?.startsWith("PROVISIONAL")?" [PROVISIONAL]":
-           minorOnly||minuteOnly||subminuteOnly||microOnly||submicroOnly?" [RESEARCH]":" [OWNER REVIEW]");
+        // Owner 12/06 17:25 AZ: degree + wave only (no price / status on the label).
+        p.text=shortWaveLabels(p.a.degree,p.labels)+(p.outOfView?" ↑":"");
       }
 
       // Optional owner-requested wave connectors. Connect ONLY adjacent
@@ -220,10 +217,10 @@ export default function OwnerWaveAnchorsOverlay({
       const labelBoxes=new Map();
       for(const c of candidates){
         const font=c.style.labelFontPx;
-        const isResearch=["MINOR","MINUTE","SUBMINUTE","MICRO","SUBMICRO"].includes(c.degreeStage);
-        const label=c.degreeStage+" "+c.labels.join(" / ")+" · "+c.a.price.toFixed(2)+
-          (c.off?" [PRICE OFF SCALE]":isResearch?" [RESEARCH]":" [OWNER REVIEW]");
-        ctx.font="600 "+font+"px system-ui";
+        // Owner 12/06 17:25 AZ: short label, degree + wave in the degree's notation ("Micro ③", "Minute (iv) C"); an
+        // off-scale point keeps a small arrow only.
+        const label=shortWaveLabels(c.degreeStage,c.labels)+(c.off?" ↑":"");
+        ctx.font=(c.style.fontWeight||600)+" "+font+"px system-ui";
         const w=ctx.measureText(label).width+12;
         const h=font+5;
         let chosen=null;
@@ -256,7 +253,7 @@ export default function OwnerWaveAnchorsOverlay({
           const label=labelBoxes.get(key);
           if(!label)continue;
           const font=activeStyle.labelFontPx;
-          ctx.font="600 "+font+"px system-ui";
+          ctx.font=(activeStyle.fontWeight||600)+" "+font+"px system-ui";
           ctx.textAlign="center";
           ctx.textBaseline="bottom";
           if(Math.abs(label.x-p.x)>5||Math.abs(label.y-(p.y-12))>5){
