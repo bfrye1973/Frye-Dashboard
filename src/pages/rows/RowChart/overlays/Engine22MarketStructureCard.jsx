@@ -581,7 +581,11 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
   const rc=(degree==="minor"||degree==="minute")&&rcRoot?.[degree]?.degree===degree&&rcRoot[degree].noExecution===true?rcRoot[degree]:null;
   // Owner recount 12/06 (backend from 21:01Z): Minute (iv) end CANDIDATE and the Submicro card of its C leg share the
   // (iv) lines: confirm (10m close above B), kill of "(iv) done" (10m close below the C low) and the hard limit.
-  const w4c=(degree==="minute"&&rc?.stage==="W4_DOWN_END_CANDIDATE")?rc:
+  // Owner recount 12/07: Minute (ii) DOWN candidate and the Submicro card of its C leg share the (ii) lines: confirm
+  // (5 waves up + 10m close above), kill (10m close below the (i) start = count dead) and the hard limit.
+  const w2c=(degree==="minute"&&rc?.stage==="W2_DOWN_CANDIDATE")?rc:
+    (degree==="submicro"&&rcRoot?.submicro?.stage==="PARENT_W2_C_TARGETS"&&rcRoot.submicro.noExecution===true)?rcRoot.submicro:null;
+  const w4c=w2c?w2c:(degree==="minute"&&rc?.stage==="W4_DOWN_END_CANDIDATE")?rc:
     (degree==="submicro"&&rcRoot?.submicro?.stage==="PARENT_W4_C_TARGETS"&&rcRoot.submicro.noExecution===true)?rcRoot.submicro:null;
   if (w4c) {
     const box=(title,price,text,red)=>(
@@ -594,11 +598,12 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
       <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
           <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
-          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>MINUTE (IV) END CANDIDATE — OWNER 12/06</span>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>{w2c?"MINUTE (II) DOWN — OWNER 12/07":"MINUTE (IV) END CANDIDATE — OWNER 12/06"}</span>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5}}>
           {box("CONFIRM (ABOVE)",w4c.confirmRule?.price,String(w4c.confirmRule?.label||"10m close above B"),false)}
-          {w4c.floor?box("FLOOR — COUNT DEAD BELOW",w4c.floor.price,"10m close below: "+String(w4c.killRule?.alternate||"count dead: owner to recount"),true)
+          {w2c?box("KILL — COUNT DEAD",w4c.killRule?.price,"10m close below: "+String(w4c.killRule?.alternate||"count dead: owner to recount"),true)
+            :w4c.floor?box("FLOOR — COUNT DEAD BELOW",w4c.floor.price,"10m close below: "+String(w4c.killRule?.alternate||"count dead: owner to recount"),true)
             :box("KILL — (IV) DONE",w4c.killRule?.price,"10m close below: "+String(w4c.killRule?.alternate||"C extending"),true)}
           {w4c.w1TopLimit?box("(I) TOP — PASSED",w4c.w1TopLimit.price,String(w4c.w1TopLimit.label||""),false)
             :box("HARD LIMIT",w4c.hardLimit?.price,String(w4c.hardLimit?.label||""),true)}
@@ -629,7 +634,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
     wavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1"
     ? wavelength.ownerNov29LowerDegree[degree] : null;
   // Owner recount 12/06: Micro ①-⑤ complete — its count is done; the live lines sit on the Minute (iv) card.
-  if (nov29 && nov29.stage==="W5_COMPLETE_PARENT_W3_END") return (
+  if (nov29 && (nov29.stage==="W5_COMPLETE_PARENT_W3_END"||nov29.stage==="W5_COMPLETE_PARENT_W1_END")) return (
     <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
       <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
       <div style={{fontSize:9,color:"#cbd5e1"}}>{String(nov29.structuralReferenceLabel||"Micro count complete")}</div>
@@ -1030,7 +1035,7 @@ function Engine22DegreeCard({
         />
       ))}
 
-      {v3Shadow?.shadowOnly === true ? (
+      {v3Shadow?.shadowOnly === true && state?.hideV3Shadow !== true ? (
         <div style={{border:"1px solid #475569",borderRadius:8,padding:7,display:"grid",gap:4,background:"#101823"}}>
           <div style={{fontSize:11,color:"#c4b5fd",fontWeight:1000}}>
             V3 SHADOW — {String(v3Shadow.dataStatus || "EVIDENCE_PENDING").replaceAll("_"," ")}
@@ -1244,13 +1249,13 @@ export default function Engine22MarketStructureCard({
     headline:"PRIMARY W4 COMPLETE (OWNER MARK) → W5 UP PROPOSED / UNCONFIRMED",
     fibTitle:"PRIMARY W5 UP — W4 LOW + ORIGINAL W1 LENGTH (RESEARCH WATCH)",
     rows:[
-      {label:"W3 high",value:wavePrice(roadmap.primary.priorW3High.price)+" — 2026-10-07 — AZ TIME PENDING"},
-      {label:"W4 low",value:wavePrice(roadmap.primary.ownerMarkedW4Low.price)+" — 2026-11-20 — OWNER-MARKED"},
-      {label:"W1 length",value:wavePrice(roadmap.primary.w1.length)+" ES POINTS"},
+      {label:"W3 high",value:wavePrice(roadmap.primary?.priorW3High?.price)+" — 2026-10-07 — AZ TIME PENDING"},
+      {label:"W4 low",value:wavePrice(roadmap.primary?.ownerMarkedW4Low?.price)+" — 2026-11-20 — OWNER-MARKED"},
+      {label:"W1 length",value:wavePrice(roadmap.primary?.w1?.length)+" ES POINTS"},
       {label:"Current",value:"W5 UP OWNER WORKING COUNT; INTERNAL UP IMPULSE NOT CONFIRMED"},
       {label:"History",value:"OLDER PRIMARY W3 6157 / W4 4825 PRESERVED"},
       {label:"Authority",value:"OWNER RESEARCH; NO ENGINE6 EXECUTION PERMISSION"}
-    ],levels:roadmap.primary.levels||[],
+    ],levels:roadmap.primary?.levels||[],
     rules:["W5 levels are mathematical projections, not guaranteed ends. Tick rounding 0.25; do not backfill green touch states."]
   } : null;
   const intermediateW1OwnerState=roadmap ? {
@@ -1260,12 +1265,12 @@ export default function Engine22MarketStructureCard({
     fibTitle:"FIRST INTERMEDIATE W1 UP — RETRACEMENT RESISTANCE (NOT W1 END)",
     rows:[
       {label:"Parent",value:"PRIMARY W5 UP WORKING RESEARCH"},
-      {label:"Origin",value:wavePrice(roadmap.intermediate.originLowCandidate.price)+" — OWNER RESEARCH 2026-11-20"},
+      {label:"Origin",value:wavePrice(roadmap.intermediate?.originLowCandidate?.price)+" — OWNER RESEARCH 2026-11-20"},
       {label:"Method",value:"RETRACE PRIOR 7885→6899 CORRECTION; NOT A HISTORICAL W1 EXTENSION"},
       {label:"Current",value:"UPWARD SWING DEVELOPING — END HIGH UNCONFIRMED"},
       {label:"Next",value:"VERIFY FIVE SMALLER SUBDIVISIONS AND CONFIRM ENDING PIVOT"},
       {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
-    ],levels:roadmap.intermediate.levels||[],
+    ],levels:roadmap.intermediate?.levels||[],
     rules:["Potential resistance only; completed Intermediate W1 ending price is unknown."]
   } : null;
   const microW1RoadmapState=roadmap ? {
@@ -1274,7 +1279,7 @@ export default function Engine22MarketStructureCard({
     headline:"MICRO W1 UP CANDIDATE — W2 DOWN NOT YET IDENTIFIED",
     rows:[
       {label:"Parent",value:"LOWER DEGREE IMPULSE / RECOUNT PENDING"},
-      {label:"High reference",value:wavePrice(roadmap.micro.observedReferenceHigh.price)+" — NOV 23 SCREENSHOT ONLY"},
+      {label:"High reference",value:wavePrice(roadmap.micro?.observedReferenceHigh?.price)+" — NOV 23 SCREENSHOT ONLY"},
       {label:"W1 origin",value:"NOT VERIFIED FOR THIS MICRO DEGREE"},
       {label:"W1 completion",value:"NOT CONFIRMED / ALTERNATIVE UP CONTINUATION"},
       {label:"W2 Fib",value:"NOT CALCULATED UNTIL BOTH SAME-BASIS W1 ANCHORS VERIFIED"},
@@ -1312,6 +1317,45 @@ export default function Engine22MarketStructureCard({
     const done=waves.filter(x=>x?.to&&Number.isFinite(x.to.price)).map(x=>String(x.mark)+" "+at(x.to)+(Number.isFinite(x.length)?" ("+wavePrice(x.length)+" PTS)":""));
     // Owner recount 12/06 (backend from 21:01Z): MINUTE (iv) DOWN — regular flat, end CANDIDATE. One list = retracement of
     // (iii) + hard limit (C targets only tag a level within 3.00 pts); (v) targets from the C low are provisional.
+    // Owner 12/07 10:08 AZ: "Minute 2 is in motion right now. We should only see fibs for wave 2 down." Minute (ii) DOWN
+    // candidate: ONLY the (ii) retracement of (i) (one list) + hard limit, kill and confirm. No W3 extensions, no (iv)/(v)
+    // levels, no C ladder (the C fibs live on the Submicro card), no legacy fib list.
+    if(w.stage==="W2_DOWN_CANDIDATE"){
+      const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      const mk=n=>engine22WaveMark(waves,n);
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const w1=w.w1&&typeof w.w1==="object"?w.w1:null;
+      const rLv=[...(Array.isArray(w.levels)?w.levels:[])].filter(l=>fin(l?.price)&&l?.levelType!=="MINUTE_W2_C_TARGET_FROM_B_HIGH")
+        .sort((a,b)=>b.price-a.price)
+        .map(l=>({...l,compactStatus:true,label:Number.isFinite(Number(l?.ratio))?Number(l.ratio).toFixed(3):String(l?.label||"")}));
+      const nearest=livePrice!==null&&rLv.length?rLv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const lim=fin(w.hardLimit?.price)?w.hardLimit.price:null;
+      const title=mk(2)+" RETRACE OF "+mk(1)+" "+wavePrice(w1?.low?.price)+" → "+wavePrice(w1?.high?.price)+" — ONE LIST"+(lim!==null?" · HARD LIMIT "+wavePrice(lim):"");
+      const g=w.abc&&typeof w.abc==="object"?w.abc:{};
+      const legs=[fin(g.a?.end)?"A "+wavePrice(g.a.end):null,fin(g.b?.price)?"B "+wavePrice(g.b.price)+(Number.isFinite(g.b?.percentOfA)?" ("+g.b.percentOfA+"% OF A)":""):null,
+        g.c?.status==="IN_PROGRESS"?"C DOWN"+(fin(g.c?.lowSoFar)?" (LOW SO FAR "+wavePrice(g.c.lowSoFar)+")":""):null].filter(Boolean);
+      const fiveUp=w.confirmRule?.type==="FIVE_WAVES_UP_AND_CLOSE_ABOVE";
+      return {
+        degree,label,active:true,direction:"DOWN",badge:mk(2)+" DOWN — CANDIDATE",hideLegacyFib:true,hideV3Shadow:true,
+        subtitle:"Owner recount 12/07 — "+mk(2)+" down in motion, research only",
+        headline:typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} ${mk(2)} DOWN — CANDIDATE`,
+        fibTitle:title,
+        fibGroups:[{key:"r",title,levels:rLv.map(l=>l===nearest?{...l,nearest:true}:l),note:String(w.waveEnd?.label||"").toUpperCase()||null}],
+        rows:[
+          {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
+          {label:"Count",value:mk(1)+" "+at(w1?.low)+" → "+at(w1?.high)+(fin(w1?.length)?" ("+wavePrice(w1.length)+" PTS)":"")},
+          ...(legs.length?[{label:mk(2)+" legs",value:legs.join(" · ")}]:[]),
+          {label:"Status",value:String(w.waveEnd?.label||"DEVELOPING").toUpperCase()},
+          {label:"Confirm",value:w.confirmRule&&fin(w.confirmRule.price)?(fiveUp?"5 WAVES UP + ":"")+"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
+          {label:"Kill",value:w.killRule&&fin(w.killRule.price)?"10M CLOSE BELOW "+wavePrice(w.killRule.price)+" → "+String(w.killRule.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
+          {label:"Hard limit",value:lim!==null?wavePrice(lim)+" — "+String(w.hardLimit?.label||"").toUpperCase():"NOT SET"},
+          {label:"Next",value:String(w.next?.label||"").toUpperCase()||"N/A"},
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:rLv,
+        rules:[String(w.completionRule||(mk(2)+" is complete only when C's inner a-b-c is done (owner confirms)."))]
+      };
+    }
     if(w.stage==="W4_DOWN_END_CANDIDATE"){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const mk=n=>engine22WaveMark(waves,n);
@@ -1436,27 +1480,31 @@ export default function Engine22MarketStructureCard({
     // ("MICRO ⑤ UP — ④ COMPLETE AT 7318.00"): ①-④, the ⑤ cap, the kill line and WHERE ⑤ ENDS. Only for this stage.
     // Owner recount 12/06 (backend from 21:01Z): Micro ①-⑤ complete (= Minute (iii) end) and the Submicro card = the C targets
     // of Minute (iv)'s C leg (owner 14:01 AZ). Only for these stages.
-    if(w.stage==="W5_COMPLETE_PARENT_W3_END"&&Array.isArray(w.waves)){
+    if((w.stage==="W5_COMPLETE_PARENT_W3_END"||w.stage==="W5_COMPLETE_PARENT_W1_END")&&Array.isArray(w.waves)){
       const mk=n=>engine22WaveMark(w.waves,n);
+      // Owner 12/07: Micro ①-⑤ = Minute (i) (W1 end); 12/06: = Minute (iii) (W3 end).
+      const w1End=w.stage==="W5_COMPLETE_PARENT_W1_END";
       const wRow=n=>{const x=w.waves.find(y=>y?.wave===n); return x&&x.to&&Number.isFinite(x.to.price)?mk(n)+" "+at(x.to)+(Number.isFinite(x.length)?" ("+wavePrice(x.length)+" PTS)":""):mk(n)+" N/A";};
       return {
         degree,label,active:true,direction:"NEUTRAL",badge:mk(5)+" DONE",hideLegacyFib:true,
-        subtitle:"Owner recount 12/06 — red count = what happened, research only",
+        subtitle:"Owner recount "+(w1End?"12/07":"12/06")+" — red count = what happened, research only",
         headline:typeof w.headline==="string"?w.headline:`${degree.toUpperCase()} ${mk(5)} COMPLETE`,
         fibTitle:"NO MICRO LEVELS — THE COUNT IS COMPLETE",
         rows:[
-          {label:"Parent",value:parentOf("MINUTE (III)")},
+          {label:"Parent",value:parentOf(w1End?"MINUTE (I)":"MINUTE (III)")},
           {label:"Waves",value:[1,2,3,4,5].map(wRow).join(" · ")},
           {label:"Rules",value:String(w.ruleNote||"").toUpperCase()},
           {label:"Status",value:String(w.waveEnd?.label||"").toUpperCase()},
           {label:"Next",value:String(w.next?.label||"").toUpperCase()},
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:[],
-        rules:["Owner recount 12/06: Micro ①-⑤ = Minute (iii). The black ⑤ from 7318 is retired."]
+        rules:[w1End?"Owner recount 12/07: Micro ①-⑤ = "+String(w.parentLabel||"Minute (i)")+".":"Owner recount 12/06: Micro ①-⑤ = Minute (iii). The black ⑤ from 7318 is retired."]
       };
     }
-    if(w.stage==="PARENT_W4_C_TARGETS"&&w.parentLegs){
+    if((w.stage==="PARENT_W4_C_TARGETS"||w.stage==="PARENT_W2_C_TARGETS")&&w.parentLegs&&typeof w.parentLegs==="object"){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      // Owner 12/07 08:34 AZ: Submicro = ALL the C fibs of Minute (ii)'s C leg (C still in progress: low so far, no end candidate).
+      const p2=w.stage==="PARENT_W2_C_TARGETS", pm=p2?"(II)":"(IV)";
       const cp=currentWavelength?.currentPrice;
       const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
       const lv=[...(w.levels||[]),...(Array.isArray(w.belowFloorLevels)?w.belowFloorLevels:[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,
@@ -1465,20 +1513,24 @@ export default function Engine22MarketStructureCard({
       const flo=w.floor&&fin(w.floor.price)?w.floor:null;
       const liveLv=lv.filter(l=>l.belowFloor!==true);
       const nearest=livePrice!==null&&liveLv.length?liveLv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
-      const L=w.parentLegs, g=w.abc||{}, pl=String(w.parentLabel||"MINUTE (IV) C").toUpperCase();
+      const L=w.parentLegs, g=w.abc||{}, pl=String(w.parentLabel||("MINUTE "+pm+" C")).toUpperCase();
+      const cSoFar=!L.cLow&&L.cLowSoFar&&fin(L.cLowSoFar.price)?L.cLowSoFar:null;
+      const fiveUp=w.confirmRule?.type==="FIVE_WAVES_UP_AND_CLOSE_ABOVE";
       const own={key:"c",title:"C TARGETS — "+String(w.levelsLabel||"").toUpperCase(),levels:lv.map(l=>l===nearest?{...l,nearest:true}:l),
         note:String(w.waveEnd?.label||"").toUpperCase()||null};
       return {
-        degree,label,active:true,direction:"DOWN",badge:"(IV) C TARGETS",hideLegacyFib:true,
-        subtitle:"Owner 12/06 14:01 AZ — Submicro card = the C targets of Minute (iv)'s C leg, research only",
+        degree,label,active:true,direction:"DOWN",badge:pm+" C TARGETS",hideLegacyFib:true,
+        subtitle:p2?"Owner 12/07 08:34 AZ — Submicro card = all the C fibs of Minute (ii)'s C leg, research only":
+          "Owner 12/06 14:01 AZ — Submicro card = the C targets of Minute (iv)'s C leg, research only",
         headline:typeof w.headline==="string"?w.headline:`${degree.toUpperCase()} — ${pl} TARGETS`,
         fibTitle:own.title,fibGroups:[own],
         rows:[
           {label:"Parent",value:pl},
           {label:"A",value:fin(g.a?.start)?wavePrice(g.a.start)+" → "+at(L.aLow)+" ("+wavePrice(g.a.length)+" PTS)":"N/A"},
           {label:"B",value:at(L.bHigh)+(Number.isFinite(g.b?.percentOfA)?" ("+g.b.percentOfA+"% OF A)":"")+(w.parentPattern==="FLAT"?" · REGULAR FLAT":"")},
-          {label:"C",value:at(L.cLow)+(fin(g.c?.length)?" ("+wavePrice(g.c.length)+" PTS = "+Number(g.c.ratioOfA).toFixed(2)+" × A)":"")+" — END CANDIDATE"},
-          {label:"Confirm",value:w.confirmRule?"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
+          {label:"C",value:cSoFar?"DOWN IN PROGRESS — LOW SO FAR "+at(cSoFar):
+            at(L.cLow)+(fin(g.c?.length)?" ("+wavePrice(g.c.length)+" PTS = "+Number(g.c.ratioOfA).toFixed(2)+" × A)":"")+" — END CANDIDATE"},
+          {label:"Confirm",value:w.confirmRule?(fiveUp?"5 WAVES UP + ":"")+"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
           {label:"Kill",value:w.killRule?"10M CLOSE BELOW "+wavePrice(w.killRule.price)+" → "+String(w.killRule.alternate||"").toUpperCase():"NOT SET"},
           ...(flo?[{label:"Floor",value:wavePrice(flo.price)+" — 10M CLOSE BELOW = COUNT DEAD, OWNER RECOUNTS"},
             ...(w.w1TopLimit?.label?[{label:"Hard limit",value:String(w.w1TopLimit.label).toUpperCase()}]:[])]
@@ -1486,7 +1538,8 @@ export default function Engine22MarketStructureCard({
           {label:"Next",value:String(w.next?.label||"").toUpperCase()},
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:lv,
-        rules:["Owner 12/06: Submicro (1)/(2) retired; this card shows the C targets of Minute (iv)'s C leg (B − A × ratio)."]
+        rules:[p2?"Owner 12/07: this card shows all the C fibs of Minute (ii)'s C leg (B − A × ratio); no C end until C's inner a-b-c completes.":
+          "Owner 12/06: Submicro (1)/(2) retired; this card shows the C targets of Minute (iv)'s C leg (B − A × ratio)."]
       };
     }
     if(w.stage==="W5_UP_END_ZONE"&&Array.isArray(w.waves)){
@@ -1963,6 +2016,26 @@ export default function Engine22MarketStructureCard({
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:w.levels||[],
         rules:["Potential support only; completed "+label+" W2 low is unknown."]
+      };
+    }
+    // Owner 12/07: a stage this dashboard version does not know (or a packet without W1) never falls into the old
+    // Nov 29 "W2 DOWN DEVELOPING" layout — show the backend headline and the owner levels as sent, never crash.
+    const knownGeneric=!w.stage||w.stage==="W2_DOWN_DEVELOPING"||w.stage==="W2_DOWN_DEVELOPING_NOT_COMPLETE";
+    if(!knownGeneric||!w.w1||typeof w.w1!=="object"){
+      const lv=(Array.isArray(w.levels)?w.levels:[]).filter(l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0);
+      return {
+        degree,label,active:true,direction:w.direction==="UP"?"UP":w.direction==="DOWN"?"DOWN":"NEUTRAL",badge:String(w.activeWave||"OWNER")+" (RESEARCH)",hideLegacyFib:true,
+        subtitle:"Owner research — card layout not published for this stage, research only",
+        headline:typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} — OWNER COUNT (STAGE ${String(w.stage||"UNKNOWN").replace(/_/g," ")})`,
+        fibTitle:String(w.levelsLabel||(degree.toUpperCase()+" OWNER LEVELS")).toUpperCase(),
+        rows:[
+          {label:"Parent",value:parentOf(parentText)},
+          ...(w.w1&&typeof w.w1==="object"?[{label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)}]:[]),
+          ...(w.waveEnd?.label?[{label:"Status",value:String(w.waveEnd.label).toUpperCase()}]:[]),
+          ...(w.next?.label?[{label:"Next",value:String(w.next.label).toUpperCase()}]:[]),
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:lv,
+        rules:["Owner count shown as sent by the backend; nothing auto-confirms."]
       };
     }
     return {
