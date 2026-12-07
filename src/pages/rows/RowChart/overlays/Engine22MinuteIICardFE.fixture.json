@@ -1,0 +1,1091 @@
+{
+ "schema": "engine22.ownerNov29LowerDegreeResearch.v1",
+ "publicationType": "OWNER_WORKING_RESEARCH_ONLY",
+ "convention": "WICK_EXTREMES_ALL_DEGREES",
+ "micro": {
+  "degree": "micro",
+  "activeWave": "W5",
+  "direction": "UP",
+  "stage": "W5_COMPLETE_PARENT_W1_END",
+  "headline": "MICRO ⑤ COMPLETE AT 7438.25 = MINUTE (i) END — MINUTE (ii) DOWN",
+  "parentDegree": "minute",
+  "parentWave": "W1",
+  "parentLabel": "Minute (i)",
+  "parentConfirmed": true,
+  "w1": {
+   "low": {
+    "price": 6982.5,
+    "dateAz": "2026-11-25",
+    "timeAz": "07:00"
+   },
+   "high": {
+    "price": 7340.5,
+    "dateAz": "2026-11-27",
+    "timeAz": "01:50"
+   },
+   "length": 358
+  },
+  "w2Low": {
+   "price": 7223.5,
+   "dateAz": "2026-11-27",
+   "timeAz": "08:00"
+  },
+  "w2CompletionConfirmed": true,
+  "w3High": {
+   "price": 7428.25,
+   "dateAz": "2026-12-01",
+   "timeAz": "13:45"
+  },
+  "w3": {
+   "length": 204.75
+  },
+  "w3CompletionConfirmed": true,
+  "w4Low": {
+   "price": 7380.5,
+   "dateAz": "2026-12-02",
+   "timeAz": "00:10"
+  },
+  "w4CompletionConfirmed": true,
+  "w5High": {
+   "price": 7438.25,
+   "dateAz": "2026-12-02",
+   "timeAz": "10:00"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "mark": "①",
+    "from": {
+     "price": 6982.5,
+     "dateAz": "2026-11-25",
+     "timeAz": "07:00"
+    },
+    "to": {
+     "price": 7340.5,
+     "dateAz": "2026-11-27",
+     "timeAz": "01:50"
+    },
+    "length": 358,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 2,
+    "mark": "②",
+    "from": {
+     "price": 7340.5
+    },
+    "to": {
+     "price": 7223.5,
+     "dateAz": "2026-11-27",
+     "timeAz": "08:00"
+    },
+    "length": 117,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 3,
+    "mark": "③",
+    "from": {
+     "price": 7223.5
+    },
+    "to": {
+     "price": 7428.25,
+     "dateAz": "2026-12-01",
+     "timeAz": "13:45"
+    },
+    "length": 204.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 4,
+    "mark": "④",
+    "from": {
+     "price": 7428.25
+    },
+    "to": {
+     "price": 7380.5,
+     "dateAz": "2026-12-02",
+     "timeAz": "00:10"
+    },
+    "length": 47.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 5,
+    "mark": "⑤",
+    "from": {
+     "price": 7380.5
+    },
+    "to": {
+     "price": 7438.25,
+     "dateAz": "2026-12-02",
+     "timeAz": "10:00"
+    },
+    "length": 57.75,
+    "status": "COMPLETE"
+   }
+  ],
+  "ruleNote": "③ 204.75 < ① 358.00, so ⑤ < ③: ⑤ 57.75 passes; ④ 7380.50 stayed above the ① high 7340.50 (no overlap)",
+  "fibMethod": null,
+  "levels": [],
+  "targetsPublished": false,
+  "waveEnd": {
+   "status": "COMPLETE",
+   "price": 7438.25,
+   "wave": "W5",
+   "dateAz": "2026-12-02",
+   "timeAz": "10:00",
+   "publishedAtUtc": "2026-12-07T15:32:00Z",
+   "publishFromUtc": "2026-12-07T15:32:00Z",
+   "label": "Micro ⑤ high 7438.25 = Minute (i) end (12/02 10:00 AZ, owner)"
+  },
+  "structuralReference": null,
+  "structuralReferenceLabel": "Micro count complete; the next Micro waves sit inside Minute (ii) (not labelled by the owner)",
+  "nesting": {
+   "parentLabel": "Minute (i)",
+   "status": "PARENT_WAVE_COMPLETE",
+   "label": "Micro ①-⑤ = Minute (i)"
+  },
+  "next": {
+   "status": "INSIDE_PARENT_W2",
+   "label": "Micro waves inside Minute (ii): not labelled by the owner",
+   "levels": []
+  },
+  "completionConfirmed": false,
+  "source": "OWNER_20261207_MICRO_5_7438_25",
+  "recountFromUtc": "2026-12-07T15:32:00Z",
+  "publishFromUtc": "2026-12-07T15:32:00Z",
+  "publishedAtUtc": "2026-12-07T15:32:00Z",
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "transitionState": "CURRENT",
+  "transitionId": null,
+  "watching": false,
+  "watchStatus": "NO_KILL_RULE_REGISTERED",
+  "ownerCountStatus": "CURRENT",
+  "proposedAlternate": null
+ },
+ "submicro": {
+  "degree": "submicro",
+  "activeWave": "C",
+  "direction": "DOWN",
+  "stage": "PARENT_W2_C_TARGETS",
+  "headline": "SUBMICRO — MINUTE (ii) C DOWN: ALL C FIBS (B 7433.50 - A 122.75 x RATIO)",
+  "parentDegree": "minute",
+  "parentWave": "W2",
+  "parentLabel": "Minute (ii) C",
+  "parentConfirmed": true,
+  "ownerCardChoice": {
+   "decidedAz": "2026-12-07 08:34",
+   "label": "Owner: keep the same ABC levels, put ALL the fib levels for C down (Minute (ii) C)"
+  },
+  "abc": {
+   "a": {
+    "start": 7438.25,
+    "end": 7315.5,
+    "length": 122.75
+   },
+   "b": {
+    "price": 7433.5,
+    "percentOfA": 96
+   },
+   "c": {
+    "status": "IN_PROGRESS",
+    "lowSoFar": 7241.25,
+    "lowSoFarDateAz": "2026-12-07",
+    "lowSoFarTimeAz": "07:30"
+   },
+   "label": "(ii) ABC: A 7438.25 -> 7315.50 (122.75), B 7433.50 (96% of A), C down (low so far 7241.25)"
+  },
+  "parentPattern": null,
+  "parentLegs": {
+   "aLow": {
+    "price": 7315.5,
+    "dateAz": "2026-12-03",
+    "timeAz": "05:30",
+    "ownerValue": true,
+    "publishFromUtc": "2026-12-07T15:32:00Z"
+   },
+   "bHigh": {
+    "price": 7433.5,
+    "dateAz": "2026-12-03",
+    "timeAz": "10:30",
+    "ownerValue": true,
+    "correctionType": null,
+    "publishFromUtc": "2026-12-07T15:32:00Z"
+   },
+   "cLowSoFar": {
+    "price": 7241.25,
+    "dateAz": "2026-12-07",
+    "timeAz": "07:30",
+    "kind": "C low so far (owner)",
+    "barCloseUtc": "2026-12-07T14:40:00Z",
+    "waveEnd": false,
+    "ownerValue": true,
+    "publishFromUtc": "2026-12-07T15:32:00Z"
+   }
+  },
+  "waves": [
+   {
+    "wave": "A",
+    "mark": "A",
+    "from": {
+     "price": 7438.25
+    },
+    "to": {
+     "price": 7315.5,
+     "dateAz": "2026-12-03",
+     "timeAz": "05:30"
+    },
+    "length": 122.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": "B",
+    "mark": "B",
+    "from": {
+     "price": 7315.5
+    },
+    "to": {
+     "price": 7433.5,
+     "dateAz": "2026-12-03",
+     "timeAz": "10:30"
+    },
+    "length": 118,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": "C",
+    "mark": "C",
+    "from": {
+     "price": 7433.5
+    },
+    "to": null,
+    "length": null,
+    "status": "IN_PROGRESS"
+   }
+  ],
+  "fibMethod": "W2_C_DOWN_B_HIGH_MINUS_A_LENGTH_TIMES_RATIO",
+  "fibSource": "engine22.buildW4CTargetsV1",
+  "levelsLabel": "C TARGETS: B 7433.50 - A 122.75 x RATIO (all live)",
+  "levels": [
+   {
+    "key": "c0618",
+    "ratio": 0.618,
+    "label": "0.618",
+    "price": 7357.75,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": true,
+    "touchEvidenceType": "OWNER_C_LOW",
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": "2026-12-07T14:40:00Z",
+    "touchedAtUtc": "2026-12-07T14:40:00Z",
+    "touchEvidence": {
+     "verified": false,
+     "evidenceClass": "OWNER_C_LOW",
+     "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW",
+     "cLow": 7241.25,
+     "cLowDateAz": "2026-12-07",
+     "cLowTimeAz": "07:30",
+     "precision": "OWNER_ANCHOR"
+    },
+    "passed": true,
+    "displayTag": "passed"
+   },
+   {
+    "key": "c1000",
+    "ratio": 1,
+    "label": "1.000",
+    "price": 7310.75,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": true,
+    "touchEvidenceType": "OWNER_C_LOW",
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": "2026-12-07T14:40:00Z",
+    "touchedAtUtc": "2026-12-07T14:40:00Z",
+    "touchEvidence": {
+     "verified": false,
+     "evidenceClass": "OWNER_C_LOW",
+     "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW",
+     "cLow": 7241.25,
+     "cLowDateAz": "2026-12-07",
+     "cLowTimeAz": "07:30",
+     "precision": "OWNER_ANCHOR"
+    },
+    "passed": true,
+    "displayTag": "passed"
+   },
+   {
+    "key": "c1272",
+    "ratio": 1.272,
+    "label": "1.272",
+    "price": 7277.25,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": true,
+    "touchEvidenceType": "OWNER_C_LOW",
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": "2026-12-07T14:40:00Z",
+    "touchedAtUtc": "2026-12-07T14:40:00Z",
+    "touchEvidence": {
+     "verified": false,
+     "evidenceClass": "OWNER_C_LOW",
+     "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW",
+     "cLow": 7241.25,
+     "cLowDateAz": "2026-12-07",
+     "cLowTimeAz": "07:30",
+     "precision": "OWNER_ANCHOR"
+    },
+    "passed": true,
+    "displayTag": "passed"
+   },
+   {
+    "key": "c1618",
+    "ratio": 1.618,
+    "label": "1.618",
+    "price": 7235,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": true,
+    "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": "2026-12-07T15:50:00.000Z",
+    "touchEvidence": {
+     "verified": true,
+     "evidenceClass": "COMPLETED_CANDLE",
+     "rule": "BAR_LOW_AT_OR_BELOW_LEVEL"
+    },
+    "passed": true,
+    "displayTag": "passed"
+   },
+   {
+    "key": "c2000",
+    "ratio": 2,
+    "label": "2.000",
+    "price": 7188,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": null,
+    "touchEvidence": null,
+    "next": true,
+    "displayTag": "next"
+   },
+   {
+    "key": "c2618",
+    "ratio": 2.618,
+    "label": "2.618",
+    "price": 7112.25,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+    "notWaveEnding": true,
+    "scenarioOnly": false,
+    "ownerChosen": true,
+    "live": true,
+    "ownerAnchorTouch": {
+     "type": "OWNER_C_LOW",
+     "cLow": 7241.25,
+     "dateAz": "2026-12-07",
+     "timeAz": "07:30",
+     "visibleFromUtc": "2026-12-07T15:32:00Z",
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "cLowKind": "C_LOW_SO_FAR"
+    },
+    "touchedAt": null,
+    "touchEvidence": null
+   }
+  ],
+  "hardLimit": {
+   "price": 6982.5,
+   "rule": "W2_NEVER_BEYOND_W1_START",
+   "label": "Minute (ii) hard limit 6982.50 ((i) start)"
+  },
+  "killRule": {
+   "timeframe": "10m",
+   "type": "CLOSE_BELOW",
+   "rule": "10m close below 6982.50",
+   "price": 6982.5,
+   "status": "OWNER_APPROVED",
+   "ownerApprovedAz": "2026-12-07 08:46",
+   "ownerApprovedFromUtc": "2026-12-07T15:46:00Z",
+   "proposedFromUtc": "2026-12-07T15:32:00Z",
+   "label": "Kill: 10m close below 6982.50 = count dead, owner recounts",
+   "alternate": "Count dead: owner to recount",
+   "alternateType": "COUNT_DEAD",
+   "wiredToTransitionEngine": false
+  },
+  "confirmRule": {
+   "timeframe": "10m",
+   "type": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
+   "price": 7319.75,
+   "status": "OWNER_APPROVED",
+   "ownerApprovedAz": "2026-12-07 08:46",
+   "ownerApprovedFromUtc": "2026-12-07T15:46:00Z",
+   "proposedFromUtc": "2026-12-07T15:32:00Z",
+   "rule": "5 waves up + 10m close above 7319.75",
+   "label": "Confirm: 5 waves up + 10m close above 7319.75",
+   "wiredToTransitionEngine": false
+  },
+  "kill": {
+   "price": 6982.5,
+   "timeframe": "10m",
+   "type": "CLOSE_BELOW",
+   "rule": "10m close below 6982.50",
+   "status": "OWNER_APPROVED",
+   "result": "Count dead: owner to recount"
+  },
+  "confirm": {
+   "price": 7319.75,
+   "timeframe": "10m",
+   "type": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
+   "rule": "5 waves up + 10m close above 7319.75",
+   "status": "OWNER_APPROVED",
+   "result": "Minute (ii) complete, Minute (iii) UP"
+  },
+  "waveEnd": {
+   "status": "DEVELOPING",
+   "price": null,
+   "level": null,
+   "touchedAt": null,
+   "observedAtUtc": null,
+   "publishFromUtc": "2026-12-07T15:32:00Z",
+   "publishedAtUtc": "2026-12-07T15:32:00Z",
+   "statusChangedAtUtc": null,
+   "wave": "C",
+   "scope": "MINUTE_W2_C",
+   "stateFromUtc": "2026-12-07T15:32:00Z",
+   "label": "Minute (ii) C: DEVELOPING, no end candidate (no C end until C's inner a-b-c completes)"
+  },
+  "status": "DEVELOPING",
+  "expectedNext": {
+   "wave": "(iii)",
+   "degree": "minute",
+   "direction": "UP",
+   "active": false,
+   "after": "MINUTE (ii) END (C inner a-b-c complete; owner confirms)",
+   "label": "Minute (iii) UP — only after Minute (ii) ends (owner confirms)"
+  },
+  "structuralReference": 6982.5,
+  "structuralReferenceLabel": "Minute (i) start 6982.50: hard limit",
+  "earlyWarning": null,
+  "earlyWarningLabel": null,
+  "next": {
+   "status": "AWAITING_C_END",
+   "label": "Minute (iii) UP after Minute (ii) completes (owner confirms)",
+   "levels": []
+  },
+  "completionConfirmed": false,
+  "source": "OWNER_20261207_MINUTE_II_B_7433_50",
+  "recountFromUtc": "2026-12-07T15:32:00Z",
+  "publishFromUtc": "2026-12-07T15:32:00Z",
+  "publishedAtUtc": "2026-12-07T15:32:00Z",
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "transitionState": "CURRENT",
+  "transitionId": null,
+  "watching": false,
+  "watchStatus": "NO_KILL_RULE_REGISTERED",
+  "ownerCountStatus": "CURRENT",
+  "proposedAlternate": null
+ },
+ "minute": {
+  "degree": "minute",
+  "activeWave": "W2",
+  "direction": "DOWN",
+  "stage": "W2_DOWN_CANDIDATE",
+  "headline": "MINUTE (ii) DOWN — CANDIDATE",
+  "parentDegree": "minor",
+  "parentWave": null,
+  "parentLabel": "Minor (wave name owner to confirm)",
+  "parentConfirmed": false,
+  "w1": {
+   "low": {
+    "price": 6982.5,
+    "dateAz": "2026-11-25",
+    "timeAz": "07:00"
+   },
+   "high": {
+    "price": 7438.25,
+    "dateAz": "2026-12-02",
+    "timeAz": "10:00"
+   },
+   "length": 455.75
+  },
+  "w2Low": null,
+  "w2CompletionConfirmed": false,
+  "w2ALow": {
+   "price": 7315.5,
+   "dateAz": "2026-12-03",
+   "timeAz": "05:30",
+   "ownerValue": true,
+   "publishFromUtc": "2026-12-07T15:32:00Z"
+  },
+  "w2BHigh": {
+   "price": 7433.5,
+   "dateAz": "2026-12-03",
+   "timeAz": "10:30",
+   "ownerValue": true,
+   "correctionType": null,
+   "publishFromUtc": "2026-12-07T15:32:00Z"
+  },
+  "w2CLowSoFar": {
+   "price": 7241.25,
+   "dateAz": "2026-12-07",
+   "timeAz": "07:30",
+   "kind": "C low so far (owner)",
+   "barCloseUtc": "2026-12-07T14:40:00Z",
+   "waveEnd": false,
+   "ownerValue": true,
+   "publishFromUtc": "2026-12-07T15:32:00Z"
+  },
+  "w2Pattern": null,
+  "waves": [
+   {
+    "wave": 0,
+    "mark": "(0)",
+    "from": null,
+    "to": {
+     "price": 6982.5,
+     "dateAz": "2026-11-25",
+     "timeAz": "07:00"
+    },
+    "length": null,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 1,
+    "mark": "(i)",
+    "from": {
+     "price": 6982.5,
+     "dateAz": "2026-11-25",
+     "timeAz": "07:00"
+    },
+    "to": {
+     "price": 7438.25,
+     "dateAz": "2026-12-02",
+     "timeAz": "10:00"
+    },
+    "length": 455.75,
+    "status": "COMPLETE"
+   },
+   {
+    "wave": 2,
+    "mark": "(ii)",
+    "from": {
+     "price": 7438.25
+    },
+    "to": null,
+    "length": null,
+    "status": "IN_PROGRESS"
+   }
+  ],
+  "abc": {
+   "a": {
+    "start": 7438.25,
+    "end": 7315.5,
+    "length": 122.75
+   },
+   "b": {
+    "price": 7433.5,
+    "percentOfA": 96
+   },
+   "c": {
+    "status": "IN_PROGRESS",
+    "lowSoFar": 7241.25,
+    "lowSoFarDateAz": "2026-12-07",
+    "lowSoFarTimeAz": "07:30"
+   },
+   "label": "(ii) ABC: A 7438.25 -> 7315.50 (122.75), B 7433.50 (96% of A), C down (low so far 7241.25)"
+  },
+  "fibMethod": "W2_DOWN_RETRACEMENT_OF_W1",
+  "fibSource": "engine22.microW2W3TransitionFibs.v1",
+  "levelsLabel": "(ii) RETRACE OF (i) 6982.50 -> 7438.25 (455.75); HARD LIMIT 6982.50",
+  "levels": [
+   {
+    "key": "r236",
+    "ratio": 0.236,
+    "label": "0.236",
+    "price": 7330.75,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": "OWNER_A_LOW",
+    "levelType": "W2_RETRACEMENT_OF_W1",
+    "notWaveEnding": true,
+    "cConfirms": null,
+    "touchedAt": "2026-12-03T12:40:00Z",
+    "touchEvidence": {
+     "verified": false,
+     "evidenceClass": "OWNER_A_LOW",
+     "rule": "LEVEL_AT_OR_ABOVE_OWNER_A_LOW",
+     "aLow": 7315.5
+    }
+   },
+   {
+    "key": "r382",
+    "ratio": 0.382,
+    "label": "0.382",
+    "price": 7264.25,
+    "status": "TOUCHED",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": "OWNER_C_LOW_SO_FAR",
+    "levelType": "W2_RETRACEMENT_OF_W1",
+    "notWaveEnding": true,
+    "cConfirms": null,
+    "touchedAt": "2026-12-07T14:40:00Z",
+    "touchEvidence": {
+     "verified": false,
+     "evidenceClass": "OWNER_C_LOW_SO_FAR",
+     "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW_SO_FAR",
+     "cLowSoFar": 7241.25
+    }
+   },
+   {
+    "key": "r500",
+    "ratio": 0.5,
+    "label": "0.500",
+    "price": 7210.5,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W2_RETRACEMENT_OF_W1",
+    "notWaveEnding": true,
+    "cConfirms": null
+   },
+   {
+    "key": "r618",
+    "ratio": 0.618,
+    "label": "0.618",
+    "price": 7156.5,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W2_RETRACEMENT_OF_W1",
+    "notWaveEnding": true,
+    "cConfirms": null
+   },
+   {
+    "key": "r786",
+    "ratio": 0.786,
+    "label": "0.786",
+    "price": 7080,
+    "status": "WATCH",
+    "provisional": true,
+    "touchEvidenceAvailable": false,
+    "touchEvidenceType": null,
+    "levelType": "W2_RETRACEMENT_OF_W1",
+    "notWaveEnding": true,
+    "cConfirms": null
+   }
+  ],
+  "retraceStandard": {
+   "fromUtc": "2026-12-07T15:32:00Z",
+   "ratios": [
+    0.236,
+    0.382,
+    0.5,
+    0.618,
+    0.786
+   ],
+   "confirmPoints": 3,
+   "cTagsAfterB": true,
+   "label": "One list: retracement of the prior impulse + hard limit; C targets only tag the nearest level within 3.00 pts"
+  },
+  "cTargets": {
+   "status": "C_DOWN_FROM_OWNER_B",
+   "fibMethod": "W2_C_DOWN_B_HIGH_MINUS_A_LENGTH_TIMES_RATIO",
+   "ratios": [
+    0.618,
+    1,
+    1.272,
+    1.618,
+    2,
+    2.618
+   ],
+   "levels": [
+    {
+     "key": "c0618",
+     "ratio": 0.618,
+     "label": "0.618",
+     "price": 7357.75,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": "OWNER_C_LOW",
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     },
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "touchedAtUtc": "2026-12-07T14:40:00Z",
+     "touchEvidence": {
+      "verified": false,
+      "source": "OWNER_MINUTE_II_C_LOW_SO_FAR",
+      "label": "owner C low so far 7241.25 (2026-12-07 07:30 AZ)"
+     }
+    },
+    {
+     "key": "c1000",
+     "ratio": 1,
+     "label": "1.000",
+     "price": 7310.75,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": "OWNER_C_LOW",
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     },
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "touchedAtUtc": "2026-12-07T14:40:00Z",
+     "touchEvidence": {
+      "verified": false,
+      "source": "OWNER_MINUTE_II_C_LOW_SO_FAR",
+      "label": "owner C low so far 7241.25 (2026-12-07 07:30 AZ)"
+     }
+    },
+    {
+     "key": "c1272",
+     "ratio": 1.272,
+     "label": "1.272",
+     "price": 7277.25,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": "OWNER_C_LOW",
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     },
+     "touchedAt": "2026-12-07T14:40:00Z",
+     "touchedAtUtc": "2026-12-07T14:40:00Z",
+     "touchEvidence": {
+      "verified": false,
+      "source": "OWNER_MINUTE_II_C_LOW_SO_FAR",
+      "label": "owner C low so far 7241.25 (2026-12-07 07:30 AZ)"
+     }
+    },
+    {
+     "key": "c1618",
+     "ratio": 1.618,
+     "label": "1.618",
+     "price": 7235,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     }
+    },
+    {
+     "key": "c2000",
+     "ratio": 2,
+     "label": "2.000",
+     "price": 7188,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     }
+    },
+    {
+     "key": "c2618",
+     "ratio": 2.618,
+     "label": "2.618",
+     "price": 7112.25,
+     "status": "WATCH",
+     "provisional": true,
+     "touchEvidenceAvailable": false,
+     "touchEvidenceType": null,
+     "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
+     "notWaveEnding": true,
+     "scenarioOnly": false,
+     "ownerChosen": true,
+     "live": true,
+     "ownerAnchorTouch": {
+      "type": "OWNER_C_LOW",
+      "cLow": 7241.25,
+      "dateAz": "2026-12-07",
+      "timeAz": "07:30",
+      "visibleFromUtc": "2026-12-07T15:32:00Z",
+      "touchedAt": "2026-12-07T14:40:00Z",
+      "cLowKind": "C_LOW_SO_FAR"
+     }
+    }
+   ],
+   "label": "C down from B 7433.50: B - A 122.75 x ratio (shown on the Submicro card)",
+   "internalOnly": true
+  },
+  "hardLimit": {
+   "price": 6982.5,
+   "rule": "W2_NEVER_BEYOND_W1_START",
+   "label": "HARD LIMIT 6982.50: (ii) never below the (i) start (wave 2 never below the wave 1 start)"
+  },
+  "killRule": {
+   "timeframe": "10m",
+   "type": "CLOSE_BELOW",
+   "rule": "10m close below 6982.50",
+   "price": 6982.5,
+   "status": "OWNER_APPROVED",
+   "ownerApprovedAz": "2026-12-07 08:46",
+   "ownerApprovedFromUtc": "2026-12-07T15:46:00Z",
+   "proposedFromUtc": "2026-12-07T15:32:00Z",
+   "label": "Kill: 10m close below 6982.50 = count dead, owner recounts",
+   "alternate": "Count dead: owner to recount",
+   "alternateType": "COUNT_DEAD",
+   "wiredToTransitionEngine": false
+  },
+  "confirmRule": {
+   "timeframe": "10m",
+   "type": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
+   "price": 7319.75,
+   "status": "OWNER_APPROVED",
+   "ownerApprovedAz": "2026-12-07 08:46",
+   "ownerApprovedFromUtc": "2026-12-07T15:46:00Z",
+   "proposedFromUtc": "2026-12-07T15:32:00Z",
+   "rule": "5 waves up + 10m close above 7319.75",
+   "label": "Confirm: 5 waves up + 10m close above 7319.75",
+   "wiredToTransitionEngine": false
+  },
+  "waveEnd": {
+   "status": "DEVELOPING",
+   "price": null,
+   "level": null,
+   "touchedAt": null,
+   "observedAtUtc": null,
+   "publishFromUtc": "2026-12-07T15:32:00Z",
+   "publishedAtUtc": "2026-12-07T15:32:00Z",
+   "statusChangedAtUtc": null,
+   "wave": "W2",
+   "label": "(ii) end: none yet (C in progress)"
+  },
+  "structuralReference": 6982.5,
+  "structuralReferenceLabel": "HARD LIMIT 6982.50: (ii) never below the (i) start (wave 2 never below the wave 1 start)",
+  "earlyWarning": null,
+  "earlyWarningLabel": null,
+  "innerDegree": {
+   "degree": "micro",
+   "label": "Minute (i) = Micro ①-⑤ (6982.50 -> 7438.25)"
+  },
+  "completionRule": "(ii) is complete only when C's inner a-b-c is done (owner confirms)",
+  "next": {
+   "status": "AWAITING_W2_END",
+   "label": "Minute (iii) UP after (ii) completes (owner confirms)",
+   "levels": []
+  },
+  "retired": {
+   "count": "Minute (iv) / (v) (12/06)",
+   "killedAz": "2026-12-06 18:00",
+   "label": "Minute (iv)/(v) count retired: killed 12/06 18:00 AZ"
+  },
+  "completionConfirmed": false,
+  "source": "OWNER_20261207_MINUTE_II_B_7433_50",
+  "recountFromUtc": "2026-12-07T15:32:00Z",
+  "publishFromUtc": "2026-12-07T15:32:00Z",
+  "publishedAtUtc": "2026-12-07T15:32:00Z",
+  "noExecution": true,
+  "noPermissionCreated": true
+ },
+ "minor": {
+  "degree": "minor",
+  "activeWave": null,
+  "direction": null,
+  "stage": "MINOR_1_2_DEGREE_SHIFT",
+  "headline": "MINOR 1 / MINOR 2: 6899 -> 7314.25 -> 6982.50; NOW MINUTE (ii) DOWN",
+  "labelStatus": "NAVIGATOR_DEFAULT_OWNER_MAY_RENAME",
+  "parentDegree": "intermediate",
+  "parentWave": "W1",
+  "parentLabel": "Intermediate (1)",
+  "parentConfirmed": true,
+  "start": {
+   "price": 6899,
+   "dateAz": "2026-11-20",
+   "timeAz": null
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "mark": "1",
+    "from": {
+     "price": 6899,
+     "dateAz": "2026-11-20",
+     "timeAz": null
+    },
+    "to": {
+     "price": 7314.25,
+     "dateAz": "2026-11-23",
+     "timeAz": "08:30"
+    },
+    "length": 415.25,
+    "status": "COMPLETE",
+    "nameStatus": "NAVIGATOR_DEFAULT_OWNER_MAY_RENAME"
+   },
+   {
+    "wave": 2,
+    "mark": "2",
+    "from": {
+     "price": 7314.25
+    },
+    "to": {
+     "price": 6982.5,
+     "dateAz": "2026-11-25",
+     "timeAz": "07:00"
+    },
+    "length": 331.75,
+    "status": "COMPLETE",
+    "nameStatus": "NAVIGATOR_DEFAULT_OWNER_MAY_RENAME"
+   }
+  ],
+  "note": "Old Minute (i)/(ii) moved up a degree (owner 12/07); names Minor 1 / 2 = Navigator default, the owner may rename. The Minor wave that holds Minute (i)-(ii): not named by the owner.",
+  "structuralReference": 6899,
+  "structuralReferenceLabel": "Minor 1 start 6899.00 (Primary W4 low)",
+  "levels": [],
+  "targetsPublished": false,
+  "completionConfirmed": false,
+  "source": "OWNER_20261207_MINOR_2_LOW_6982_50",
+  "recountFromUtc": "2026-12-07T15:32:00Z",
+  "publishFromUtc": "2026-12-07T15:32:00Z",
+  "publishedAtUtc": "2026-12-07T15:32:00Z",
+  "noExecution": true,
+  "noPermissionCreated": true
+ },
+ "noExecution": true,
+ "noPermissionCreated": true,
+ "noWaveTransition": true,
+ "engine6ApprovalUnchanged": true,
+ "transitionStates": {
+  "micro": "CURRENT",
+  "submicro": "CURRENT"
+ }
+}
