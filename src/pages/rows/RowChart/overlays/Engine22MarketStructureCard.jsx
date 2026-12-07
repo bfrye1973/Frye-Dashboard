@@ -1,3 +1,4 @@
+import {WAVE_DEGREE_COLOR} from "../waveNodePresentation";
 import React from "react";
 
 const FS = {
@@ -984,7 +985,8 @@ function Engine22DegreeCard({
             style={{
               fontWeight: 1000,
               fontSize: FS.small,
-              color: "#e5e7eb",
+              // Owner degree colour (12/06 17:25 AZ), same defaults as the chart.
+              color: WAVE_DEGREE_COLOR[String(degree || "").toLowerCase()] || "#e5e7eb",
             }}
           >
             {String(state?.label || degree || "").toUpperCase()}
