@@ -53,3 +53,9 @@ test("chart: Minute nodes from the owner-anchor Minute card are read; Minute def
   expect(validatedEngine22WorkingNodeAnchors(bad,"minute")).toEqual([]);
   expect(createDefaultWaveNodeStyles().MINUTE.color).toBe("#ef4444");
 });
+
+test("MICRO ⑤ status reads the owner-set 7437.25 at 12/02 10:00 (no pending 06:30 / 10:30 text)",()=>{
+  const m=card(markup(),"MICRO ⑤ COMPLETE AT 7437.25"),up=m.toUpperCase();
+  expect(up).toContain("MICRO ⑤ HIGH 7437.25 = MINUTE (III) END (12/02 10:00 AZ, OWNER-SET)");
+  expect(up).not.toContain("OWNER TO CONFIRM 06:30 VS 10:30");
+});

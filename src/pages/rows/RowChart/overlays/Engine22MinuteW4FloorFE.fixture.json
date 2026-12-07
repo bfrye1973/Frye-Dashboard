@@ -140,9 +140,9 @@
    "wave": "W5",
    "dateAz": "2026-12-02",
    "timeAz": "10:00",
-   "publishedAtUtc": "2026-12-06T21:01:00Z",
+   "publishedAtUtc": "2026-12-06T22:39:00Z",
    "publishFromUtc": "2026-12-06T21:01:00Z",
-   "label": "Micro ⑤ high 7437.25 = Minute (iii) end (time 06:30 kept; owner to confirm 06:30 vs 10:30)"
+   "label": "Micro ⑤ high 7437.25 = Minute (iii) end (12/02 10:00 AZ, owner-set)"
   },
   "structuralReference": null,
   "structuralReferenceLabel": "Micro count complete; the next Micro waves sit inside Minute (iv) (not labelled by the owner)",
@@ -160,7 +160,7 @@
   "source": "OWNER_20261206_MICRO_5_7437_25",
   "recountFromUtc": "2026-12-06T21:01:00Z",
   "publishFromUtc": "2026-12-06T21:01:00Z",
-  "publishedAtUtc": "2026-12-06T21:01:00Z",
+  "publishedAtUtc": "2026-12-06T22:39:00Z",
   "noExecution": true,
   "noPermissionCreated": true,
   "transitionState": "CURRENT",
@@ -448,6 +448,7 @@
   "publishedAtUtc": "2026-12-06T21:01:00Z",
   "noExecution": true,
   "noPermissionCreated": true,
+  "contentUpdatedAtUtc": "2026-12-06T22:39:00Z",
   "belowFloorLevels": [
    {
     "key": "c1618",
@@ -986,7 +987,7 @@
   "source": "OWNER_20261206_MINUTE_IV_C_LOW_7278_75_END_CANDIDATE",
   "recountFromUtc": "2026-12-06T21:01:00Z",
   "publishFromUtc": "2026-12-06T21:01:00Z",
-  "publishedAtUtc": "2026-12-06T21:01:00Z",
+  "publishedAtUtc": "2026-12-06T22:39:00Z",
   "noExecution": true,
   "noPermissionCreated": true,
   "floor": {
