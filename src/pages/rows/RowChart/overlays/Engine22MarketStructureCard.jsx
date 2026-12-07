@@ -1892,10 +1892,10 @@ export default function Engine22MarketStructureCard({
         ...(altGroups.length||ret.length?{fibGroups:[own,...ret,...altGroups]}:{}),
         rows:[
           {label:"Parent",value:parentOf(degree==="micro"?parentText:"MICRO W3 UP")},
-          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)},
           {label:"W2 low",value:w2ok?at(w.w2Low)+" — W2 COMPLETE"+tag:"W2 LOW DATA INCOMPLETE — CHECK OWNER ANCHORS"},
-          {label:"Method",value:dual?"W2 RETRACEMENT FROM W1 HIGH (LOCKED) + W3 EXTENSION FROM W2 LOW, W1 "+wavePrice(w.w1.length)+" PTS × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")+"; NEAR LEVELS 0.382 / 0.500 / 0.618":
-            "W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
+          {label:"Method",value:dual?"W2 RETRACEMENT FROM W1 HIGH (LOCKED) + W3 EXTENSION FROM W2 LOW, W1 "+wavePrice(w.w1?.length)+" PTS × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")+"; NEAR LEVELS 0.382 / 0.500 / 0.618":
+            "W2 LOW + "+label.toUpperCase()+" W1 ("+wavePrice(w.w1?.length)+" PTS) × "+(ratios.length?ratios.join(" / "):"RATIOS N/A")},
           {label:"Current",value:"W3 UP DEVELOPING — END HIGH NOT ESTABLISHED"},
           ...altRows,
           ...confirmRow,
@@ -1935,7 +1935,7 @@ export default function Engine22MarketStructureCard({
         fibTitle:own.title,fibGroups:[own,...altGroups],
         rows:[
           {label:"Parent",value:parentText},
-          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)},
           ...altRows,
           ...confirmRow,
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
@@ -1955,7 +1955,7 @@ export default function Engine22MarketStructureCard({
         fibTitle:own.title,fibGroups:[own,...watch],
         rows:[
           {label:"Parent",value:parentText},
-          {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
+          {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)},
           {label:"Current",value:String(ca.label||"W2 EXTENDING").toUpperCase()},
           {label:"Watch",value:(ca.watchLevels||[]).map(l=>String(l.label)+" "+wavePrice(l.price)).join(" / ")||"NONE"},
           {label:"Invalid",value:Number.isFinite(ca.structuralReference)?"BELOW "+wavePrice(ca.structuralReference)+" (W1 ORIGIN)":"BELOW W1 ORIGIN"},
@@ -1972,8 +1972,8 @@ export default function Engine22MarketStructureCard({
       fibTitle:`${degree.toUpperCase()} W2 DOWN — RETRACEMENT SUPPORT (NOT W2 END)`,
       rows:[
         {label:"Parent",value:parentText},
-        {label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)},
-        {label:"Method",value:"RETRACE "+label.toUpperCase()+" W1 ("+wavePrice(w.w1.length)+" PTS); WICK EXTREMES"},
+        {label:"Origin",value:"W1 "+at(w.w1?.low)+" → "+at(w.w1?.high)},
+        {label:"Method",value:"RETRACE "+label.toUpperCase()+" W1 ("+wavePrice(w.w1?.length)+" PTS); WICK EXTREMES"},
         {label:"Current",value:"W2 DOWN DEVELOPING — NOT COMPLETE (OWNER 11/29)"},
         {label:"Next",value:"CONFIRM W2 LOW BEFORE ANY W3 PROJECTION"},
         {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
