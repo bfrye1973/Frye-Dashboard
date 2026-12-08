@@ -429,10 +429,10 @@ export function restingSizeByPrice(snapshot) {
 }
 export function restingSizeText(r) {
   if (!r || r.available !== true) return null;
-  const who = r.side === "BID" ? "buyers" : r.side === "ASK" ? "sellers" : "orders";
-  return `${r.qty} ${who} resting${r.huge ? " · HUGE" : ""}`;
+  const side = r.side === "BID" ? "bid" : r.side === "ASK" ? "ask" : "resting";
+  return `${r.qty} ${side} contracts · est.${r.huge ? " · HUGE" : ""}`;
 }
-// Append "· 85 buyers resting · HUGE" to every spec at a price that has an owner resting-size reading.
+// Append "· 85 bid contracts · est. · HUGE" to every spec at a price that has an owner resting-size reading.
 export function withRestingSize(specs, snapshot) {
   const m = restingSizeByPrice(snapshot);
   if (!m.size) return specs;
@@ -446,18 +446,13 @@ export function withRestingSize(specs, snapshot) {
   });
 }
 
-// Owner marker: stored once in this browser (from a one-time ?e18owner= link); never in code or the repo.
+// Owner marker: entered privately in this browser (password field, never a URL, never in code or the repo).
 export const OWNER_KEY_STORAGE = "engine18OwnerKey";
-export function captureOwnerKey(win = typeof window !== "undefined" ? window : null) {
-  try {
-    if (!win) return null;
-    const u = new URL(win.location.href);
-    const k = u.searchParams.get("e18owner");
-    if (k && k.length >= 24 && k.length <= 128) {
-      win.localStorage.setItem(OWNER_KEY_STORAGE, k);
-      u.searchParams.delete("e18owner");
-      win.history?.replaceState?.(null, "", u.toString());
-    }
-    return win.localStorage.getItem(OWNER_KEY_STORAGE) || null;
-  } catch { return null; }
+const store = (win) => { try { return (win || (typeof window !== "undefined" ? window : null))?.localStorage || null; } catch { return null; } };
+export function getOwnerKey(win) { try { const k = store(win)?.getItem(OWNER_KEY_STORAGE); return k && k.length >= 24 ? k : null; } catch { return null; } }
+export function setOwnerKey(key, win) {
+  const k = String(key || "").trim();
+  if (k.length < 24 || k.length > 128) return false;
+  try { store(win)?.setItem(OWNER_KEY_STORAGE, k); return true; } catch { return false; }
 }
+export function clearOwnerKey(win) { try { store(win)?.removeItem(OWNER_KEY_STORAGE); } catch {} }

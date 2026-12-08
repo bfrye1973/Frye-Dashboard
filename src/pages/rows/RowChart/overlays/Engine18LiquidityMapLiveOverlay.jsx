@@ -5,7 +5,7 @@ import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
 import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
 import {activeSirens,sirenBannerText,sirenMarkers} from "../../../engine18/liquidity/sirenModel";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary,withRestingSize,captureOwnerKey} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary,withRestingSize,getOwnerKey,setOwnerKey,clearOwnerKey} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -60,6 +60,10 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
+  // Owner key entry (private): Ctrl+Shift+O opens a password field; stored only in this browser.
+  const [keyOpen,setKeyOpen]=useState(false);const [keyMsg,setKeyMsg]=useState("");const keyRef=useRef(null);
+  useEffect(()=>{if(!visible)return;const onKey=e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="O"||e.key==="o")){e.preventDefault();setKeyMsg(getOwnerKey()?"Owner key saved in this browser.":"");setKeyOpen(true)}};
+    window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[visible]);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
   const selRef=useRef(selected);selRef.current=selected;
@@ -74,7 +78,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
     const load=async()=>{
       try{
         if(!f)throw new Error("no fetch");
-        const ok=captureOwnerKey();
+        const ok=getOwnerKey();
         const r=await f(url,ok?{cache:"no-store",headers:{"x-engine18-owner-key":ok}}:{cache:"no-store"});
         if(!r.ok)throw new Error("http "+r.status);
         const j=await r.json();
@@ -155,6 +159,19 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
           padding:"4px 8px",fontSize:12,borderRadius:6,color:"#e2e8f0",background:"rgba(15,23,42,0.92)",border:"1px solid #475569",pointerEvents:"none"}}>
           {hover.bin?<><b>{hover.bin.price}</b> · vol {fmtK(hover.bin.volume)} · buy {fmtK(hover.bin.buy)} / sell {fmtK(hover.bin.sell)}</>:hover.text}
         </div>):null}
+      {keyOpen?(
+        <form data-testid="e18-owner-key" onSubmit={e=>{e.preventDefault();const v=keyRef.current?.value||"";if(keyRef.current)keyRef.current.value="";
+            if(setOwnerKey(v)){setKeyMsg("Saved. Order-book sizes appear on the next refresh.");}else setKeyMsg("Key must be 24+ characters.");}}
+          style={{position:"absolute",top:120,left:60,zIndex:99,padding:10,borderRadius:8,background:"rgba(15,23,42,0.96)",border:"1px solid #475569",color:"#e2e8f0",fontSize:12}}>
+          <div style={{fontWeight:700,marginBottom:6}}>Engine 18 owner key (this browser only)</div>
+          <input ref={keyRef} type="password" autoComplete="off" spellCheck={false} aria-label="Owner key" style={{width:260}}/>
+          <div style={{marginTop:6,display:"flex",gap:6}}>
+            <button type="submit">Save</button>
+            <button type="button" onClick={()=>{clearOwnerKey();setKeyMsg("Removed from this browser.");}}>Remove</button>
+            <button type="button" onClick={()=>setKeyOpen(false)}>Close</button>
+          </div>
+          {keyMsg?<div style={{marginTop:6,color:"#94a3b8"}}>{keyMsg}</div>:null}
+        </form>):null}
       {selected?(
         <div style={{position:"absolute",top:76,right:80,zIndex:95}}>
           {selected.kind==="ZONE_FINDER"
