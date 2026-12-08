@@ -601,7 +601,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
         <div style={{fontSize:14,fontWeight:1000,color:red?"#fecaca":"#fde68a"}}>{Number.isFinite(price)?wavePrice(price):"NOT SET"}</div>
         <div style={{fontSize:9,color:"#cbd5e1"}}>{text}</div>
       </div>);
-    const mh=sbm?.mustHold, kr=sbm?.killRule, cf=sbm?.abc?.confirm;
+    const mh=sbm?.w1MustHold??sbm?.mustHold, kr=sbm?.killRule, cf=sbm?.abc?.confirm;
     return (
       <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
@@ -610,15 +610,15 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
         </div>
         {sbm?(
           <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5}}>
-            {box("MUST HOLD (C)"+(mh?.status==="BROKEN"?" — BROKEN "+e22AzShort(mh.brokenAtUtc):mh?.status==="BREACHED_BY_WICK"?" — WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc):""),
-              mh?.price,"10m close below: "+String(mh?.result||"Subminute (1) broken"),true)}
+            {box("MUST HOLD (C) — DISPLAY"+(mh?.status==="BROKEN"?" — COUNT VOID "+e22AzShort(mh.brokenAtUtc):mh?.status==="BREACHED_BY_WICK"?" — WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc):""),
+              mh?.price,"10m close below: C extending, count void (not a kill)",false)}
             {box((kr?.ownerOverride?"KILL — OWNER INVALIDATION":"KILL")+(kr?.firedAtUtc?" — FIRED "+e22AzShort(kr.firedAtUtc):""),kr?.price,"10m close below: "+String(kr?.alternate||"owner recounts"),true)}
             {box("CONFIRM (P14)",cf?.price,cf?.status==="CLOSE_ABOVE_B_SEEN"?"10m close above (B) seen — 5 up + owner confirm still needed":"5 waves up from (C) + 10m close above (B)",false)}
           </div>
         ):(
           <div style={{fontSize:9,color:"#cbd5e1"}}>No Submicro lines — the live count is on the Subminute card</div>
         )}
-        {sbm&&Number.isFinite(sbm.abc?.patternDies?.price)?<div style={{fontSize:9,color:"#94a3b8"}}>{"Pattern dies on a 10m close below (A) "+wavePrice(sbm.abc.patternDies.price)}</div>:null}
+        {sbm&&Number.isFinite(sbm.abc?.patternDies?.price)?<div style={{fontSize:9,color:"#94a3b8"}}>{"Pattern dies on a 10m close below "+wavePrice(sbm.abc.patternDies.price)+" (owner line) • only this line stops new trades"}</div>:null}
         <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
       </div>
     );
@@ -1486,7 +1486,9 @@ export default function Engine22MarketStructureCard({
       const nx=w.next&&typeof w.next==="object"?w.next:{};
       const nLv=(Array.isArray(nx.levels)?nx.levels:[]).filter(l=>fin(l?.price)).map(l=>r3(l.ratio)+" "+wavePrice(l.price));
       const lo=w.w2LowRunning&&fin(w.w2LowRunning.price)?w.w2LowRunning.price:fin(w.w2LowSoFar?.price)?w.w2LowSoFar.price:null;
-      const mh=w.mustHold&&typeof w.mustHold==="object"?w.mustHold:null, mhBroken=mh?.status==="BROKEN";
+      // Owner 12/08 16:43 AZ "use 7190 current line": the (C) must hold is display / P5 only (w1MustHold); a close below = count void.
+      const mh=w.w1MustHold&&typeof w.w1MustHold==="object"?w.w1MustHold:w.mustHold&&typeof w.mustHold==="object"?w.mustHold:null, mhBroken=mh?.status==="BROKEN";
+      const cv=w.countVoid&&typeof w.countVoid==="object"?w.countVoid:null;
       const kr=w.killRule&&typeof w.killRule==="object"?w.killRule:null, killed=Boolean(kr?.firedAtUtc);
       const cl=w.completionLevels&&typeof w.completionLevels==="object"?w.completionLevels:null;
       const od=w.ownerDrawn&&typeof w.ownerDrawn==="object"?w.ownerDrawn:null;
@@ -1495,7 +1497,7 @@ export default function Engine22MarketStructureCard({
       const abcTxt=["a","b","c"].map(k=>g[k]&&fin(g[k].price)?"("+k.toUpperCase()+") "+at(g[k]):null).filter(Boolean).join(" · ");
       return {
         degree,label,active:true,direction:"DOWN",hideLegacyFib:true,hideV3Shadow:true,
-        badge:killed?"OWNER INVALIDATION BROKEN":mhBroken?"SUBMINUTE "+mk(1)+" BROKEN":mh?.status==="BREACHED_BY_WICK"?"MUST HOLD — WICK BELOW":mk(2)+" DOWN — CANDIDATE",
+        badge:killed?"OWNER INVALIDATION BROKEN":cv||mhBroken?"SUBMINUTE COUNT VOID — C EXTENDING":mh?.status==="BREACHED_BY_WICK"?"MUST HOLD — WICK BELOW":mk(2)+" DOWN — CANDIDATE",
         subtitle:"Owner 12/08 15:03 AZ — Subminute A-B-C, "+mk(1)+" up, "+mk(2)+" down in motion, research only",
         headline:typeof w.headline==="string"&&w.headline?w.headline:`SUBMINUTE ${mk(2)} DOWN IN MOTION`,
         fibTitle:title,fibGroups:[{key:"sm2",title,levels:lv.map(l=>l===nearest?{...l,nearest:true}:l),note:od?.w2?.label?String(od.w2.label).toUpperCase():null}],
@@ -1503,12 +1505,12 @@ export default function Engine22MarketStructureCard({
           {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
           {label:"A-B-C",value:(abcTxt||"N/A")+(g.status==="DEAD"?" — PATTERN DEAD":" — "+String(g.status||"CANDIDATE").toUpperCase())},
           {label:"Subminute "+mk(1),value:at(w.w1?.low)+" → "+at(w.w1?.high)+(fin(w.w1?.length)?" ("+wavePrice(w.w1.length)+" PTS) — CANDIDATE":"")},
-          {label:"Subminute "+mk(2),value:"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
+          {label:"Subminute "+mk(2),value:cv?"VOID — "+String(cv.label||"").toUpperCase():"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
           ...(od?.w2?.label?[{label:"Owner drawn",value:String(od.w2.label).toUpperCase()}]:[]),
-          {label:"Must hold",value:mh&&fin(mh.price)?(mhBroken?"BROKEN "+e22AzShort(mh.brokenAtUtc)+" — 10M CLOSE "+wavePrice(mh.brokenBar?.close)+" BELOW "+wavePrice(mh.price)+" → "+String(mh.result||"").toUpperCase():
+          {label:"Must hold (C)",value:mh&&fin(mh.price)?(mhBroken?"BROKEN "+e22AzShort(mh.brokenAtUtc)+" — 10M CLOSE "+wavePrice(mh.brokenBar?.close)+" BELOW "+wavePrice(mh.price)+" → "+String(mh.result||"").toUpperCase():
             String(mh.label||("10M CLOSE BELOW "+wavePrice(mh.price))).toUpperCase()+(mh.status==="BREACHED_BY_WICK"?" · WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc)+" (LOW "+wavePrice(mh.wickBreach?.low)+", CLOSE HELD)":"")):"NOT SET"},
-          ...(g.patternDies&&fin(g.patternDies.price)?[{label:"Pattern dies",value:g.patternDead?String(g.patternDead.label||"").toUpperCase():"10M CLOSE BELOW (A) "+wavePrice(g.patternDies.price)}]:[]),
-          {label:"Kill",value:kr&&fin(kr.price)?(killed?"FIRED "+e22AzShort(kr.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(kr.price)+(kr.ownerOverride?" (OWNER INVALIDATION)":"")+" → "+String(kr.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
+          ...(g.patternDies&&fin(g.patternDies.price)?[{label:"Pattern dies",value:g.patternDead?String(g.patternDead.label||"").toUpperCase():"10M CLOSE BELOW "+wavePrice(g.patternDies.price)+(g.patternDies.ownerQuote?" (OWNER: \""+String(g.patternDies.ownerQuote).toUpperCase()+"\")":"")}]:[]),
+          {label:"Kill",value:kr&&fin(kr.price)?(killed?"FIRED "+e22AzShort(kr.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(kr.price)+(kr.ownerOverride?" (OWNER INVALIDATION — THE ONLY LINE THAT STOPS NEW TRADES)":"")+" → "+String(kr.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
           ...(cl?[{label:"Completion (P5)",value:"MUST HOLD "+wavePrice(cl.mustHold?.price)+" · BEST ZONE "+wavePrice(cl.bestZone?.high)+"–"+wavePrice(cl.bestZone?.low)+
             " · DEEPEST "+wavePrice(cl.deepest?.price)+" · BREAK "+wavePrice(cl.break?.price)+" · "+String(cl.status||"WATCH").replace(/_/g," ")}]:[]),
           {label:"Confirm (P14)",value:g.confirm&&fin(g.confirm.price)?(g.confirm.status==="CLOSE_ABOVE_B_SEEN"?String(g.confirm.label||"").toUpperCase():"5 WAVES UP FROM (C) + 10M CLOSE ABOVE (B) "+wavePrice(g.confirm.price)+" — OWNER CONFIRMS"):"NOT SET"},

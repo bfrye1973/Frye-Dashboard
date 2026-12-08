@@ -1305,9 +1305,11 @@
      "label": "after the Minute (ii) low 7209.50 (the bigger wave ends at the first low)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "confirm": {
      "price": 7273.25,
@@ -1468,18 +1470,19 @@
     "rule": "W2_NEVER_BEYOND_W1_START",
     "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
    },
-   "mustHold": {
+   "w1MustHold": {
     "price": 7212.75,
     "timeframe": "10m",
     "type": "CLOSE_BELOW",
     "rule": "10m close below 7212.75",
     "status": "WATCHING",
     "armedFromUtc": "2026-12-08T22:03:00Z",
-    "result": "Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts",
-    "label": "MUST HOLD 7212.75 (the (C) low): a 10m close below = Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts; a wick below = flag only",
+    "result": "C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line)",
+    "label": "MUST HOLD 7212.75 (the (C) low, display): a 10m close below = C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line); a wick below = flag only",
     "notAKill": true,
-    "stopsNewTrades": true,
-    "stopsNewTradesLabel": "Not the kill line, but a 10m close below stops new trades under Rule C1 (P5.5 / P10, owner 12/08 07:58 AZ)",
+    "stopsNewTrades": false,
+    "displayOnly": true,
+    "stopsNewTradesLabel": "Display / P5 only: does not stop new trades (owner 12/08 16:43 AZ: the kill line is 7190.00)",
     "principle": "P5",
     "wiredToTransitionEngine": false
    },
@@ -1567,9 +1570,11 @@
      "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "status": "HOLDING",
     "runningLow": 7250.5
@@ -3029,9 +3034,11 @@
      "label": "after the Minute (ii) low 7209.50 (the bigger wave ends at the first low)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "confirm": {
      "price": 7273.25,
@@ -3214,18 +3221,19 @@
     "rule": "W2_NEVER_BEYOND_W1_START",
     "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
    },
-   "mustHold": {
+   "w1MustHold": {
     "price": 7212.75,
     "timeframe": "10m",
     "type": "CLOSE_BELOW",
     "rule": "10m close below 7212.75",
     "status": "WATCHING",
     "armedFromUtc": "2026-12-08T22:03:00Z",
-    "result": "Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts",
-    "label": "MUST HOLD 7212.75 (the (C) low): a 10m close below = Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts; a wick below = flag only",
+    "result": "C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line)",
+    "label": "MUST HOLD 7212.75 (the (C) low, display): a 10m close below = C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line); a wick below = flag only",
     "notAKill": true,
-    "stopsNewTrades": true,
-    "stopsNewTradesLabel": "Not the kill line, but a 10m close below stops new trades under Rule C1 (P5.5 / P10, owner 12/08 07:58 AZ)",
+    "stopsNewTrades": false,
+    "displayOnly": true,
+    "stopsNewTradesLabel": "Display / P5 only: does not stop new trades (owner 12/08 16:43 AZ: the kill line is 7190.00)",
     "principle": "P5",
     "wiredToTransitionEngine": false
    },
@@ -3313,9 +3321,11 @@
      "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "status": "TOUCHED",
     "runningLow": 7241
@@ -3469,7 +3479,7 @@
    "submicro": "CURRENT"
   }
  },
- "mustHoldBroken": {
+ "countVoid": {
   "schema": "engine22.ownerNov29LowerDegreeResearch.v1",
   "publicationType": "OWNER_WORKING_RESEARCH_ONLY",
   "effectiveAtUtc": "2026-11-29T20:54:00Z",
@@ -4732,8 +4742,8 @@
    "activeWave": "W2",
    "direction": "DOWN",
    "stage": "W2_DOWN_AFTER_W1_UP_AFTER_ABC_CANDIDATE",
-   "headline": "SUBMINUTE (1) BROKEN — 10m close 7212.50 below must hold 7212.75: the (C) end is wrong, owner recounts",
-   "status": "W1_BROKEN_ABC_NOT_DONE",
+   "headline": "SUBMINUTE COUNT VOID — (C) EXTENDING (C low so far 7212.50); owner to set the new (C)",
+   "status": "SUBMINUTE_COUNT_VOID_C_EXTENDING",
    "countStatus": "CANDIDATE_OWNER_CONFIRMS",
    "parentDegree": "minute",
    "parentWave": "W3",
@@ -4775,9 +4785,11 @@
      "label": "after the Minute (ii) low 7209.50 (the bigger wave ends at the first low)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "confirm": {
      "price": 7273.25,
@@ -4845,8 +4857,278 @@
    ],
    "fibMethod": "W2_DOWN_RETRACEMENT_OF_W1",
    "fibSource": "engine22.microW2W3TransitionFibs.v1",
-   "levelsLabel": "SUBMINUTE (2) RETRACE OF (1) 7212.75 -> 7272.25 (59.50); HARD LIMIT 7212.75",
-   "levels": [
+   "levelsLabel": "NO LIVE SUBMINUTE (2) LEVELS (count void; history in voidedLevels)",
+   "levels": [],
+   "retraceStandard": {
+    "fromUtc": "2026-12-08T22:03:00Z",
+    "ratios": [
+     0.236,
+     0.382,
+     0.5,
+     0.618,
+     0.786
+    ],
+    "label": "Wave in motion: only its own fibs (retracement of Subminute (1)) + hard limit"
+   },
+   "hardLimit": {
+    "price": 7212.75,
+    "rule": "W2_NEVER_BEYOND_W1_START",
+    "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
+   },
+   "w1MustHold": {
+    "price": 7212.75,
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "rule": "10m close below 7212.75",
+    "status": "BROKEN",
+    "armedFromUtc": "2026-12-08T22:03:00Z",
+    "result": "C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line)",
+    "label": "MUST HOLD 7212.75 (the (C) low, display): a 10m close below = C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line); a wick below = flag only",
+    "notAKill": true,
+    "stopsNewTrades": false,
+    "displayOnly": true,
+    "stopsNewTradesLabel": "Display / P5 only: does not stop new trades (owner 12/08 16:43 AZ: the kill line is 7190.00)",
+    "principle": "P5",
+    "wiredToTransitionEngine": false,
+    "brokenAtUtc": "2026-12-08T23:10:00Z",
+    "brokenBar": {
+     "startUtc": "2026-12-08T23:00:00Z",
+     "close": 7212.5
+    },
+    "wickBreach": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "low": 7212.5
+    }
+   },
+   "killRule": {
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "price": 7190,
+    "rule": "10m close below 7190.00",
+    "armedFromUtc": "2026-12-08T22:03:00Z",
+    "status": "OWNER_GIVEN",
+    "label": "10m close below 7190.00 (owner invalidation, owner 12/08 08:41 AZ) = Minute (ii) C not done / count wrong, owner to recount",
+    "alternate": "Minute (ii) C not done / count wrong, owner to recount",
+    "alternateType": "PARENT_W2_C_NOT_DONE",
+    "ownerOverride": {
+     "price": 7190,
+     "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
+     "fromUtc": "2026-12-08T15:41:00Z",
+     "anchorId": "minute-w2-invalidation-7190",
+     "sourceId": "OWNER_20261208_INVALIDATION_7190",
+     "ownerQuote": "lets make the invalidation zone 7190 not 7209",
+     "lineType": "INVALIDATION_10M_CLOSE_BELOW",
+     "replaces": 7209.5,
+     "ownerValue": true
+    },
+    "wiredToTransitionEngine": false
+   },
+   "kill": {
+    "price": 7190,
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "rule": "10m close below 7190.00",
+    "status": "OWNER_GIVEN",
+    "result": "Minute (ii) C not done / count wrong, owner to recount"
+   },
+   "completionLevels": {
+    "schema": "engine22.completionLevels.v1",
+    "principle": "P5",
+    "publishFromUtc": "2026-12-08T22:03:00Z",
+    "waveEnd": {
+     "degree": "subminute",
+     "wave": "(C)",
+     "price": 7212.75,
+     "dateAz": "2026-12-08",
+     "timeAz": "09:00",
+     "status": "CANDIDATE"
+    },
+    "firstMove": {
+     "degree": "subminute",
+     "wave": "(1)",
+     "from": {
+      "price": 7212.75,
+      "dateAz": "2026-12-08",
+      "timeAz": "09:00"
+     },
+     "to": {
+      "price": 7272.25,
+      "dateAz": "2026-12-08",
+      "timeAz": "13:00"
+     },
+     "length": 59.5,
+     "endKnownBy": "OWNER_MARKED"
+    },
+    "provisional": false,
+    "mustHoldIs": "HARD_RULE_FOR_CHILD_IMPULSE",
+    "mustHold": {
+     "price": 7212.75,
+     "label": "must hold 7212.75 (the (C) low)"
+    },
+    "bestZone": {
+     "high": 7242.5,
+     "low": 7235.5,
+     "label": "best confirmation zone 7242.50 - 7235.50 (0.5 - 0.618 of (1))"
+    },
+    "deepest": {
+     "price": 7225.5,
+     "label": "deepest still OK 7225.50 (0.786 of (1))"
+    },
+    "break": {
+     "price": 7272.25,
+     "label": "break that crosses 7272.25 ((1) top)"
+    },
+    "confirmLine": {
+     "price": 7273.25,
+     "rule": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
+     "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
+    },
+    "patternDies": {
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
+    },
+    "status": "BROKEN",
+    "runningLow": 7212.5,
+    "statusLabel": "10m close below the (C) low: C extending, Subminute count void, owner to set the new (C) (not a kill; owner 12/08 16:43 AZ)",
+    "mustHoldBreach": {
+     "state": "BROKEN",
+     "wick": {
+      "barStartUtc": "2026-12-08T23:00:00Z",
+      "closeUtc": "2026-12-08T23:10:00Z",
+      "low": 7212.5,
+      "source": "ES_10M_COMPLETED_OHLC"
+     },
+     "close": {
+      "barStartUtc": "2026-12-08T23:00:00Z",
+      "closeUtc": "2026-12-08T23:10:00Z",
+      "close": 7212.5,
+      "source": "ES_10M_COMPLETED_OHLC"
+     }
+    }
+   },
+   "ownerDrawn": {
+    "w2": {
+     "price": 7228,
+     "approximate": true,
+     "label": "owner drawn (2) ≈ 7228 (between 0.618 7235.50 and 0.786 7225.50)"
+    },
+    "w3": {
+     "price": 7331,
+     "approximate": true,
+     "label": "owner drawn (3) ≈ 7331"
+    },
+    "w4": {
+     "price": 7303,
+     "approximate": true,
+     "label": "owner drawn (4) ≈ 7303"
+    },
+    "note": "Owner chart drawing (approximate, not a level, not a wave end)"
+   },
+   "next": {
+    "status": "NEXT_SUBMINUTE_3_UP",
+    "wave": "(3)",
+    "label": "NEXT: Subminute (3) up from the (2) low 7212.50 = low + 59.50 x RATIO (recomputed from the running low)",
+    "fromLow": 7212.5,
+    "fromLowSource": "ES_10M_COMPLETED_OHLC",
+    "length": 59.5,
+    "levels": [],
+    "ratios": [
+     1,
+     1.272,
+     1.618,
+     2,
+     2.618
+    ],
+    "mustExceed": {
+     "price": 7272.25,
+     "label": "Subminute (3) must exceed 7272.25 (Subminute (1) top)"
+    },
+    "note": "owner drawn (3) ≈ 7331; owner drawn (4) ≈ 7303",
+    "fromLowAtUtc": "2026-12-08T23:10:00Z",
+    "notValid": true,
+    "notValidLabel": "C extending — Subminute count void (10m close 7212.50 below 7212.75): no (3) targets until the owner sets the new (C)",
+    "hiddenLevels": []
+   },
+   "expectedNext": {
+    "wave": "(3)",
+    "degree": "subminute",
+    "direction": "UP",
+    "active": false,
+    "after": "OWNER SETS THE NEW (C)",
+    "label": "None — Subminute count void (C extending)"
+   },
+   "structuralReference": 7212.75,
+   "structuralReferenceLabel": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))",
+   "earlyWarning": null,
+   "earlyWarningLabel": null,
+   "completionRule": "Subminute (1) / (2) from 7212.75 void: 10m close below the (C) low (wave 2 never below the wave 1 start); owner to set the new (C)",
+   "completionConfirmed": false,
+   "source": "OWNER_20261208_SUBMINUTE_C_7212_75",
+   "recountFromUtc": "2026-12-08T22:03:00Z",
+   "publishFromUtc": "2026-12-08T22:03:00Z",
+   "publishedAtUtc": "2026-12-08T22:03:00Z",
+   "noExecution": true,
+   "noPermissionCreated": true,
+   "w2LowRunning": {
+    "price": 7212.5,
+    "barStartUtc": "2026-12-08T23:00:00Z",
+    "touchedAt": "2026-12-08T23:10:00Z",
+    "source": "ES_10M_COMPLETED_OHLC",
+    "steps": 1,
+    "ownerPoint": {
+     "price": 7250.5,
+     "closeUtc": "2026-12-08T21:40:00Z"
+    },
+    "rule": "min of the owner Submicro 2 low-so-far point and closed 10m lows after it (point in time)"
+   },
+   "w1MustHoldBreach": {
+    "state": "BROKEN",
+    "wick": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "low": 7212.5,
+     "source": "ES_10M_COMPLETED_OHLC"
+    },
+    "close": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "close": 7212.5,
+     "source": "ES_10M_COMPLETED_OHLC"
+    }
+   },
+   "cExtending": {
+    "type": "C_EXTENDING",
+    "cLow": 7212.75,
+    "newCLowSoFar": 7212.5,
+    "since": "2026-12-08T23:10:00Z",
+    "ownerToConfirm": true,
+    "notAKill": true,
+    "label": "C extending — 10m close 7212.50 below (C) 7212.75: new (C) low so far 7212.50; Subminute count void, owner to set the new (C) (not a kill)"
+   },
+   "flags": [
+    {
+     "type": "C_EXTENDING",
+     "cLow": 7212.75,
+     "newCLowSoFar": 7212.5,
+     "since": "2026-12-08T23:10:00Z",
+     "ownerToConfirm": true,
+     "notAKill": true,
+     "label": "C extending — 10m close 7212.50 below (C) 7212.75: new (C) low so far 7212.50; Subminute count void, owner to set the new (C) (not a kill)"
+    }
+   ],
+   "countVoid": {
+    "reason": "W2_BELOW_W1_START",
+    "since": "2026-12-08T23:10:00Z",
+    "cLowSoFar": 7212.5,
+    "ownerToSetNewC": true,
+    "notAKill": true,
+    "label": "Subminute (1) / (2) from 7212.75 void: 10m close below the (C) low (wave 2 never below the wave 1 start); owner to set the new (C)"
+   },
+   "voidedLevels": [
     {
      "key": "r236",
      "ratio": 0.236,
@@ -4965,244 +5247,7 @@
       "low": 7212.5
      }
     }
-   ],
-   "retraceStandard": {
-    "fromUtc": "2026-12-08T22:03:00Z",
-    "ratios": [
-     0.236,
-     0.382,
-     0.5,
-     0.618,
-     0.786
-    ],
-    "label": "Wave in motion: only its own fibs (retracement of Subminute (1)) + hard limit"
-   },
-   "hardLimit": {
-    "price": 7212.75,
-    "rule": "W2_NEVER_BEYOND_W1_START",
-    "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
-   },
-   "mustHold": {
-    "price": 7212.75,
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "rule": "10m close below 7212.75",
-    "status": "BROKEN",
-    "armedFromUtc": "2026-12-08T22:03:00Z",
-    "result": "Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts",
-    "label": "MUST HOLD 7212.75 (the (C) low): a 10m close below = Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts; a wick below = flag only",
-    "notAKill": true,
-    "stopsNewTrades": true,
-    "stopsNewTradesLabel": "Not the kill line, but a 10m close below stops new trades under Rule C1 (P5.5 / P10, owner 12/08 07:58 AZ)",
-    "principle": "P5",
-    "wiredToTransitionEngine": false,
-    "brokenAtUtc": "2026-12-08T23:10:00Z",
-    "brokenBar": {
-     "startUtc": "2026-12-08T23:00:00Z",
-     "close": 7212.5
-    },
-    "wickBreach": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "low": 7212.5
-    }
-   },
-   "killRule": {
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "price": 7190,
-    "rule": "10m close below 7190.00",
-    "armedFromUtc": "2026-12-08T22:03:00Z",
-    "status": "OWNER_GIVEN",
-    "label": "10m close below 7190.00 (owner invalidation, owner 12/08 08:41 AZ) = Minute (ii) C not done / count wrong, owner to recount",
-    "alternate": "Minute (ii) C not done / count wrong, owner to recount",
-    "alternateType": "PARENT_W2_C_NOT_DONE",
-    "ownerOverride": {
-     "price": 7190,
-     "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
-     "fromUtc": "2026-12-08T15:41:00Z",
-     "anchorId": "minute-w2-invalidation-7190",
-     "sourceId": "OWNER_20261208_INVALIDATION_7190",
-     "ownerQuote": "lets make the invalidation zone 7190 not 7209",
-     "lineType": "INVALIDATION_10M_CLOSE_BELOW",
-     "replaces": 7209.5,
-     "ownerValue": true
-    },
-    "wiredToTransitionEngine": false
-   },
-   "kill": {
-    "price": 7190,
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "rule": "10m close below 7190.00",
-    "status": "OWNER_GIVEN",
-    "result": "Minute (ii) C not done / count wrong, owner to recount"
-   },
-   "completionLevels": {
-    "schema": "engine22.completionLevels.v1",
-    "principle": "P5",
-    "publishFromUtc": "2026-12-08T22:03:00Z",
-    "waveEnd": {
-     "degree": "subminute",
-     "wave": "(C)",
-     "price": 7212.75,
-     "dateAz": "2026-12-08",
-     "timeAz": "09:00",
-     "status": "CANDIDATE"
-    },
-    "firstMove": {
-     "degree": "subminute",
-     "wave": "(1)",
-     "from": {
-      "price": 7212.75,
-      "dateAz": "2026-12-08",
-      "timeAz": "09:00"
-     },
-     "to": {
-      "price": 7272.25,
-      "dateAz": "2026-12-08",
-      "timeAz": "13:00"
-     },
-     "length": 59.5,
-     "endKnownBy": "OWNER_MARKED"
-    },
-    "provisional": false,
-    "mustHoldIs": "HARD_RULE_FOR_CHILD_IMPULSE",
-    "mustHold": {
-     "price": 7212.75,
-     "label": "must hold 7212.75 (the (C) low)"
-    },
-    "bestZone": {
-     "high": 7242.5,
-     "low": 7235.5,
-     "label": "best confirmation zone 7242.50 - 7235.50 (0.5 - 0.618 of (1))"
-    },
-    "deepest": {
-     "price": 7225.5,
-     "label": "deepest still OK 7225.50 (0.786 of (1))"
-    },
-    "break": {
-     "price": 7272.25,
-     "label": "break that crosses 7272.25 ((1) top)"
-    },
-    "confirmLine": {
-     "price": 7273.25,
-     "rule": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
-     "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
-    },
-    "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
-    },
-    "status": "BROKEN",
-    "runningLow": 7212.5,
-    "mustHoldBreach": {
-     "state": "BROKEN",
-     "wick": {
-      "barStartUtc": "2026-12-08T23:00:00Z",
-      "closeUtc": "2026-12-08T23:10:00Z",
-      "low": 7212.5,
-      "source": "ES_10M_COMPLETED_OHLC"
-     },
-     "close": {
-      "barStartUtc": "2026-12-08T23:00:00Z",
-      "closeUtc": "2026-12-08T23:10:00Z",
-      "close": 7212.5,
-      "source": "ES_10M_COMPLETED_OHLC"
-     }
-    }
-   },
-   "ownerDrawn": {
-    "w2": {
-     "price": 7228,
-     "approximate": true,
-     "label": "owner drawn (2) ≈ 7228 (between 0.618 7235.50 and 0.786 7225.50)"
-    },
-    "w3": {
-     "price": 7331,
-     "approximate": true,
-     "label": "owner drawn (3) ≈ 7331"
-    },
-    "w4": {
-     "price": 7303,
-     "approximate": true,
-     "label": "owner drawn (4) ≈ 7303"
-    },
-    "note": "Owner chart drawing (approximate, not a level, not a wave end)"
-   },
-   "next": {
-    "status": "NEXT_SUBMINUTE_3_UP",
-    "wave": "(3)",
-    "label": "NEXT: Subminute (3) up from the (2) low 7212.50 = low + 59.50 x RATIO (recomputed from the running low)",
-    "fromLow": 7212.5,
-    "fromLowSource": "ES_10M_COMPLETED_OHLC",
-    "length": 59.5,
-    "levels": [],
-    "ratios": [
-     1,
-     1.272,
-     1.618,
-     2,
-     2.618
-    ],
-    "mustExceed": {
-     "price": 7272.25,
-     "label": "Subminute (3) must exceed 7272.25 (Subminute (1) top)"
-    },
-    "note": "owner drawn (3) ≈ 7331; owner drawn (4) ≈ 7303",
-    "fromLowAtUtc": "2026-12-08T23:10:00Z",
-    "notValid": true,
-    "notValidLabel": "Subminute (1) broken (10m close 7212.50 below 7212.75): no (3) targets",
-    "hiddenLevels": []
-   },
-   "expectedNext": {
-    "wave": "(3)",
-    "degree": "subminute",
-    "direction": "UP",
-    "active": false,
-    "after": "SUBMINUTE (1) BROKEN (owner recounts)",
-    "label": "None — Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts"
-   },
-   "structuralReference": 7212.75,
-   "structuralReferenceLabel": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))",
-   "earlyWarning": null,
-   "earlyWarningLabel": null,
-   "completionRule": "Subminute (2) is done only when the owner confirms its low; the A-B-C is confirmed only by 5 waves up from (C) + a 10m close above (B) 7273.25 (owner confirms)",
-   "completionConfirmed": false,
-   "source": "OWNER_20261208_SUBMINUTE_C_7212_75",
-   "recountFromUtc": "2026-12-08T22:03:00Z",
-   "publishFromUtc": "2026-12-08T22:03:00Z",
-   "publishedAtUtc": "2026-12-08T22:03:00Z",
-   "noExecution": true,
-   "noPermissionCreated": true,
-   "w2LowRunning": {
-    "price": 7212.5,
-    "barStartUtc": "2026-12-08T23:00:00Z",
-    "touchedAt": "2026-12-08T23:10:00Z",
-    "source": "ES_10M_COMPLETED_OHLC",
-    "steps": 1,
-    "ownerPoint": {
-     "price": 7250.5,
-     "closeUtc": "2026-12-08T21:40:00Z"
-    },
-    "rule": "min of the owner Submicro 2 low-so-far point and closed 10m lows after it (point in time)"
-   },
-   "mustHoldBreach": {
-    "state": "BROKEN",
-    "wick": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "low": 7212.5,
-     "source": "ES_10M_COMPLETED_OHLC"
-    },
-    "close": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "close": 7212.5,
-     "source": "ES_10M_COMPLETED_OHLC"
-    }
-   }
+   ]
   },
   "subminuteExpected": true,
   "noExecution": true,
@@ -6476,9 +6521,11 @@
      "label": "after the Minute (ii) low 7209.50 (the bigger wave ends at the first low)"
     },
     "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
     },
     "confirm": {
      "price": 7273.25,
@@ -6492,7 +6539,7 @@
      "atUtc": "2026-12-08T23:10:00Z",
      "barStartUtc": "2026-12-08T23:00:00Z",
      "close": 7189,
-     "label": "A-B-C pattern dead: 10m close 7189.00 below (A) 7212.25"
+     "label": "A-B-C pattern dead: 10m close 7189.00 below the owner line 7190.00 (owner 12/08 16:43 AZ)"
     }
    },
    "w1": {
@@ -6552,8 +6599,299 @@
    ],
    "fibMethod": "W2_DOWN_RETRACEMENT_OF_W1",
    "fibSource": "engine22.microW2W3TransitionFibs.v1",
-   "levelsLabel": "SUBMINUTE (2) RETRACE OF (1) 7212.75 -> 7272.25 (59.50); HARD LIMIT 7212.75",
-   "levels": [
+   "levelsLabel": "NO LIVE SUBMINUTE (2) LEVELS (count void; history in voidedLevels)",
+   "levels": [],
+   "retraceStandard": {
+    "fromUtc": "2026-12-08T22:03:00Z",
+    "ratios": [
+     0.236,
+     0.382,
+     0.5,
+     0.618,
+     0.786
+    ],
+    "label": "Wave in motion: only its own fibs (retracement of Subminute (1)) + hard limit"
+   },
+   "hardLimit": {
+    "price": 7212.75,
+    "rule": "W2_NEVER_BEYOND_W1_START",
+    "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
+   },
+   "w1MustHold": {
+    "price": 7212.75,
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "rule": "10m close below 7212.75",
+    "status": "BROKEN",
+    "armedFromUtc": "2026-12-08T22:03:00Z",
+    "result": "C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line)",
+    "label": "MUST HOLD 7212.75 (the (C) low, display): a 10m close below = C extending — Subminute (1) / (2) from 7212.75 void, owner to set the new (C) (not a kill: the kill line is the owner line); a wick below = flag only",
+    "notAKill": true,
+    "stopsNewTrades": false,
+    "displayOnly": true,
+    "stopsNewTradesLabel": "Display / P5 only: does not stop new trades (owner 12/08 16:43 AZ: the kill line is 7190.00)",
+    "principle": "P5",
+    "wiredToTransitionEngine": false,
+    "brokenAtUtc": "2026-12-08T23:10:00Z",
+    "brokenBar": {
+     "startUtc": "2026-12-08T23:00:00Z",
+     "close": 7189
+    },
+    "wickBreach": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "low": 7187
+    }
+   },
+   "killRule": {
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "price": 7190,
+    "rule": "10m close below 7190.00",
+    "armedFromUtc": "2026-12-08T22:03:00Z",
+    "status": "OWNER_GIVEN",
+    "label": "10m close below 7190.00 (owner invalidation, owner 12/08 08:41 AZ) = Minute (ii) C not done / count wrong, owner to recount",
+    "alternate": "Minute (ii) C not done / count wrong, owner to recount",
+    "alternateType": "PARENT_W2_C_NOT_DONE",
+    "ownerOverride": {
+     "price": 7190,
+     "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
+     "fromUtc": "2026-12-08T15:41:00Z",
+     "anchorId": "minute-w2-invalidation-7190",
+     "sourceId": "OWNER_20261208_INVALIDATION_7190",
+     "ownerQuote": "lets make the invalidation zone 7190 not 7209",
+     "lineType": "INVALIDATION_10M_CLOSE_BELOW",
+     "replaces": 7209.5,
+     "ownerValue": true
+    },
+    "wiredToTransitionEngine": false,
+    "firedAtUtc": "2026-12-08T23:10:00Z",
+    "firedBar": {
+     "startUtc": "2026-12-08T23:00:00Z",
+     "close": 7189
+    }
+   },
+   "kill": {
+    "price": 7190,
+    "timeframe": "10m",
+    "type": "CLOSE_BELOW",
+    "rule": "10m close below 7190.00",
+    "status": "OWNER_GIVEN",
+    "result": "Minute (ii) C not done / count wrong, owner to recount"
+   },
+   "completionLevels": {
+    "schema": "engine22.completionLevels.v1",
+    "principle": "P5",
+    "publishFromUtc": "2026-12-08T22:03:00Z",
+    "waveEnd": {
+     "degree": "subminute",
+     "wave": "(C)",
+     "price": 7212.75,
+     "dateAz": "2026-12-08",
+     "timeAz": "09:00",
+     "status": "CANDIDATE"
+    },
+    "firstMove": {
+     "degree": "subminute",
+     "wave": "(1)",
+     "from": {
+      "price": 7212.75,
+      "dateAz": "2026-12-08",
+      "timeAz": "09:00"
+     },
+     "to": {
+      "price": 7272.25,
+      "dateAz": "2026-12-08",
+      "timeAz": "13:00"
+     },
+     "length": 59.5,
+     "endKnownBy": "OWNER_MARKED"
+    },
+    "provisional": false,
+    "mustHoldIs": "HARD_RULE_FOR_CHILD_IMPULSE",
+    "mustHold": {
+     "price": 7212.75,
+     "label": "must hold 7212.75 (the (C) low)"
+    },
+    "bestZone": {
+     "high": 7242.5,
+     "low": 7235.5,
+     "label": "best confirmation zone 7242.50 - 7235.50 (0.5 - 0.618 of (1))"
+    },
+    "deepest": {
+     "price": 7225.5,
+     "label": "deepest still OK 7225.50 (0.786 of (1))"
+    },
+    "break": {
+     "price": 7272.25,
+     "label": "break that crosses 7272.25 ((1) top)"
+    },
+    "confirmLine": {
+     "price": 7273.25,
+     "rule": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
+     "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
+    },
+    "patternDies": {
+     "price": 7190,
+     "rule": "10m close below 7190.00",
+     "ownerDecidedAz": "2026-12-08 16:43",
+     "ownerQuote": "use 7190 current line",
+     "label": "pattern dies on a 10m close below 7190.00 (owner line, owner 12/08 16:43 AZ \"use 7190 current line\"); (A) 7212.25 shown for reference"
+    },
+    "status": "BROKEN",
+    "runningLow": 7187,
+    "statusLabel": "10m close below the (C) low: C extending, Subminute count void, owner to set the new (C) (not a kill; owner 12/08 16:43 AZ)",
+    "mustHoldBreach": {
+     "state": "BROKEN",
+     "wick": {
+      "barStartUtc": "2026-12-08T23:00:00Z",
+      "closeUtc": "2026-12-08T23:10:00Z",
+      "low": 7187,
+      "source": "ES_10M_COMPLETED_OHLC"
+     },
+     "close": {
+      "barStartUtc": "2026-12-08T23:00:00Z",
+      "closeUtc": "2026-12-08T23:10:00Z",
+      "close": 7189,
+      "source": "ES_10M_COMPLETED_OHLC"
+     }
+    }
+   },
+   "ownerDrawn": {
+    "w2": {
+     "price": 7228,
+     "approximate": true,
+     "label": "owner drawn (2) ≈ 7228 (between 0.618 7235.50 and 0.786 7225.50)"
+    },
+    "w3": {
+     "price": 7331,
+     "approximate": true,
+     "label": "owner drawn (3) ≈ 7331"
+    },
+    "w4": {
+     "price": 7303,
+     "approximate": true,
+     "label": "owner drawn (4) ≈ 7303"
+    },
+    "note": "Owner chart drawing (approximate, not a level, not a wave end)"
+   },
+   "next": {
+    "status": "NEXT_SUBMINUTE_3_UP",
+    "wave": "(3)",
+    "label": "NEXT: Subminute (3) up from the (2) low 7187.00 = low + 59.50 x RATIO (recomputed from the running low)",
+    "fromLow": 7187,
+    "fromLowSource": "ES_10M_COMPLETED_OHLC",
+    "length": 59.5,
+    "levels": [],
+    "ratios": [
+     1,
+     1.272,
+     1.618,
+     2,
+     2.618
+    ],
+    "mustExceed": {
+     "price": 7272.25,
+     "label": "Subminute (3) must exceed 7272.25 (Subminute (1) top)"
+    },
+    "note": "owner drawn (3) ≈ 7331; owner drawn (4) ≈ 7303",
+    "fromLowAtUtc": "2026-12-08T23:10:00Z",
+    "notValid": true,
+    "notValidLabel": "C extending — Subminute count void (10m close 7189.00 below 7212.75): no (3) targets until the owner sets the new (C)",
+    "hiddenLevels": []
+   },
+   "expectedNext": {
+    "wave": "(3)",
+    "degree": "subminute",
+    "direction": "UP",
+    "active": false,
+    "after": "OWNER SETS THE NEW (C)",
+    "label": "None — Subminute count void (C extending)"
+   },
+   "structuralReference": 7212.75,
+   "structuralReferenceLabel": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))",
+   "earlyWarning": null,
+   "earlyWarningLabel": null,
+   "completionRule": "Subminute (1) / (2) from 7212.75 void: 10m close below the (C) low (wave 2 never below the wave 1 start); owner to set the new (C)",
+   "completionConfirmed": false,
+   "source": "OWNER_20261208_SUBMINUTE_C_7212_75",
+   "recountFromUtc": "2026-12-08T22:03:00Z",
+   "publishFromUtc": "2026-12-08T22:03:00Z",
+   "publishedAtUtc": "2026-12-08T22:03:00Z",
+   "noExecution": true,
+   "noPermissionCreated": true,
+   "w2LowRunning": {
+    "price": 7187,
+    "barStartUtc": "2026-12-08T23:00:00Z",
+    "touchedAt": "2026-12-08T23:10:00Z",
+    "source": "ES_10M_COMPLETED_OHLC",
+    "steps": 1,
+    "ownerPoint": {
+     "price": 7250.5,
+     "closeUtc": "2026-12-08T21:40:00Z"
+    },
+    "rule": "min of the owner Submicro 2 low-so-far point and closed 10m lows after it (point in time)"
+   },
+   "killLineBreach": {
+    "state": "BROKEN",
+    "wick": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "low": 7187,
+     "source": "ES_10M_COMPLETED_OHLC"
+    },
+    "close": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "close": 7189,
+     "source": "ES_10M_COMPLETED_OHLC"
+    },
+    "watchFromUtc": "2026-12-08T22:03:00Z"
+   },
+   "flags": [
+    {
+     "type": "C_EXTENDING",
+     "cLow": 7212.75,
+     "newCLowSoFar": 7187,
+     "since": "2026-12-08T23:10:00Z",
+     "ownerToConfirm": true,
+     "notAKill": true,
+     "label": "C extending — 10m close 7189.00 below (C) 7212.75: new (C) low so far 7187.00; Subminute count void, owner to set the new (C) (not a kill)"
+    }
+   ],
+   "w1MustHoldBreach": {
+    "state": "BROKEN",
+    "wick": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "low": 7187,
+     "source": "ES_10M_COMPLETED_OHLC"
+    },
+    "close": {
+     "barStartUtc": "2026-12-08T23:00:00Z",
+     "closeUtc": "2026-12-08T23:10:00Z",
+     "close": 7189,
+     "source": "ES_10M_COMPLETED_OHLC"
+    }
+   },
+   "cExtending": {
+    "type": "C_EXTENDING",
+    "cLow": 7212.75,
+    "newCLowSoFar": 7187,
+    "since": "2026-12-08T23:10:00Z",
+    "ownerToConfirm": true,
+    "notAKill": true,
+    "label": "C extending — 10m close 7189.00 below (C) 7212.75: new (C) low so far 7187.00; Subminute count void, owner to set the new (C) (not a kill)"
+   },
+   "countVoid": {
+    "reason": "W2_BELOW_W1_START",
+    "since": "2026-12-08T23:10:00Z",
+    "cLowSoFar": 7187,
+    "ownerToSetNewC": true,
+    "notAKill": true,
+    "label": "Subminute (1) / (2) from 7212.75 void: 10m close below the (C) low (wave 2 never below the wave 1 start); owner to set the new (C)"
+   },
+   "voidedLevels": [
     {
      "key": "r236",
      "ratio": 0.236,
@@ -6672,266 +7010,7 @@
       "low": 7187
      }
     }
-   ],
-   "retraceStandard": {
-    "fromUtc": "2026-12-08T22:03:00Z",
-    "ratios": [
-     0.236,
-     0.382,
-     0.5,
-     0.618,
-     0.786
-    ],
-    "label": "Wave in motion: only its own fibs (retracement of Subminute (1)) + hard limit"
-   },
-   "hardLimit": {
-    "price": 7212.75,
-    "rule": "W2_NEVER_BEYOND_W1_START",
-    "label": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))"
-   },
-   "mustHold": {
-    "price": 7212.75,
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "rule": "10m close below 7212.75",
-    "status": "BROKEN",
-    "armedFromUtc": "2026-12-08T22:03:00Z",
-    "result": "Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts",
-    "label": "MUST HOLD 7212.75 (the (C) low): a 10m close below = Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts; a wick below = flag only",
-    "notAKill": true,
-    "stopsNewTrades": true,
-    "stopsNewTradesLabel": "Not the kill line, but a 10m close below stops new trades under Rule C1 (P5.5 / P10, owner 12/08 07:58 AZ)",
-    "principle": "P5",
-    "wiredToTransitionEngine": false,
-    "brokenAtUtc": "2026-12-08T23:10:00Z",
-    "brokenBar": {
-     "startUtc": "2026-12-08T23:00:00Z",
-     "close": 7189
-    },
-    "wickBreach": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "low": 7187
-    }
-   },
-   "killRule": {
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "price": 7190,
-    "rule": "10m close below 7190.00",
-    "armedFromUtc": "2026-12-08T22:03:00Z",
-    "status": "OWNER_GIVEN",
-    "label": "10m close below 7190.00 (owner invalidation, owner 12/08 08:41 AZ) = Minute (ii) C not done / count wrong, owner to recount",
-    "alternate": "Minute (ii) C not done / count wrong, owner to recount",
-    "alternateType": "PARENT_W2_C_NOT_DONE",
-    "ownerOverride": {
-     "price": 7190,
-     "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
-     "fromUtc": "2026-12-08T15:41:00Z",
-     "anchorId": "minute-w2-invalidation-7190",
-     "sourceId": "OWNER_20261208_INVALIDATION_7190",
-     "ownerQuote": "lets make the invalidation zone 7190 not 7209",
-     "lineType": "INVALIDATION_10M_CLOSE_BELOW",
-     "replaces": 7209.5,
-     "ownerValue": true
-    },
-    "wiredToTransitionEngine": false,
-    "firedAtUtc": "2026-12-08T23:10:00Z",
-    "firedBar": {
-     "startUtc": "2026-12-08T23:00:00Z",
-     "close": 7189
-    }
-   },
-   "kill": {
-    "price": 7190,
-    "timeframe": "10m",
-    "type": "CLOSE_BELOW",
-    "rule": "10m close below 7190.00",
-    "status": "OWNER_GIVEN",
-    "result": "Minute (ii) C not done / count wrong, owner to recount"
-   },
-   "completionLevels": {
-    "schema": "engine22.completionLevels.v1",
-    "principle": "P5",
-    "publishFromUtc": "2026-12-08T22:03:00Z",
-    "waveEnd": {
-     "degree": "subminute",
-     "wave": "(C)",
-     "price": 7212.75,
-     "dateAz": "2026-12-08",
-     "timeAz": "09:00",
-     "status": "CANDIDATE"
-    },
-    "firstMove": {
-     "degree": "subminute",
-     "wave": "(1)",
-     "from": {
-      "price": 7212.75,
-      "dateAz": "2026-12-08",
-      "timeAz": "09:00"
-     },
-     "to": {
-      "price": 7272.25,
-      "dateAz": "2026-12-08",
-      "timeAz": "13:00"
-     },
-     "length": 59.5,
-     "endKnownBy": "OWNER_MARKED"
-    },
-    "provisional": false,
-    "mustHoldIs": "HARD_RULE_FOR_CHILD_IMPULSE",
-    "mustHold": {
-     "price": 7212.75,
-     "label": "must hold 7212.75 (the (C) low)"
-    },
-    "bestZone": {
-     "high": 7242.5,
-     "low": 7235.5,
-     "label": "best confirmation zone 7242.50 - 7235.50 (0.5 - 0.618 of (1))"
-    },
-    "deepest": {
-     "price": 7225.5,
-     "label": "deepest still OK 7225.50 (0.786 of (1))"
-    },
-    "break": {
-     "price": 7272.25,
-     "label": "break that crosses 7272.25 ((1) top)"
-    },
-    "confirmLine": {
-     "price": 7273.25,
-     "rule": "FIVE_WAVES_UP_AND_CLOSE_ABOVE",
-     "label": "P14 confirm: 5 waves up from (C) + a 10m close above (B) 7273.25; owner confirms (crossed is never confirmed)"
-    },
-    "patternDies": {
-     "price": 7212.25,
-     "rule": "10m close below 7212.25",
-     "label": "pattern dies on a 10m close below (A) 7212.25"
-    },
-    "status": "BROKEN",
-    "runningLow": 7187,
-    "mustHoldBreach": {
-     "state": "BROKEN",
-     "wick": {
-      "barStartUtc": "2026-12-08T23:00:00Z",
-      "closeUtc": "2026-12-08T23:10:00Z",
-      "low": 7187,
-      "source": "ES_10M_COMPLETED_OHLC"
-     },
-     "close": {
-      "barStartUtc": "2026-12-08T23:00:00Z",
-      "closeUtc": "2026-12-08T23:10:00Z",
-      "close": 7189,
-      "source": "ES_10M_COMPLETED_OHLC"
-     }
-    }
-   },
-   "ownerDrawn": {
-    "w2": {
-     "price": 7228,
-     "approximate": true,
-     "label": "owner drawn (2) ≈ 7228 (between 0.618 7235.50 and 0.786 7225.50)"
-    },
-    "w3": {
-     "price": 7331,
-     "approximate": true,
-     "label": "owner drawn (3) ≈ 7331"
-    },
-    "w4": {
-     "price": 7303,
-     "approximate": true,
-     "label": "owner drawn (4) ≈ 7303"
-    },
-    "note": "Owner chart drawing (approximate, not a level, not a wave end)"
-   },
-   "next": {
-    "status": "NEXT_SUBMINUTE_3_UP",
-    "wave": "(3)",
-    "label": "NEXT: Subminute (3) up from the (2) low 7187.00 = low + 59.50 x RATIO (recomputed from the running low)",
-    "fromLow": 7187,
-    "fromLowSource": "ES_10M_COMPLETED_OHLC",
-    "length": 59.5,
-    "levels": [],
-    "ratios": [
-     1,
-     1.272,
-     1.618,
-     2,
-     2.618
-    ],
-    "mustExceed": {
-     "price": 7272.25,
-     "label": "Subminute (3) must exceed 7272.25 (Subminute (1) top)"
-    },
-    "note": "owner drawn (3) ≈ 7331; owner drawn (4) ≈ 7303",
-    "fromLowAtUtc": "2026-12-08T23:10:00Z",
-    "notValid": true,
-    "notValidLabel": "Subminute (1) broken (10m close 7189.00 below 7212.75): no (3) targets",
-    "hiddenLevels": []
-   },
-   "expectedNext": {
-    "wave": "(3)",
-    "degree": "subminute",
-    "direction": "UP",
-    "active": false,
-    "after": "SUBMINUTE (1) BROKEN (owner recounts)",
-    "label": "None — Subminute (1) broken: the (C) end 7212.75 is wrong (A-B-C not done), owner recounts"
-   },
-   "structuralReference": 7212.75,
-   "structuralReferenceLabel": "HARD LIMIT 7212.75: Subminute (2) never below the Subminute (1) start (= (C))",
-   "earlyWarning": null,
-   "earlyWarningLabel": null,
-   "completionRule": "Subminute (2) is done only when the owner confirms its low; the A-B-C is confirmed only by 5 waves up from (C) + a 10m close above (B) 7273.25 (owner confirms)",
-   "completionConfirmed": false,
-   "source": "OWNER_20261208_SUBMINUTE_C_7212_75",
-   "recountFromUtc": "2026-12-08T22:03:00Z",
-   "publishFromUtc": "2026-12-08T22:03:00Z",
-   "publishedAtUtc": "2026-12-08T22:03:00Z",
-   "noExecution": true,
-   "noPermissionCreated": true,
-   "w2LowRunning": {
-    "price": 7187,
-    "barStartUtc": "2026-12-08T23:00:00Z",
-    "touchedAt": "2026-12-08T23:10:00Z",
-    "source": "ES_10M_COMPLETED_OHLC",
-    "steps": 1,
-    "ownerPoint": {
-     "price": 7250.5,
-     "closeUtc": "2026-12-08T21:40:00Z"
-    },
-    "rule": "min of the owner Submicro 2 low-so-far point and closed 10m lows after it (point in time)"
-   },
-   "killLineBreach": {
-    "state": "BROKEN",
-    "wick": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "low": 7187,
-     "source": "ES_10M_COMPLETED_OHLC"
-    },
-    "close": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "close": 7189,
-     "source": "ES_10M_COMPLETED_OHLC"
-    },
-    "watchFromUtc": "2026-12-08T22:03:00Z"
-   },
-   "flags": [],
-   "mustHoldBreach": {
-    "state": "BROKEN",
-    "wick": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "low": 7187,
-     "source": "ES_10M_COMPLETED_OHLC"
-    },
-    "close": {
-     "barStartUtc": "2026-12-08T23:00:00Z",
-     "closeUtc": "2026-12-08T23:10:00Z",
-     "close": 7189,
-     "source": "ES_10M_COMPLETED_OHLC"
-    }
-   }
+   ]
   },
   "subminuteExpected": true,
   "noExecution": true,

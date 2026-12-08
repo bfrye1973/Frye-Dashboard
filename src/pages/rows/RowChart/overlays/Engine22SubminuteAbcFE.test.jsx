@@ -28,9 +28,10 @@ test("holding: Subminute card = A-B-C list, (2) fibs only, hard limit 7212.75, N
   expect(s).toContain("(3) UP FROM 7250.50: 1.000 7310.00 · 1.272 7326.25 · 1.618 7346.75 · 2.000 7369.50 · 2.618 7406.25 — MUST EXCEED 7272.25");
   expect(s).toContain("MUST HOLD 7212.75 · BEST ZONE 7242.50–7235.50 · DEEPEST 7225.50 · BREAK 7272.25 · HOLDING");
   expect(s).toContain("5 WAVES UP FROM (C) + 10M CLOSE ABOVE (B) 7273.25 — OWNER CONFIRMS");
-  expect(s).toContain("10M CLOSE BELOW (A) 7212.25");
-  expect(s).toContain("10M CLOSE BELOW 7190.00 (OWNER INVALIDATION)");
-  expect(s).toContain("MUST HOLD (C)");
+  expect(s).toContain("10M CLOSE BELOW 7190.00 (OWNER: &QUOT;USE 7190 CURRENT LINE&QUOT;)");
+  expect(s).toContain("10M CLOSE BELOW 7190.00 (OWNER INVALIDATION — THE ONLY LINE THAT STOPS NEW TRADES)");
+  expect(s).toContain("MUST HOLD (C) — DISPLAY");
+  expect(s).toContain("C EXTENDING, COUNT VOID (NOT A KILL)");
   expect(s).toContain("KILL — OWNER INVALIDATION");
   expect(s).not.toContain("RECOUNT PENDING");
   // Submicro: neutral, no levels.
@@ -50,17 +51,20 @@ test("running low 7241: 0.382 / 0.5 touched, NEXT from 7241.00, completion TOUCH
   expect(s).toContain("· TOUCHED");
 });
 
-test("10m close 7212.50 below the must hold: Subminute (1) BROKEN, no (3) targets",()=>{
-  const s=card(html(fx.mustHoldBroken),"SUBMINUTE (1) BROKEN — 10m close 7212.50 below must hold 7212.75").toUpperCase();
-  expect(s).toContain("BROKEN 12/08 16:10 AZ — 10M CLOSE 7212.50 BELOW 7212.75");
-  expect(s).toContain("NO (3) TARGETS");
-  expect(s).toContain("MUST HOLD (C) — BROKEN");
+test("10m close 7212.50 below (C): count void, C extending — not a kill (owner 12/08 16:43 AZ); no (3) targets, no levels",()=>{
+  const s=card(html(fx.countVoid),"SUBMINUTE COUNT VOID — (C) EXTENDING (C low so far 7212.50); owner to set the new (C)").toUpperCase();
+  expect(s).toContain("VOID — SUBMINUTE (1) / (2) FROM 7212.75 VOID");
+  expect(s).toContain("NO (3) TARGETS UNTIL THE OWNER SETS THE NEW (C)");
+  expect(s).toContain("MUST HOLD (C) — DISPLAY — COUNT VOID");
+  expect(s).not.toContain("KILL — OWNER INVALIDATION — FIRED");
+  for(const p of ["7258.25","7249.50","7242.50"]) expect(s).not.toContain(p+" —");
 });
 
 test("10m close 7189 below the owner invalidation: kill fired on the Subminute card",()=>{
   const s=card(html(fx.killed),"OWNER INVALIDATION 7190.00 BROKEN").toUpperCase();
   expect(s).toContain("FIRED 12/08 16:10 AZ — 10M CLOSE BELOW 7190.00");
   expect(s).toContain("KILL — OWNER INVALIDATION — FIRED");
+  expect(s).toContain("A-B-C PATTERN DEAD: 10M CLOSE 7189.00 BELOW THE OWNER LINE 7190.00");
 });
 
 test("unknown Subminute stage: neutral card, no crash, no levels",()=>{
