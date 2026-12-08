@@ -5,7 +5,7 @@ import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
 import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
 import {activeSirens,sirenBannerText,sirenMarkers} from "../../../engine18/liquidity/sirenModel";
-import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary} from "../../../engine18/liquidity/liquidityIndicatorModel";
+import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary,withRestingSize,captureOwnerKey} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
 // Engine 18 Liquidity Map — LIVE chart overlay (owner-authorized live test, Nov 30 2026).
 // Independent, read-only, confirmation only. Draws EXACTLY the lines the Engine 18 live worker sends
@@ -48,7 +48,7 @@ function pushData(ov,view,selected,opts={}){
   const zoneSpecs=showMap&&showZones&&s?buildZoneSpecs(s,{mode:zoneMode}):[];
   const finderSpecs=showFinder&&s?buildZoneFinderSpecs(s,{mode:finderMode}):[];
   const watchSpecs=showMap&&s?buildWatchLineSpecs(s):[];
-  ov.setData({specs:[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],bands,markers:[...watched.markers,...(s?sirenMarkers(s):[])],airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
+  ov.setData({specs:s?withRestingSize([...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],s):[...specs,...watched.specs,...watchSpecs,...zoneSpecs,...finderSpecs],bands,markers:[...watched.markers,...(s?sirenMarkers(s):[])],airPockets:showMap&&s?collectAirPockets(s):[],zones:[],
     profile:showMap&&s?buildProfileSpec(s,{window:profileWindow}):null,
     selectedId:selected?(selected.kind==="WATCHED"?`W:${selected.id}`:selected.kind==="ZONE"?`Z:${selected.id}`:selected.kind==="ZONE_FINDER"?`F:${selected.id}`:selected.id):null});
 }
@@ -74,7 +74,8 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
     const load=async()=>{
       try{
         if(!f)throw new Error("no fetch");
-        const r=await f(url,{cache:"no-store"});
+        const ok=captureOwnerKey();
+        const r=await f(url,ok?{cache:"no-store",headers:{"x-engine18-owner-key":ok}}:{cache:"no-store"});
         if(!r.ok)throw new Error("http "+r.status);
         const j=await r.json();
         if(alive)setView(readLivePacket(j));
