@@ -12,6 +12,8 @@ on:
       - 'src/pages/rows/RowChart/overlays/Engine22InnerLegsA18.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22SubmicroW5UpFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22W5InnerRetraceFE.test.jsx'
+      - 'src/pages/rows/RowChart/overlays/Engine22SubminuteAbcFE.test.jsx'
+      - 'src/pages/rows/RowChart/overlays/Engine22SubminuteAbcFE.fixture.json'
       - 'src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.test.jsx'
       - 'src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.fixture.json'
       - 'src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.test.jsx'
@@ -35,5 +37,5 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: CI=true npm test -- --watchAll=false --runTestsByPath src/pages/rows/RowChart/overlays/Engine22MicroSubmicroW3UpA11.test.jsx src/pages/rows/RowChart/overlays/Engine22AutoTransitionA11.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW4A14.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroScenariosA15.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW4FlatA16.test.jsx src/pages/rows/RowChart/overlays/Engine22InnerLegsA18.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW5UpFE.test.jsx src/pages/rows/RowChart/overlays/Engine22W5InnerRetraceFE.test.jsx src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteW4FloorFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteIICardFE.test.jsx
+      - run: CI=true npm test -- --watchAll=false --runTestsByPath src/pages/rows/RowChart/overlays/Engine22MicroSubmicroW3UpA11.test.jsx src/pages/rows/RowChart/overlays/Engine22AutoTransitionA11.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW4A14.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroScenariosA15.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW4FlatA16.test.jsx src/pages/rows/RowChart/overlays/Engine22InnerLegsA18.test.jsx src/pages/rows/RowChart/overlays/Engine22SubmicroW5UpFE.test.jsx src/pages/rows/RowChart/overlays/Engine22W5InnerRetraceFE.test.jsx src/pages/rows/RowChart/overlays/Engine22DegreeRecountFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteW4RecountFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteW4FloorFE.test.jsx src/pages/rows/RowChart/overlays/Engine22MinuteIICardFE.test.jsx src/pages/rows/RowChart/overlays/Engine22SubminuteAbcFE.test.jsx
       - run: npm run build

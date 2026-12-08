@@ -590,6 +590,39 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
   // (5 waves up + 10m close above), kill (10m close below the (i) start = count dead) and the hard limit.
   // Owner 12/08 06:12 AZ (backend from 13:12Z): Minute (iii) UP candidate (must hold the (ii) C low, kill below the (i) start) and the
   // Submicro 2 card (hard limit = Submicro 1 start; Submicro 3 must exceed the Submicro 1 high).
+  // Owner 12/08 15:03 AZ (backend from 22:03Z): Subminute (2) card lines (must hold (C), kill = owner invalidation, P14 confirm) and the
+  // neutral Submicro card (no lines).
+  const sbm=(degree==="subminute"&&rcRoot?.subminute?.stage==="W2_DOWN_AFTER_W1_UP_AFTER_ABC_CANDIDATE"&&rcRoot.subminute.noExecution===true)?rcRoot.subminute:null;
+  const smN=(degree==="submicro"&&rcRoot?.submicro?.stage==="SUPERSEDED_BY_SUBMINUTE_ABC")?rcRoot.submicro:null;
+  if (sbm||smN) {
+    const box=(title,price,text,red)=>(
+      <div style={{padding:6,borderRadius:6,background:red?"#1b1013":"#19150b",border:red?"1px solid #7f1d1d":"1px solid rgba(245,158,11,.45)",minWidth:0}}>
+        <div style={{fontSize:9,fontWeight:900,color:red?"#fca5a5":"#fbbf24"}}>{title}</div>
+        <div style={{fontSize:14,fontWeight:1000,color:red?"#fecaca":"#fde68a"}}>{Number.isFinite(price)?wavePrice(price):"NOT SET"}</div>
+        <div style={{fontSize:9,color:"#cbd5e1"}}>{text}</div>
+      </div>);
+    const mh=sbm?.mustHold, kr=sbm?.killRule, cf=sbm?.abc?.confirm;
+    return (
+      <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+          <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>{sbm?"SUBMINUTE (2) DOWN — OWNER 12/08 15:03":"SUBMICRO SUPERSEDED — OWNER 12/08 15:03"}</span>
+        </div>
+        {sbm?(
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5}}>
+            {box("MUST HOLD (C)"+(mh?.status==="BROKEN"?" — BROKEN "+e22AzShort(mh.brokenAtUtc):mh?.status==="BREACHED_BY_WICK"?" — WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc):""),
+              mh?.price,"10m close below: "+String(mh?.result||"Subminute (1) broken"),true)}
+            {box((kr?.ownerOverride?"KILL — OWNER INVALIDATION":"KILL")+(kr?.firedAtUtc?" — FIRED "+e22AzShort(kr.firedAtUtc):""),kr?.price,"10m close below: "+String(kr?.alternate||"owner recounts"),true)}
+            {box("CONFIRM (P14)",cf?.price,cf?.status==="CLOSE_ABOVE_B_SEEN"?"10m close above (B) seen — 5 up + owner confirm still needed":"5 waves up from (C) + 10m close above (B)",false)}
+          </div>
+        ):(
+          <div style={{fontSize:9,color:"#cbd5e1"}}>No Submicro lines — the live count is on the Subminute card</div>
+        )}
+        {sbm&&Number.isFinite(sbm.abc?.patternDies?.price)?<div style={{fontSize:9,color:"#94a3b8"}}>{"Pattern dies on a 10m close below (A) "+wavePrice(sbm.abc.patternDies.price)}</div>:null}
+        <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
+      </div>
+    );
+  }
   const m3=(degree==="minute"&&rc?.stage==="W3_UP_CANDIDATE_AFTER_W2_C_END")?rc:null;
   const s2=(degree==="submicro"&&rcRoot?.submicro?.stage==="W2_DOWN_AFTER_W1_UP_CANDIDATE"&&rcRoot.submicro.noExecution===true)?rcRoot.submicro:null;
   if (m3||s2) {
@@ -1438,6 +1471,65 @@ export default function Engine22MarketStructureCard({
         rules:[String(w.completionRule||(mk(2)+" is done only on 5 waves up + a 10m close above the confirm line (owner confirms)."))]
       };
     }
+    // Owner 12/08 15:03 AZ (backend from 22:03Z, WAVE_RULES P14): Subminute A-B-C after the Minute (ii) low, (1) up from (C), (2) down in
+    // motion. Only the (2) fibs (retrace of (1) + hard limit), the NEXT (3) row, the P5 completion levels and the A-B-C list.
+    if(degree==="subminute"&&w.stage==="W2_DOWN_AFTER_W1_UP_AFTER_ABC_CANDIDATE"){
+      const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
+      const r3=x=>Number.isFinite(Number(x))?Number(x).toFixed(3):"";
+      const mk=n=>engine22WaveMark(waves,n);
+      const cp=currentWavelength?.currentPrice;
+      const livePrice=typeof cp==="number"&&Number.isFinite(cp)&&cp>0?cp:null;
+      const lv=[...(Array.isArray(w.levels)?w.levels:[])].filter(l=>fin(l?.price)).sort((a,b)=>b.price-a.price).map(l=>({...l,compactStatus:true,label:r3(l.ratio)}));
+      const nearest=livePrice!==null&&lv.length?lv.reduce((x,y)=>Math.abs(y.price-livePrice)<Math.abs(x.price-livePrice)?y:x):null;
+      const lim=fin(w.hardLimit?.price)?w.hardLimit.price:null;
+      const g=w.abc&&typeof w.abc==="object"?w.abc:{};
+      const nx=w.next&&typeof w.next==="object"?w.next:{};
+      const nLv=(Array.isArray(nx.levels)?nx.levels:[]).filter(l=>fin(l?.price)).map(l=>r3(l.ratio)+" "+wavePrice(l.price));
+      const lo=w.w2LowRunning&&fin(w.w2LowRunning.price)?w.w2LowRunning.price:fin(w.w2LowSoFar?.price)?w.w2LowSoFar.price:null;
+      const mh=w.mustHold&&typeof w.mustHold==="object"?w.mustHold:null, mhBroken=mh?.status==="BROKEN";
+      const kr=w.killRule&&typeof w.killRule==="object"?w.killRule:null, killed=Boolean(kr?.firedAtUtc);
+      const cl=w.completionLevels&&typeof w.completionLevels==="object"?w.completionLevels:null;
+      const od=w.ownerDrawn&&typeof w.ownerDrawn==="object"?w.ownerDrawn:null;
+      const flagTxt=(Array.isArray(w.flags)?w.flags:[]).map(x=>String(x?.label||x?.type||"").toUpperCase()).filter(Boolean);
+      const title=String(w.levelsLabel||(mk(2)+" RETRACE OF "+mk(1)+(lim!==null?" · HARD LIMIT "+wavePrice(lim):""))).replace(/->/g,"→").toUpperCase();
+      const abcTxt=["a","b","c"].map(k=>g[k]&&fin(g[k].price)?"("+k.toUpperCase()+") "+at(g[k]):null).filter(Boolean).join(" · ");
+      return {
+        degree,label,active:true,direction:"DOWN",hideLegacyFib:true,hideV3Shadow:true,
+        badge:killed?"OWNER INVALIDATION BROKEN":mhBroken?"SUBMINUTE "+mk(1)+" BROKEN":mh?.status==="BREACHED_BY_WICK"?"MUST HOLD — WICK BELOW":mk(2)+" DOWN — CANDIDATE",
+        subtitle:"Owner 12/08 15:03 AZ — Subminute A-B-C, "+mk(1)+" up, "+mk(2)+" down in motion, research only",
+        headline:typeof w.headline==="string"&&w.headline?w.headline:`SUBMINUTE ${mk(2)} DOWN IN MOTION`,
+        fibTitle:title,fibGroups:[{key:"sm2",title,levels:lv.map(l=>l===nearest?{...l,nearest:true}:l),note:od?.w2?.label?String(od.w2.label).toUpperCase():null}],
+        rows:[
+          {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
+          {label:"A-B-C",value:(abcTxt||"N/A")+(g.status==="DEAD"?" — PATTERN DEAD":" — "+String(g.status||"CANDIDATE").toUpperCase())},
+          {label:"Subminute "+mk(1),value:at(w.w1?.low)+" → "+at(w.w1?.high)+(fin(w.w1?.length)?" ("+wavePrice(w.w1.length)+" PTS) — CANDIDATE":"")},
+          {label:"Subminute "+mk(2),value:"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
+          ...(od?.w2?.label?[{label:"Owner drawn",value:String(od.w2.label).toUpperCase()}]:[]),
+          {label:"Must hold",value:mh&&fin(mh.price)?(mhBroken?"BROKEN "+e22AzShort(mh.brokenAtUtc)+" — 10M CLOSE "+wavePrice(mh.brokenBar?.close)+" BELOW "+wavePrice(mh.price)+" → "+String(mh.result||"").toUpperCase():
+            String(mh.label||("10M CLOSE BELOW "+wavePrice(mh.price))).toUpperCase()+(mh.status==="BREACHED_BY_WICK"?" · WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc)+" (LOW "+wavePrice(mh.wickBreach?.low)+", CLOSE HELD)":"")):"NOT SET"},
+          ...(g.patternDies&&fin(g.patternDies.price)?[{label:"Pattern dies",value:g.patternDead?String(g.patternDead.label||"").toUpperCase():"10M CLOSE BELOW (A) "+wavePrice(g.patternDies.price)}]:[]),
+          {label:"Kill",value:kr&&fin(kr.price)?(killed?"FIRED "+e22AzShort(kr.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(kr.price)+(kr.ownerOverride?" (OWNER INVALIDATION)":"")+" → "+String(kr.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
+          ...(cl?[{label:"Completion (P5)",value:"MUST HOLD "+wavePrice(cl.mustHold?.price)+" · BEST ZONE "+wavePrice(cl.bestZone?.high)+"–"+wavePrice(cl.bestZone?.low)+
+            " · DEEPEST "+wavePrice(cl.deepest?.price)+" · BREAK "+wavePrice(cl.break?.price)+" · "+String(cl.status||"WATCH").replace(/_/g," ")}]:[]),
+          {label:"Confirm (P14)",value:g.confirm&&fin(g.confirm.price)?(g.confirm.status==="CLOSE_ABOVE_B_SEEN"?String(g.confirm.label||"").toUpperCase():"5 WAVES UP FROM (C) + 10M CLOSE ABOVE (B) "+wavePrice(g.confirm.price)+" — OWNER CONFIRMS"):"NOT SET"},
+          ...(flagTxt.length?[{label:"Flag",value:flagTxt.join(" · ")}]:[]),
+          {label:"Next",value:nx.notValid?String(nx.notValidLabel||"NO "+mk(3)+" TARGETS").toUpperCase():
+            mk(3)+" UP FROM "+(fin(nx.fromLow)?wavePrice(nx.fromLow):"THE "+mk(2)+" LOW")+(nLv.length?": "+nLv.join(" · "):"")+(fin(nx.mustExceed?.price)?" — MUST EXCEED "+wavePrice(nx.mustExceed.price):"")},
+          ...(nx.note?[{label:"Note",value:String(nx.note).toUpperCase()}]:[]),
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:lv,
+        rules:[String(w.completionRule||("Subminute "+mk(2)+" is done only when the owner confirms its low."))]
+      };
+    }
+    // Any other Subminute stage: neutral (no levels), never the generic UP card.
+    if(degree==="subminute"){
+      return {
+        degree,label,active:false,direction:"NEUTRAL",badge:"NO LIVE LEVELS",hideLegacyFib:true,hideV3Shadow:true,
+        subtitle:"Subminute — stage not shown on this card, research only",headline:String(w.headline||"SUBMINUTE"),
+        rows:[{label:"Stage",value:String(w.stage||"UNKNOWN").replace(/_/g," ")},{label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}],
+        levels:[],rules:["Stage not recognised by this card: no levels shown."]
+      };
+    }
     if(w.stage==="W4_DOWN_END_CANDIDATE"){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const mk=n=>engine22WaveMark(waves,n);
@@ -1501,7 +1593,8 @@ export default function Engine22MarketStructureCard({
   };
   const clearedMinorState=recountDegreeState("minor")||currentCleared("minor");
   const clearedMinuteState=recountDegreeState("minute")||currentCleared("minute");
-  const clearedSubminuteState=currentCleared("subminute");
+  // Owner 12/08 15:03 AZ (backend from 22:03Z): the Subminute card replaces the RECOUNT card when the backend sends one.
+  const clearedSubminuteState=recountDegreeState("subminute")||currentCleared("subminute");
   // Owner Nov 29 lower-degree research: Micro + Submicro W2 DOWN developing, Intermediate-card layout.
   const nov29=currentWavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1" &&
     currentWavelength.ownerNov29LowerDegree.noExecution===true ? currentWavelength.ownerNov29LowerDegree : null;
@@ -1585,6 +1678,25 @@ export default function Engine22MarketStructureCard({
     }
     // Owner 12/08 06:12 AZ (backend from 13:12Z): Submicro 1 up (candidate) / Submicro 2 down in motion. Owner rule: a wave in motion shows
     // only its own fibs (the Submicro 2 retrace + hard limit); the next wave is one "NEXT: Submicro 3 up" row.
+    // Owner 12/08 15:03 AZ (backend from 22:03Z): the Submicro 1 / 2 count is superseded by the Subminute A-B-C. Neutral: no levels, no
+    // kill line; the kept Minute (ii) C wave end is shown as a row.
+    if(w.stage==="SUPERSEDED_BY_SUBMINUTE_ABC"){
+      return {
+        degree,label,active:false,direction:"NEUTRAL",badge:"SUPERSEDED",hideLegacyFib:true,hideV3Shadow:true,
+        subtitle:"Owner 12/08 15:03 AZ — Submicro count superseded by the Subminute A-B-C, research only",
+        headline:typeof w.headline==="string"&&w.headline?w.headline:"SUBMICRO — SUPERSEDED BY SUBMINUTE A-B-C",
+        fibTitle:String(w.levelsLabel||"NO SUBMICRO LEVELS").toUpperCase(),
+        rows:[
+          {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
+          {label:"Status",value:String(w.supersededBy?.label||"SUPERSEDED").toUpperCase()},
+          ...(w.supersededBy?.missingLabel?[{label:"Flag",value:String(w.supersededBy.missingLabel).toUpperCase()}]:[]),
+          {label:"Levels",value:"NONE — SEE THE SUBMINUTE CARD"},
+          ...(w.waveEnd?.label?[{label:"(ii) C end",value:String(w.waveEnd.label).toUpperCase()}]:[]),
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:[],
+        rules:[String(w.completionRule||"Submicro waves inside Subminute (2) not labelled by the owner.")]
+      };
+    }
     if(w.stage==="W2_DOWN_AFTER_W1_UP_CANDIDATE"){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const r3=x=>Number.isFinite(Number(x))?Number(x).toFixed(3):"";
