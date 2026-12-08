@@ -608,14 +608,15 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
         {m3?(
           <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5}}>
             {box("CONFIRM (II) DONE",m3.confirmRule?.price,String(m3.confirmRule?.rule||"5 waves up + 10m close above"),false)}
-            {box(m3.mustHold?.status==="BROKEN"?"MUST HOLD — BROKEN "+e22AzShort(m3.mustHold.brokenAtUtc):m3.mustHold?.status==="BREACHED_BY_WICK"?"MUST HOLD — WICK BELOW "+e22AzShort(m3.mustHold.wickBreach?.closeUtc):"MUST HOLD",
+            {/* Owner 12/08 08:41 AZ (backend from 15:41Z): the line is the owner invalidation 7190.00 (override of the 7209.50 C low). */}
+            {box((m3.mustHold?.ownerOverride?"MUST HOLD — OWNER INVALIDATION":"MUST HOLD")+(m3.mustHold?.status==="BROKEN"?" — BROKEN "+e22AzShort(m3.mustHold.brokenAtUtc):m3.mustHold?.status==="BREACHED_BY_WICK"?" — WICK BELOW "+e22AzShort(m3.mustHold.wickBreach?.closeUtc):""),
               m3.mustHold?.price,"10m close below: "+String(m3.mustHold?.result||"C not done").replace(/->/g,"→"),true)}
             {box("KILL — COUNT DEAD",m3.killRule?.price,"10m close below: "+String(m3.killRule?.alternate||"count dead: owner to recount"),true)}
           </div>
         ):(
           <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
-            {box(s2.killRule?.firedAtUtc?"HARD LIMIT — FIRED "+e22AzShort(s2.killRule.firedAtUtc):s2.status==="HARD_LIMIT_BREACHED_BY_WICK"?"HARD LIMIT — BREACHED BY WICK":"HARD LIMIT",
-              s2.killRule?.price??s2.hardLimit?.price,"10m close below: Submicro 1 broken, "+String(s2.killRule?.alternate||"").replace(/->/g,"→"),true)}
+            {box((s2.hardLimit?.ownerOverride?"OWNER INVALIDATION":"HARD LIMIT")+(s2.killRule?.firedAtUtc?" — FIRED "+e22AzShort(s2.killRule.firedAtUtc):s2.status==="HARD_LIMIT_BREACHED_BY_WICK"?" — BREACHED BY WICK":""),
+              s2.killRule?.price??s2.hardLimit?.price,s2.hardLimit?.ownerOverride?"10m close below: "+String(s2.killRule?.alternate||"")+(Number.isFinite(s2.hardLimit?.ruleBasedLimit?.price)?" · C low "+wavePrice(s2.hardLimit.ruleBasedLimit.price)+" = rule-based limit":""):"10m close below: Submicro 1 broken, "+String(s2.killRule?.alternate||"").replace(/->/g,"→"),true)}
             {box("SUBMICRO 3 MUST EXCEED",s2.next?.mustExceed?.price,String(s2.next?.mustExceed?.label||"Submicro 1 high"),false)}
           </div>
         )}
@@ -1423,7 +1424,7 @@ export default function Engine22MarketStructureCard({
         rows:[
           {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
           {label:"Count",value:mk(1)+" "+at(w1?.low)+" → "+at(w1?.high)+(fin(w1?.length)?" ("+wavePrice(w1.length)+" PTS)":"")+(c?" · "+mk(2)+" C END CANDIDATE "+at(c):"")},
-          {label:"Must hold",value:mh&&fin(mh.price)?(cBroken?"BROKEN "+e22AzShort(mh.brokenAtUtc)+" — 10M CLOSE "+wavePrice(mh.brokenBar?.close)+" BELOW "+wavePrice(mh.price)+" → "+mk(2)+" C NOT DONE":
+          {label:"Must hold",value:mh&&fin(mh.price)?(cBroken?"BROKEN "+e22AzShort(mh.brokenAtUtc)+" — 10M CLOSE "+wavePrice(mh.brokenBar?.close)+" BELOW "+(mh.ownerOverride?"OWNER INVALIDATION ":"")+wavePrice(mh.price)+" → "+(mh.ownerOverride?String(mh.result||"").toUpperCase():mk(2)+" C NOT DONE"):
             String(mh.label||("10M CLOSE BELOW "+wavePrice(mh.price))).replace(/->/g,"→").toUpperCase()+(mh.status==="BREACHED_BY_WICK"?" · WICK BELOW "+e22AzShort(mh.wickBreach?.closeUtc)+" (LOW "+wavePrice(mh.wickBreach?.low)+", CLOSE HELD)":"")):"NOT SET"},
           ...(flagTxt.length?[{label:"Flag",value:flagTxt.join(" · ")}]:[]),
           ...(cBroken?[{label:mk(3)+" targets",value:String(w.levelsLabel||"NOT VALID UNTIL A NEW C LOW").toUpperCase()}]:[]),
@@ -1594,9 +1595,11 @@ export default function Engine22MarketStructureCard({
       const nx=w.next&&typeof w.next==="object"?w.next:{};
       const nLv=(Array.isArray(nx.levels)?nx.levels:[]).filter(l=>fin(l?.price)).map(l=>r3(l.ratio)+" "+wavePrice(l.price));
       const lo=w.w2LowRunning&&fin(w.w2LowRunning.price)?w.w2LowRunning.price:fin(w.w2LowSoFar?.price)?w.w2LowSoFar.price:null;
-      const title="SUBMICRO 2 RETRACE OF 1 "+wavePrice(w.w1?.low?.price)+" → "+wavePrice(w.w1?.high?.price)+(lim!==null?" · HARD LIMIT "+wavePrice(lim):"");
+      // Owner 12/08 08:41 AZ (backend from 15:41Z): owner invalidation 7190.00 replaces the hard limit (C low 7209.50 kept as the rule-based limit).
+      const ovr=w.hardLimit?.ownerOverride?w.hardLimit:null, rb=ovr&&fin(ovr.ruleBasedLimit?.price)?ovr.ruleBasedLimit.price:null;
+      const title="SUBMICRO 2 RETRACE OF 1 "+wavePrice(w.w1?.low?.price)+" → "+wavePrice(w.w1?.high?.price)+(lim!==null?(ovr?" · OWNER INVALIDATION "+wavePrice(lim)+(rb!==null?" (C LOW "+wavePrice(rb)+")":""):" · HARD LIMIT "+wavePrice(lim)):"");
       return {
-        degree,label,active:true,direction:"DOWN",badge:w.killRule?.firedAtUtc?"SUBMICRO 1 BROKEN":w.status==="HARD_LIMIT_BREACHED_BY_WICK"?"SUBMICRO 2 — WICK BELOW LIMIT":"SUBMICRO 2 DOWN",hideLegacyFib:true,
+        degree,label,active:true,direction:"DOWN",badge:w.killRule?.firedAtUtc?(ovr?"OWNER INVALIDATION BROKEN":"SUBMICRO 1 BROKEN"):w.cExtending?"C EXTENDING — OWNER TO CONFIRM":w.status==="HARD_LIMIT_BREACHED_BY_WICK"?"SUBMICRO 2 — WICK BELOW LIMIT":"SUBMICRO 2 DOWN",hideLegacyFib:true,
         subtitle:"Owner 12/08 06:12 AZ — Submicro 1 up (candidate), Submicro 2 down in motion, research only",
         headline:typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} 2 DOWN IN MOTION`,
         fibTitle:title,fibGroups:[{key:"s2",title,levels:lv.map(l=>l===nearest?{...l,nearest:true}:l)}],
@@ -1606,7 +1609,9 @@ export default function Engine22MarketStructureCard({
           {label:"Submicro 2",value:"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
           {label:"Status",value:String(w.status||"W2_IN_PROGRESS").replace(/_/g," ")+(w.killRule?.firedAtUtc?" — FIRED "+e22AzShort(w.killRule.firedAtUtc)+" (10M CLOSE "+wavePrice(w.killRule.firedBar?.close)+")":"")},
           ...((Array.isArray(w.flags)?w.flags:[]).length?[{label:"Flag",value:w.flags.map(x=>String(x?.label||x?.type||"").toUpperCase()).join(" · ")}]:[]),
-          {label:"Hard limit",value:lim!==null?(w.killRule?.firedAtUtc?"FIRED "+e22AzShort(w.killRule.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(lim)+" → SUBMICRO 1 BROKEN: "+String(w.killRule?.alternate||"").replace(/->/g,"→").toUpperCase():"NOT SET"},
+          {label:ovr?"Owner invalidation":"Hard limit",value:lim!==null?(w.killRule?.firedAtUtc?"FIRED "+e22AzShort(w.killRule.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(lim)+(ovr?" → "+String(w.killRule?.alternate||"").toUpperCase():" → SUBMICRO 1 BROKEN: "+String(w.killRule?.alternate||"").replace(/->/g,"→").toUpperCase()):"NOT SET"},
+          ...(ovr&&rb!==null?[{label:"C low",value:String(ovr.ruleBasedLimit.label||(wavePrice(rb)+" = RULE-BASED WAVE-2 LIMIT")).toUpperCase()}]:[]),
+          ...(w.submicroRestart?.label?[{label:"C extending",value:String(w.submicroRestart.label).toUpperCase()}]:[]),
           {label:"Next",value:nx.notValid?String(nx.notValidLabel||"NO SUBMICRO 3 TARGETS").toUpperCase():
             "SUBMICRO 3 UP FROM "+(fin(nx.fromLow)?wavePrice(nx.fromLow):"THE 2 LOW")+(nLv.length?": "+nLv.join(" · "):"")+(fin(nx.mustExceed?.price)?" — MUST EXCEED "+wavePrice(nx.mustExceed.price):"")},
           ...(nx.note?[{label:"Note",value:String(nx.note).toUpperCase()}]:[]),
