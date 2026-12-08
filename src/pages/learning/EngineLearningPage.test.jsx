@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import fs from "fs";
 import path from "path";
-import { EngineLearningListView, EngineLearningDetailView, learningUrl, statusColor, fmtWhen } from "./EngineLearningPage";
+import { EngineLearningListView, EngineLearningDetailView, learningUrl, statusColor, fmtWhen, groupEngines } from "./EngineLearningPage";
 import { parseBlocks } from "./MiniMarkdown";
 
 // Synthetic data only.
@@ -102,4 +102,52 @@ test("sidebar puts LEARNING right after Review and App routes it", () => {
   expect(app).toContain('path="/engine-learning"');
   expect(app).toContain('path="/engine-learning/:engineId"');
   expect(app).toContain('import("./pages/learning/EngineLearningPage")');
+});
+
+const grouped = {
+  groups: [
+    { id: "zones", label: "Zones (Engines 1, 2, 18)" },
+    { id: "priceAction", label: "Price action (Engine 3)" },
+    { id: "volume", label: "Volume (Engine 4)" },
+    { id: "waves", label: "Waves (Engine 22)" },
+    { id: "strategy", label: "Strategy & trades (Engines 6, 28, AMD)" },
+  ],
+  engines: [
+    { id: "engine28-backtester", group: "strategy", name: "Engine 28 Backtester", role: "Backtests.", status: "OK", lastRunAt: "2099-03-04", latestSummary: "row", openProposals: 0 },
+    { id: "engine1-learner", group: "zones", name: "Engine 1 Learner", role: "Zones.", status: "OK", lastRunAt: "2099-03-04", openProposals: 0 },
+    { id: "engine1-analyst", group: "zones", name: "Engine 1 Analyst", role: "Keeper.", status: "NOT LEARNING YET", reason: "No log file of its own yet.", openProposals: 0 },
+    { id: "mystery", group: "nope", name: "Mystery bot", role: "?", status: "NOT LEARNING YET", reason: "x", openProposals: 0 },
+  ],
+};
+
+test("groups: headings in backend order, empty groups dropped, unknown group under Other", () => {
+  const g = groupEngines(grouped.engines, grouped.groups);
+  expect(g.map((x) => x.id)).toEqual(["zones", "strategy", "other"]);
+  expect(g[0].engines.map((e) => e.id)).toEqual(["engine1-learner", "engine1-analyst"]);
+  const view = wrap(<EngineLearningListView data={grouped} />);
+  expect(view).toContain('data-group="zones"');
+  expect(view).toContain("Zones (Engines 1, 2, 18)");
+  expect(view).toContain("Strategy &amp; trades (Engines 6, 28, AMD)");
+  expect(view).toContain("Other");
+  expect(view).not.toContain('data-group="volume"');
+  expect(view.indexOf('data-engine="engine1-analyst"')).toBeLessThan(view.indexOf('data-engine="engine28-backtester"'));
+  expect(view).toContain("No log file of its own yet.");
+});
+
+test("groups: no groups from the backend -> one flat grid, no headings (as before)", () => {
+  const g = groupEngines(list.engines, undefined);
+  expect(g).toHaveLength(1);
+  expect(g[0].label).toBe(null);
+  const view = wrap(<EngineLearningListView data={list} />);
+  expect(view).toContain('data-group="all"');
+  expect(view).not.toContain("Other");
+});
+
+test("markdown: lone table rows (backtest index entry) render as a table with no head and never hang", () => {
+  const row = "| 2099-03-04 | Question? | Answer in plain words. | #1 |";
+  expect(parseBlocks(row)).toEqual([{ type: "table", head: null, rows: [["2099-03-04", "Question?", "Answer in plain words.", "#1"]] }]);
+  expect(parseBlocks(`${row}\n| 2099-03-03 | Q2 | A2 | #2 |`)[0].rows).toHaveLength(2);
+  const view = wrap(<EngineLearningDetailView data={{ engine: { ...detail.engine, latest: { title: row, date: "2099-03-04", markdown: row } } }} />);
+  expect(view).toContain("Answer in plain words.");
+  expect(view).toContain("<table");
 });

@@ -56,6 +56,13 @@ export function parseBlocks(md) {
       blocks.push({ type: "table", head, rows });
       continue;
     }
+    if (/^\s*\|/.test(line)) {
+      // Table rows without a header separator (e.g. one row of the backtest index): a table with no head.
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(splitRow(lines[i++]));
+      blocks.push({ type: "table", head: null, rows });
+      continue;
+    }
     if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
       const ordered = /^\s*\d+\./.test(line);
       const items = [];
@@ -70,6 +77,9 @@ export function parseBlocks(md) {
     }
     const para = [];
     while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|\s*\||\s*([-*]|\d+\.)\s+)/.test(lines[i])) para.push(lines[i++].trim());
+    // A line no block took (e.g. a lone table row without a header separator) is shown as text,
+    // so the parser always moves on (it used to loop forever on such a line).
+    if (!para.length) para.push(lines[i++].trim());
     blocks.push({ type: "p", text: para.join(" ") });
   }
   return blocks;
@@ -91,7 +101,7 @@ export default function MiniMarkdown({ text }) {
           return (
             <div key={key} style={{ overflowX: "auto", margin: "6px 0" }}>
               <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
-                <thead><tr>{b.head.map((c, j) => <th key={j} style={{ textAlign: "left", padding: "4px 8px", borderBottom: `1px solid ${C.line}`, color: C.muted }}>{inline(c, `${key}h${j}`)}</th>)}</tr></thead>
+                {b.head ? <thead><tr>{b.head.map((c, j) => <th key={j} style={{ textAlign: "left", padding: "4px 8px", borderBottom: `1px solid ${C.line}`, color: C.muted }}>{inline(c, `${key}h${j}`)}</th>)}</tr></thead> : null}
                 <tbody>{b.rows.map((r, ri) => <tr key={ri}>{r.map((c, j) => <td key={j} style={{ padding: "4px 8px", borderBottom: `1px solid ${C.line}` }}>{inline(c, `${key}r${ri}${j}`)}</td>)}</tr>)}</tbody>
               </table>
             </div>
