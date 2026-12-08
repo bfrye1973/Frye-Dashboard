@@ -118,7 +118,7 @@ export function buildMarketSummary(s, tv = null) {
   const flow = s?.currentRead;
   if (flow?.line && flow.tone && flow.tone !== "NEUTRAL") lines.push({ label: "Order flow", text: flow.line });
   const e = describeEngines(tv);
-  if (e) lines.push({ label: "Engines", text: [e.line, e.reaction ? `Reaction: ${e.reaction}.` : null, e.verdict].filter(Boolean).join(" ") });
+  if (e) lines.push({ label: "Engines", text: [e.line ? `${e.line}.` : null, e.reaction ? `Reaction: ${e.reaction}.` : null, e.verdict].filter(Boolean).join(" ") });
   const change = [];
   if (above) change.push(`a clean break and hold above ${fmt(above.price)}${above.size ? " (that size gets absorbed)" : ""}`);
   if (below) change.push(`a 10-minute close below ${fmt(below.price)}`);

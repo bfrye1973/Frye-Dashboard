@@ -20,7 +20,7 @@ test("full summary: HUGE seller wall above, support below, engines, what would c
   const by=Object.fromEntries(s.lines.map(l=>[l.label,l.text]));
   expect(by["Above you"]).toMatch(/^7250 \(seller line, 12 pts away\): 229 contracts of sellers waiting \(est\.\) — HUGE/);
   expect(by["Below you"]).toMatch(/^7230.5 \(buyer line, 7.5 pts away\): 33 contracts of buyers waiting \(est\.\)\.$/);
-  expect(by["Engines"]).toBe("location ready · reaction waiting · volume waiting · permission blocked Reaction: No call · LONG forming. No trade setup yet.");
+  expect(by["Engines"]).toBe("location ready · reaction waiting · volume waiting · permission blocked. Reaction: No call · LONG forming. No trade setup yet.");
   expect(by["What would change it"]).toBe("a clean break and hold above 7250 (that size gets absorbed), or a 10-minute close below 7230.5.");
   expect(by["Order flow"]).toBeUndefined();
   expect(JSON.stringify(s)).not.toMatch(/\b(buy now|sell now|go long|go short|enter)\b/i);
