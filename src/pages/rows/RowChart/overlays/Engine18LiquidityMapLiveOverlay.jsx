@@ -4,6 +4,7 @@ import LiquidityLevelCard from "../../../engine18/liquidity/LiquidityLevelCard";
 import WatchedLevelCard from "../../../engine18/liquidity/WatchedLevelCard";
 import ZoneCard from "../../../engine18/liquidity/ZoneCard";
 import ZoneFinderCard from "../../../engine18/liquidity/ZoneFinderCard";
+import MarketSummaryPanel from "../../../engine18/liquidity/MarketSummaryPanel";
 import {activeSirens,sirenBannerText,sirenMarkers} from "../../../engine18/liquidity/sirenModel";
 import {buildLineSpecs,buildWatchedSpecs,collectAirPockets,bookBadge,buildProfileSpec,fmtK,buildZoneSpecs,buildZoneFinderSpecs,buildWatchLineSpecs,applyMajorView,shortWatchedLabel,majorSummary,withRestingSize,getOwnerKey,setOwnerKey,clearOwnerKey} from "../../../engine18/liquidity/liquidityIndicatorModel";
 
@@ -61,6 +62,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
   // Owner key entry (private): double-click the Engine 18 badge (or Alt+Shift+K) opens a password field; stored only in this browser.
+  const [summaryOpen,setSummaryOpen]=useState(false);
   const [keyOpen,setKeyOpen]=useState(false);const [keyMsg,setKeyMsg]=useState("");const keyRef=useRef(null);
   useEffect(()=>{if(!visible)return;const onKey=e=>{if(e.altKey&&e.shiftKey&&(e.code==="KeyK")){e.preventDefault();setKeyMsg(getOwnerKey()?"Owner key saved in this browser.":"");setKeyOpen(true)}};
     window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[visible]);
@@ -137,6 +139,8 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
           color:"#e2e8f0",background:"rgba(15,23,42,0.88)",border:`1px solid ${color}`,maxWidth:420}}>
         <span style={{color,fontWeight:700}}>● Engine 18 Liquidity · {BADGE_TEXT[view.status]||view.status}</span>
         <span style={{color:"#94a3b8"}}> · confirmation only</span>
+        <button type="button" data-testid="e18-summary-btn" onClick={()=>setSummaryOpen(o=>!o)} onDoubleClick={e=>e.stopPropagation()}
+          style={{marginLeft:8,padding:"1px 8px",fontSize:11,fontWeight:700,borderRadius:5,cursor:"pointer",color:"#0f172a",background:"#93c5fd",border:"none"}}>Summary</button>
         {view.status==="LIVE"&&!detailed&&majorSummary(s)?(
           <div data-testid="e18-major-summary" style={{marginTop:2,color:"#e2e8f0",fontWeight:700}}>{majorSummary(s)}</div>):null}
         {view.status==="LIVE"?activeSirens(s).map(x=>(
@@ -159,6 +163,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
           padding:"4px 8px",fontSize:12,borderRadius:6,color:"#e2e8f0",background:"rgba(15,23,42,0.92)",border:"1px solid #475569",pointerEvents:"none"}}>
           {hover.bin?<><b>{hover.bin.price}</b> · vol {fmtK(hover.bin.volume)} · buy {fmtK(hover.bin.buy)} / sell {fmtK(hover.bin.sell)}</>:hover.text}
         </div>):null}
+      {summaryOpen?<MarketSummaryPanel snapshot={view.status==="LIVE"?s:null} onClose={()=>setSummaryOpen(false)}/>:null}
       {keyOpen?(
         <form data-testid="e18-owner-key" onSubmit={e=>{e.preventDefault();const v=keyRef.current?.value||"";if(keyRef.current)keyRef.current.value="";
             if(setOwnerKey(v)){setKeyMsg("Saved. Order-book sizes appear on the next refresh.");}else setKeyMsg("Key must be 24+ characters.");}}
