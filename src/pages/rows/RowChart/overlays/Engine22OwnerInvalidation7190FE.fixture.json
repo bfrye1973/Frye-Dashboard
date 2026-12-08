@@ -359,7 +359,7 @@
     "type": "CLOSE_BELOW",
     "price": 7190,
     "rule": "10m close below 7190.00",
-    "armedFromUtc": "2026-12-08T13:12:00Z",
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "status": "OWNER_GIVEN",
     "label": "10m close below 7190.00 = Minute (ii) C not done / count wrong, owner to recount",
     "alternate": "Minute (ii) C not done / count wrong, owner to recount",
@@ -1219,6 +1219,7 @@
     "stopsNewTrades": true,
     "stopsNewTradesLabel": "Not the Minute kill line, but a 10m close below stops new trades under Rule C1 (P10)",
     "wiredToTransitionEngine": false,
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "ownerOverride": {
      "price": 7190,
      "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
@@ -1734,7 +1735,7 @@
    "activeWave": "W2",
    "direction": "DOWN",
    "stage": "W2_DOWN_AFTER_W1_UP_CANDIDATE",
-   "headline": "SUBMICRO 1 UP (candidate) 7209.50 → 7273.25 (12/08 02:00 AZ, 63.75 pts) — SUBMICRO 2 DOWN in motion",
+   "headline": "SUBMICRO COUNT VOID — MINUTE (ii) C EXTENDING (C low so far 7193.00); owner to set the new Submicro 1 start",
    "parentDegree": "minute",
    "parentWave": "W3",
    "parentLabel": "Minute (iii) (candidate)",
@@ -1756,7 +1757,7 @@
     },
     "length": 63.75
    },
-   "w1Status": "C_EXTENDING",
+   "w1Status": "VOID_C_EXTENDING",
    "w2Low": null,
    "w2LowSoFar": {
     "price": 7244.75,
@@ -1800,125 +1801,8 @@
    ],
    "fibMethod": "W2_DOWN_RETRACEMENT_OF_W1",
    "fibSource": "engine22.microW2W3TransitionFibs.v1",
-   "levelsLabel": "SUBMICRO 2 RETRACE OF 1 7209.50 -> 7273.25 (63.75); OWNER INVALIDATION 7190.00 (C low 7209.50)",
-   "levels": [
-    {
-     "key": "r236",
-     "ratio": 0.236,
-     "label": "0.236",
-     "price": 7258.25,
-     "status": "TOUCHED",
-     "provisional": true,
-     "touchEvidenceAvailable": true,
-     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
-     "levelType": "W2_RETRACEMENT_OF_W1",
-     "notWaveEnding": true,
-     "cConfirms": null,
-     "touchedAt": "2026-12-08T11:00:00Z",
-     "touchedAtUtc": "2026-12-08T11:00:00Z",
-     "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
-     "touchEvidence": {
-      "verified": false,
-      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
-      "rule": "LEVEL_AT_OR_ABOVE_OWNER_W2_LOW_SO_FAR",
-      "lowSoFar": 7244.75
-     }
-    },
-    {
-     "key": "r382",
-     "ratio": 0.382,
-     "label": "0.382",
-     "price": 7249,
-     "status": "TOUCHED",
-     "provisional": true,
-     "touchEvidenceAvailable": true,
-     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
-     "levelType": "W2_RETRACEMENT_OF_W1",
-     "notWaveEnding": true,
-     "cConfirms": null,
-     "touchedAt": "2026-12-08T11:00:00Z",
-     "touchedAtUtc": "2026-12-08T11:00:00Z",
-     "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
-     "touchEvidence": {
-      "verified": false,
-      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
-      "rule": "LEVEL_AT_OR_ABOVE_OWNER_W2_LOW_SO_FAR",
-      "lowSoFar": 7244.75
-     }
-    },
-    {
-     "key": "r500",
-     "ratio": 0.5,
-     "label": "0.500",
-     "price": 7241.5,
-     "status": "TOUCHED",
-     "provisional": true,
-     "touchEvidenceAvailable": true,
-     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
-     "levelType": "W2_RETRACEMENT_OF_W1",
-     "notWaveEnding": true,
-     "cConfirms": null,
-     "touchedAt": "2026-12-08T16:00:00Z",
-     "touchedAtUtc": "2026-12-08T16:00:00Z",
-     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
-     "touchBarStartUtc": "2026-12-08T15:50:00Z",
-     "touchEvidence": {
-      "verified": true,
-      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
-      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
-      "list": "SUBMICRO_2_RETRACE",
-      "low": 7193
-     }
-    },
-    {
-     "key": "r618",
-     "ratio": 0.618,
-     "label": "0.618",
-     "price": 7233.75,
-     "status": "TOUCHED",
-     "provisional": true,
-     "touchEvidenceAvailable": true,
-     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
-     "levelType": "W2_RETRACEMENT_OF_W1",
-     "notWaveEnding": true,
-     "cConfirms": null,
-     "touchedAt": "2026-12-08T16:00:00Z",
-     "touchedAtUtc": "2026-12-08T16:00:00Z",
-     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
-     "touchBarStartUtc": "2026-12-08T15:50:00Z",
-     "touchEvidence": {
-      "verified": true,
-      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
-      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
-      "list": "SUBMICRO_2_RETRACE",
-      "low": 7193
-     }
-    },
-    {
-     "key": "r786",
-     "ratio": 0.786,
-     "label": "0.786",
-     "price": 7223.25,
-     "status": "TOUCHED",
-     "provisional": true,
-     "touchEvidenceAvailable": true,
-     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
-     "levelType": "W2_RETRACEMENT_OF_W1",
-     "notWaveEnding": true,
-     "cConfirms": null,
-     "touchedAt": "2026-12-08T16:00:00Z",
-     "touchedAtUtc": "2026-12-08T16:00:00Z",
-     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
-     "touchBarStartUtc": "2026-12-08T15:50:00Z",
-     "touchEvidence": {
-      "verified": true,
-      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
-      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
-      "list": "SUBMICRO_2_RETRACE",
-      "low": 7193
-     }
-    }
-   ],
+   "levelsLabel": "NO LIVE SUBMICRO 2 LEVELS (count void; history: Submicro 2 retrace of 1 7209.50 -> 7273.25 in voidedLevels)",
+   "levels": [],
    "retraceStandard": {
     "fromUtc": "2026-12-08T13:12:00Z",
     "ratios": [
@@ -1956,7 +1840,7 @@
     "type": "CLOSE_BELOW",
     "price": 7190,
     "rule": "10m close below 7190.00",
-    "armedFromUtc": "2026-12-08T13:12:00Z",
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "status": "OWNER_GIVEN",
     "label": "10m close below 7190.00 = Minute (ii) C not done / count wrong, owner to recount",
     "alternate": "Minute (ii) C not done / count wrong, owner to recount",
@@ -2009,7 +1893,7 @@
     "note": "Bounce overlaps: could be an a-b-c (owner)",
     "fromLowAtUtc": "2026-12-08T16:00:00Z",
     "notValid": true,
-    "notValidLabel": "C extending — Submicro count restarts from the new C low 7193.00 (owner to confirm): no Submicro 3 targets from 7209.50",
+    "notValidLabel": "C extending — Submicro count restarts from the new C low 7193.00 (owner to confirm): no Submicro 3 targets",
     "hiddenLevels": []
    },
    "waveEnd": {
@@ -2422,20 +2306,20 @@
     },
     "label": "Minute (ii) C wave end (12/07 #662, scope MINUTE_W2_C): kept; inputs only (C ladder + (ii) retrace)"
    },
-   "status": "W2_IN_PROGRESS",
+   "status": "SUBMICRO_COUNT_VOID_C_EXTENDING",
    "expectedNext": {
     "wave": "(3)",
     "degree": "submicro",
     "direction": "UP",
-    "active": true,
-    "after": "SUBMICRO 2 LOW (owner confirms)",
-    "label": "Submicro 3 UP after Submicro 2 ends — must exceed 7273.25"
+    "active": false,
+    "after": "OWNER SETS THE NEW SUBMICRO 1 START",
+    "label": "None — Submicro count void (Minute (ii) C extending)"
    },
    "structuralReference": 7190,
    "structuralReferenceLabel": "OWNER INVALIDATION 7190.00 (owner 12/08 08:41 AZ): a 10m close below = Minute (ii) C not done / count wrong, owner to recount",
    "earlyWarning": null,
    "earlyWarningLabel": null,
-   "completionRule": "Submicro 2 is done only when the owner confirms its low (bounce overlaps: could be an a-b-c)",
+   "completionRule": "Submicro 1 / 2 from 7209.50 void: price went below the Submicro 1 start (wave 2 never below the wave 1 start); owner to set the new Submicro 1 start",
    "previousView": {
     "stage": "PARENT_W2_C_TARGETS",
     "fromUtc": "2026-12-07T15:32:00Z",
@@ -2505,21 +2389,146 @@
      "label": "C extending — new Minute (ii) C low so far 7193.00 (below the C low 7209.50, above the owner invalidation 7190.00): not broken"
     }
    ],
+   "countVoid": {
+    "reason": "W2_BELOW_W1_START",
+    "since": "2026-12-08T16:00:00Z",
+    "cLowSoFar": 7193,
+    "ownerToSetNewSubmicro1Start": true,
+    "label": "Submicro 1 / 2 from 7209.50 void: price went below the Submicro 1 start (wave 2 never below the wave 1 start); owner to set the new Submicro 1 start"
+   },
    "submicroRestart": {
     "status": "C_EXTENDING",
     "fromCLowSoFar": 7193,
     "fromAtUtc": "2026-12-08T16:00:00Z",
     "ownerToConfirm": true,
     "label": "C extending — Submicro count restarts from the new C low 7193.00 (owner to confirm)"
-   }
+   },
+   "voidedLevels": [
+    {
+     "key": "r236",
+     "ratio": 0.236,
+     "label": "0.236",
+     "price": 7258.25,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": true,
+     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
+     "levelType": "W2_RETRACEMENT_OF_W1",
+     "notWaveEnding": true,
+     "cConfirms": null,
+     "touchedAt": "2026-12-08T11:00:00Z",
+     "touchedAtUtc": "2026-12-08T11:00:00Z",
+     "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
+     "touchEvidence": {
+      "verified": false,
+      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
+      "rule": "LEVEL_AT_OR_ABOVE_OWNER_W2_LOW_SO_FAR",
+      "lowSoFar": 7244.75
+     }
+    },
+    {
+     "key": "r382",
+     "ratio": 0.382,
+     "label": "0.382",
+     "price": 7249,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": true,
+     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
+     "levelType": "W2_RETRACEMENT_OF_W1",
+     "notWaveEnding": true,
+     "cConfirms": null,
+     "touchedAt": "2026-12-08T11:00:00Z",
+     "touchedAtUtc": "2026-12-08T11:00:00Z",
+     "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
+     "touchEvidence": {
+      "verified": false,
+      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
+      "rule": "LEVEL_AT_OR_ABOVE_OWNER_W2_LOW_SO_FAR",
+      "lowSoFar": 7244.75
+     }
+    },
+    {
+     "key": "r500",
+     "ratio": 0.5,
+     "label": "0.500",
+     "price": 7241.5,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": true,
+     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+     "levelType": "W2_RETRACEMENT_OF_W1",
+     "notWaveEnding": true,
+     "cConfirms": null,
+     "touchedAt": "2026-12-08T16:00:00Z",
+     "touchedAtUtc": "2026-12-08T16:00:00Z",
+     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
+     "touchBarStartUtc": "2026-12-08T15:50:00Z",
+     "touchEvidence": {
+      "verified": true,
+      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
+      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
+      "list": "SUBMICRO_2_RETRACE",
+      "low": 7193
+     }
+    },
+    {
+     "key": "r618",
+     "ratio": 0.618,
+     "label": "0.618",
+     "price": 7233.75,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": true,
+     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+     "levelType": "W2_RETRACEMENT_OF_W1",
+     "notWaveEnding": true,
+     "cConfirms": null,
+     "touchedAt": "2026-12-08T16:00:00Z",
+     "touchedAtUtc": "2026-12-08T16:00:00Z",
+     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
+     "touchBarStartUtc": "2026-12-08T15:50:00Z",
+     "touchEvidence": {
+      "verified": true,
+      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
+      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
+      "list": "SUBMICRO_2_RETRACE",
+      "low": 7193
+     }
+    },
+    {
+     "key": "r786",
+     "ratio": 0.786,
+     "label": "0.786",
+     "price": 7223.25,
+     "status": "TOUCHED",
+     "provisional": true,
+     "touchEvidenceAvailable": true,
+     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+     "levelType": "W2_RETRACEMENT_OF_W1",
+     "notWaveEnding": true,
+     "cConfirms": null,
+     "touchedAt": "2026-12-08T16:00:00Z",
+     "touchedAtUtc": "2026-12-08T16:00:00Z",
+     "touchObservedAtUtc": "2026-12-08T16:00:00Z",
+     "touchBarStartUtc": "2026-12-08T15:50:00Z",
+     "touchEvidence": {
+      "verified": true,
+      "evidenceClass": "RUNNING_W2_LOW_CLOSED_10M",
+      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
+      "list": "SUBMICRO_2_RETRACE",
+      "low": 7193
+     }
+    }
+   ]
   },
   "minute": {
    "degree": "minute",
    "activeWave": "W3",
    "direction": "UP",
    "stage": "W3_UP_CANDIDATE_AFTER_W2_C_END",
-   "headline": "MINUTE (ii) C END CANDIDATE 7209.50 — MINUTE (iii) UP CANDIDATE",
-   "status": "CANDIDATE",
+   "headline": "MINUTE (ii) C EXTENDING — C low so far 7193.00 (was 7209.50)",
+   "status": "C_EXTENDING",
    "countStatus": "CANDIDATE_OWNER_CONFIRMS",
    "parentDegree": "minor",
    "parentWave": null,
@@ -2777,6 +2786,7 @@
     "stopsNewTrades": true,
     "stopsNewTradesLabel": "Not the Minute kill line, but a 10m close below stops new trades under Rule C1 (P10)",
     "wiredToTransitionEngine": false,
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "ownerOverride": {
      "price": 7190,
      "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",
@@ -2923,17 +2933,18 @@
     "wiredToTransitionEngine": false
    },
    "waveEnd": {
-    "status": "CANDIDATE",
+    "status": "DEVELOPING",
     "wave": "W2",
-    "price": 7209.5,
+    "price": null,
     "touchedAt": "2026-12-07T20:00:00Z",
     "observedAtUtc": "2026-12-07T20:00:00Z",
     "publishFromUtc": "2026-12-08T13:12:00Z",
     "publishedAtUtc": "2026-12-08T13:12:00Z",
-    "statusChangedAtUtc": "2026-12-08T13:12:00Z",
+    "statusChangedAtUtc": "2026-12-08T16:00:00Z",
     "ownerConfirms": true,
     "autoConfirm": false,
-    "label": "(ii) C end CANDIDATE 7209.50 (owner 12/08 06:12 AZ): confirm 5 waves up + 10m close above 7319.75; owner confirms"
+    "label": "(ii) C EXTENDING — C low so far 7193.00 (was 7209.50); (ii) end not set (owner confirms)",
+    "lowSoFar": 7193
    },
    "structuralReference": 7190,
    "structuralReferenceLabel": "MUST HOLD — owner invalidation 7190.00 (owner 12/08 08:41 AZ): a 10m close below = Minute (ii) C not done / count wrong, owner to recount; a wick below = flag only",
@@ -3545,7 +3556,7 @@
     "type": "CLOSE_BELOW",
     "price": 7190,
     "rule": "10m close below 7190.00",
-    "armedFromUtc": "2026-12-08T13:12:00Z",
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "status": "OWNER_GIVEN",
     "label": "10m close below 7190.00 = Minute (ii) C not done / count wrong, owner to recount",
     "alternate": "Minute (ii) C not done / count wrong, owner to recount",
@@ -4315,6 +4326,7 @@
     "stopsNewTrades": true,
     "stopsNewTradesLabel": "Not the Minute kill line, but a 10m close below stops new trades under Rule C1 (P10)",
     "wiredToTransitionEngine": false,
+    "armedFromUtc": "2026-12-08T15:41:00Z",
     "ownerOverride": {
      "price": 7190,
      "label": "owner invalidation 7190.00 (owner 12/08 08:41 AZ)",

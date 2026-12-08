@@ -30,12 +30,18 @@ test("holding: both cards show OWNER INVALIDATION 7190.00; 7209.50 shown as the 
   expect(m).toContain("10M CLOSE BELOW 6982.50");
 });
 
-test("close 7195 (C extending): not broken; C extending row; (iii) targets provisional from 7209.50",()=>{
+test("close 7195 (C extending): not broken; Submicro count VOID (no live Submicro 2 levels); Minute (ii) C EXTENDING; (iii) targets provisional",()=>{
   const v=html(fx.cExtending);
-  const s=card(v,"SUBMICRO 1 UP (candidate) 7209.50 → 7273.25").toUpperCase();
+  const s=card(v,"SUBMICRO COUNT VOID — MINUTE (ii) C EXTENDING (C low so far 7193.00); owner to set the new Submicro 1 start").toUpperCase();
   expect(s).toContain("C EXTENDING — SUBMICRO COUNT RESTARTS FROM THE NEW C LOW 7193.00 (OWNER TO CONFIRM)");
+  expect(s).toContain("VOID — SUBMICRO 1 / 2 FROM 7209.50 VOID: PRICE WENT BELOW THE SUBMICRO 1 START");
+  expect(s).toContain("OWNER TO SET THE NEW SUBMICRO 1 START");
+  expect(s).not.toContain("DOWN IN MOTION");
+  expect(s).not.toContain("SUBMICRO 3 MUST EXCEED");
+  expect(s).not.toContain("SUBMICRO 2 IS DONE ONLY WHEN");
   expect(s).not.toContain("FIRED");
-  const m=card(v,"MINUTE (ii) C END CANDIDATE 7209.50").toUpperCase();
+  for(const p of ["7258.25","7249.00","7241.50","7233.75","7223.25"]) expect(s).not.toContain(p);
+  const m=card(v,"MINUTE (ii) C EXTENDING — C low so far 7193.00 (was 7209.50)").toUpperCase();
   expect(m).toContain("PROVISIONAL — MEASURED FROM 7209.50");
   expect(m).toContain("7665.25");
 });

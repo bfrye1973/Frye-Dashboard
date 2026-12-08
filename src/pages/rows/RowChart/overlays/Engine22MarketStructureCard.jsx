@@ -617,7 +617,8 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
           <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
             {box((s2.hardLimit?.ownerOverride?"OWNER INVALIDATION":"HARD LIMIT")+(s2.killRule?.firedAtUtc?" — FIRED "+e22AzShort(s2.killRule.firedAtUtc):s2.status==="HARD_LIMIT_BREACHED_BY_WICK"?" — BREACHED BY WICK":""),
               s2.killRule?.price??s2.hardLimit?.price,s2.hardLimit?.ownerOverride?"10m close below: "+String(s2.killRule?.alternate||"")+(Number.isFinite(s2.hardLimit?.ruleBasedLimit?.price)?" · C low "+wavePrice(s2.hardLimit.ruleBasedLimit.price)+" = rule-based limit":""):"10m close below: Submicro 1 broken, "+String(s2.killRule?.alternate||"").replace(/->/g,"→"),true)}
-            {box("SUBMICRO 3 MUST EXCEED",s2.next?.mustExceed?.price,String(s2.next?.mustExceed?.label||"Submicro 1 high"),false)}
+            {s2.countVoid?box("SUBMICRO COUNT VOID",s2.countVoid.cLowSoFar,String(s2.countVoid.label||"owner to set the new Submicro 1 start"),false)
+              :box("SUBMICRO 3 MUST EXCEED",s2.next?.mustExceed?.price,String(s2.next?.mustExceed?.label||"Submicro 1 high"),false)}
           </div>
         )}
         <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
@@ -1599,14 +1600,14 @@ export default function Engine22MarketStructureCard({
       const ovr=w.hardLimit?.ownerOverride?w.hardLimit:null, rb=ovr&&fin(ovr.ruleBasedLimit?.price)?ovr.ruleBasedLimit.price:null;
       const title="SUBMICRO 2 RETRACE OF 1 "+wavePrice(w.w1?.low?.price)+" → "+wavePrice(w.w1?.high?.price)+(lim!==null?(ovr?" · OWNER INVALIDATION "+wavePrice(lim)+(rb!==null?" (C LOW "+wavePrice(rb)+")":""):" · HARD LIMIT "+wavePrice(lim)):"");
       return {
-        degree,label,active:true,direction:"DOWN",badge:w.killRule?.firedAtUtc?(ovr?"OWNER INVALIDATION BROKEN":"SUBMICRO 1 BROKEN"):w.cExtending?"C EXTENDING — OWNER TO CONFIRM":w.status==="HARD_LIMIT_BREACHED_BY_WICK"?"SUBMICRO 2 — WICK BELOW LIMIT":"SUBMICRO 2 DOWN",hideLegacyFib:true,
+        degree,label,active:true,direction:"DOWN",badge:w.killRule?.firedAtUtc?(ovr?"OWNER INVALIDATION BROKEN":"SUBMICRO 1 BROKEN"):w.countVoid?"SUBMICRO COUNT VOID — C EXTENDING":w.cExtending?"C EXTENDING — OWNER TO CONFIRM":w.status==="HARD_LIMIT_BREACHED_BY_WICK"?"SUBMICRO 2 — WICK BELOW LIMIT":"SUBMICRO 2 DOWN",hideLegacyFib:true,
         subtitle:"Owner 12/08 06:12 AZ — Submicro 1 up (candidate), Submicro 2 down in motion, research only",
         headline:typeof w.headline==="string"&&w.headline?w.headline:`${degree.toUpperCase()} 2 DOWN IN MOTION`,
         fibTitle:title,fibGroups:[{key:"s2",title,levels:lv.map(l=>l===nearest?{...l,nearest:true}:l)}],
         rows:[
           {label:"Parent",value:String(w.parentLabel||"").toUpperCase()||"N/A"},
           {label:"Submicro 1",value:at(w.w1?.low)+" → "+at(w.w1?.high)+(fin(w.w1?.length)?" ("+wavePrice(w.w1.length)+" PTS) — CANDIDATE":"")},
-          {label:"Submicro 2",value:"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
+          {label:"Submicro 2",value:w.countVoid?"VOID — "+String(w.countVoid.label||"").toUpperCase():"DOWN IN MOTION"+(lo!==null?" — LOW SO FAR "+wavePrice(lo):"")},
           {label:"Status",value:String(w.status||"W2_IN_PROGRESS").replace(/_/g," ")+(w.killRule?.firedAtUtc?" — FIRED "+e22AzShort(w.killRule.firedAtUtc)+" (10M CLOSE "+wavePrice(w.killRule.firedBar?.close)+")":"")},
           ...((Array.isArray(w.flags)?w.flags:[]).length?[{label:"Flag",value:w.flags.map(x=>String(x?.label||x?.type||"").toUpperCase()).join(" · ")}]:[]),
           {label:ovr?"Owner invalidation":"Hard limit",value:lim!==null?(w.killRule?.firedAtUtc?"FIRED "+e22AzShort(w.killRule.firedAtUtc)+" — ":"")+"10M CLOSE BELOW "+wavePrice(lim)+(ovr?" → "+String(w.killRule?.alternate||"").toUpperCase():" → SUBMICRO 1 BROKEN: "+String(w.killRule?.alternate||"").replace(/->/g,"→").toUpperCase()):"NOT SET"},
@@ -1618,7 +1619,7 @@ export default function Engine22MarketStructureCard({
           ...(w.waveEnd?.label?[{label:"(ii) C end",value:String(w.waveEnd.label).toUpperCase()}]:[]),
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:lv,
-        rules:[String(w.completionRule||"Submicro 2 is done only when the owner confirms its low.")]
+        rules:[w.countVoid?String(w.countVoid.label||"Submicro count void: owner to set the new Submicro 1 start."):String(w.completionRule||"Submicro 2 is done only when the owner confirms its low.")]
       };
     }
     if((w.stage==="PARENT_W4_C_TARGETS"||w.stage==="PARENT_W2_C_TARGETS")&&w.parentLegs&&typeof w.parentLegs==="object"){
