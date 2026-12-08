@@ -60,9 +60,9 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
   const [view,setView]=useState({status:"WARMING_UP",snapshot:null});
   const [selected,setSelected]=useState(null);
   const [hover,setHover]=useState(null);
-  // Owner key entry (private): Ctrl+Shift+O opens a password field; stored only in this browser.
+  // Owner key entry (private): double-click the Engine 18 badge (or Alt+Shift+K) opens a password field; stored only in this browser.
   const [keyOpen,setKeyOpen]=useState(false);const [keyMsg,setKeyMsg]=useState("");const keyRef=useRef(null);
-  useEffect(()=>{if(!visible)return;const onKey=e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="O"||e.key==="o")){e.preventDefault();setKeyMsg(getOwnerKey()?"Owner key saved in this browser.":"");setKeyOpen(true)}};
+  useEffect(()=>{if(!visible)return;const onKey=e=>{if(e.altKey&&e.shiftKey&&(e.code==="KeyK")){e.preventDefault();setKeyMsg(getOwnerKey()?"Owner key saved in this browser.":"");setKeyOpen(true)}};
     window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[visible]);
   const overlayRef=useRef(null);
   const viewRef=useRef(view);viewRef.current=view;
@@ -132,7 +132,7 @@ export default function Engine18LiquidityMapLiveOverlay({visible,chart,priceSeri
   const profWord=profileWindow==="3D"?`${prof?.sessionsIncluded||3}-day`:"session";
   return(
     <>
-      <div data-testid="e18-live-badge"
+      <div data-testid="e18-live-badge" onDoubleClick={()=>{setKeyMsg(getOwnerKey()?"Owner key saved in this browser.":"");setKeyOpen(true)}}
         style={{position:"absolute",top:76,left:60,zIndex:91,padding:"4px 8px",fontSize:11,borderRadius:6,
           color:"#e2e8f0",background:"rgba(15,23,42,0.88)",border:`1px solid ${color}`,maxWidth:420}}>
         <span style={{color,fontWeight:700}}>● Engine 18 Liquidity · {BADGE_TEXT[view.status]||view.status}</span>
