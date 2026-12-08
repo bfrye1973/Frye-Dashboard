@@ -408,3 +408,51 @@ export function majorSummary(snapshot) {
   const s = snapshot?.majorLevels?.summary;
   return typeof s === "string" ? s : null;
 }
+
+// ---------- Order book: resting size on chart labels (owner view only) ----------
+// The live worker attaches resting size only for the owner request (lines[].restingSize,
+// zoneFeed.zones[].levels.{TOP,MIDLINE,BOTTOM}.restingSize, watchedLevels[].restingOrders). Plan B estimate,
+// never verified; descriptive only. Public requests carry none of these fields, so nothing is added.
+export function restingSizeByPrice(snapshot) {
+  const m = new Map();
+  const put = (price, r) => {
+    const p = Number(price);
+    if (!Number.isFinite(p) || !r || r.available !== true || !Number.isFinite(Number(r.qty))) return;
+    const prev = m.get(p);
+    if (!prev || Number(r.qty) > Number(prev.qty)) m.set(p, r);
+  };
+  for (const l of Array.isArray(snapshot?.lines) ? snapshot.lines : []) put(l?.price, l?.restingSize);
+  for (const z of Array.isArray(snapshot?.zoneFeed?.zones) ? snapshot.zoneFeed.zones : [])
+    for (const k of ["TOP", "MIDLINE", "BOTTOM"]) { const L = z?.levels?.[k]; if (L) put(L.price, L.restingSize); }
+  for (const w of Array.isArray(snapshot?.watchedLevels) ? snapshot.watchedLevels : []) put(w?.price, w?.restingOrders);
+  return m;
+}
+export function restingSizeText(r) {
+  if (!r || r.available !== true) return null;
+  const side = r.side === "BID" ? "bid" : r.side === "ASK" ? "ask" : "resting";
+  return `${r.qty} ${side} contracts · est.${r.huge ? " · HUGE" : ""}`;
+}
+// Append "· 85 bid contracts · est. · HUGE" to every spec at a price that has an owner resting-size reading.
+export function withRestingSize(specs, snapshot) {
+  const m = restingSizeByPrice(snapshot);
+  if (!m.size) return specs;
+  return specs.map((sp) => {
+    const t = restingSizeText(m.get(Number(sp.price)));
+    if (!t) return sp;
+    const out = { ...sp, restingSize: m.get(Number(sp.price)) };
+    if (sp.noLabel) out.hoverLabel = `${sp.hoverLabel || sp.label || ""} · ${t}`;
+    else out.label = `${sp.label || ""} · ${t}`;
+    return out;
+  });
+}
+
+// Owner marker: entered privately in this browser (password field, never a URL, never in code or the repo).
+export const OWNER_KEY_STORAGE = "engine18OwnerKey";
+const store = (win) => { try { return (win || (typeof window !== "undefined" ? window : null))?.localStorage || null; } catch { return null; } };
+export function getOwnerKey(win) { try { const k = store(win)?.getItem(OWNER_KEY_STORAGE); return k && k.length >= 24 ? k : null; } catch { return null; } }
+export function setOwnerKey(key, win) {
+  const k = String(key || "").trim();
+  if (k.length < 24 || k.length > 128) return false;
+  try { store(win)?.setItem(OWNER_KEY_STORAGE, k); return true; } catch { return false; }
+}
+export function clearOwnerKey(win) { try { store(win)?.removeItem(OWNER_KEY_STORAGE); } catch {} }
