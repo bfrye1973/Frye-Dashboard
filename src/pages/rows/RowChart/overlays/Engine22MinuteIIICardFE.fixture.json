@@ -244,13 +244,14 @@
     "price": 7258.25,
     "status": "TOUCHED",
     "provisional": true,
-    "touchEvidenceAvailable": false,
+    "touchEvidenceAvailable": true,
     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
     "levelType": "W2_RETRACEMENT_OF_W1",
     "notWaveEnding": true,
     "cConfirms": null,
     "touchedAt": "2026-12-08T11:00:00Z",
     "touchedAtUtc": "2026-12-08T11:00:00Z",
+    "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
     "touchEvidence": {
      "verified": false,
      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
@@ -265,13 +266,14 @@
     "price": 7249,
     "status": "TOUCHED",
     "provisional": true,
-    "touchEvidenceAvailable": false,
+    "touchEvidenceAvailable": true,
     "touchEvidenceType": "OWNER_W2_LOW_SO_FAR",
     "levelType": "W2_RETRACEMENT_OF_W1",
     "notWaveEnding": true,
     "cConfirms": null,
     "touchedAt": "2026-12-08T11:00:00Z",
     "touchedAtUtc": "2026-12-08T11:00:00Z",
+    "touchEvidenceSource": "OWNER_W2_LOW_SO_FAR",
     "touchEvidence": {
      "verified": false,
      "evidenceClass": "OWNER_W2_LOW_SO_FAR",
@@ -464,7 +466,7 @@
     "price": 7209.5,
     "barStartUtc": "2026-12-07T19:50:00Z",
     "touchedAt": "2026-12-07T20:00:00Z",
-    "source": "ES_10M_COMPLETED_OHLC",
+    "source": "OWNER_C_LOW_ANCHOR",
     "steps": 1,
     "ownerPoint": {
      "price": 7241.25,
@@ -514,7 +516,7 @@
     "startUtc": "2026-12-07T19:50:00Z",
     "closeUtc": "2026-12-07T20:00:00Z",
     "low": 7209.5,
-    "source": "ES_10M_COMPLETED_OHLC"
+    "source": "OWNER_C_LOW_ANCHOR"
    },
    "rungs": [
     {
@@ -697,7 +699,7 @@
      "status": "TOUCHED",
      "provisional": true,
      "touchEvidenceAvailable": true,
-     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+     "touchEvidenceType": "OWNER_C_LOW",
      "levelType": "MINUTE_W2_C_TARGET_FROM_B_HIGH",
      "notWaveEnding": true,
      "scenarioOnly": false,
@@ -719,9 +721,9 @@
      "touchObservedAtUtc": "2026-12-07T20:00:00Z",
      "touchBarStartUtc": "2026-12-07T19:50:00Z",
      "touchEvidence": {
-      "verified": true,
-      "evidenceClass": "RUNNING_C_LOW_CLOSED_10M",
-      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
+      "verified": false,
+      "evidenceClass": "OWNER_C_LOW_ANCHOR",
+      "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW_ANCHOR",
       "list": "C_LADDER",
       "low": 7209.5
      }
@@ -897,7 +899,7 @@
    "price": 7209.5,
    "barStartUtc": "2026-12-07T19:50:00Z",
    "touchedAt": "2026-12-07T20:00:00Z",
-   "source": "ES_10M_COMPLETED_OHLC",
+   "source": "OWNER_C_LOW_ANCHOR",
    "steps": 1,
    "ownerPoint": {
     "price": 7241.25,
@@ -1223,7 +1225,7 @@
      "status": "TOUCHED",
      "provisional": true,
      "touchEvidenceAvailable": true,
-     "touchEvidenceType": "ES_10M_COMPLETED_OHLC",
+     "touchEvidenceType": "OWNER_C_LOW",
      "levelType": "W2_RETRACEMENT_OF_W1",
      "notWaveEnding": true,
      "cConfirms": null,
@@ -1232,9 +1234,9 @@
      "touchObservedAtUtc": "2026-12-07T20:00:00Z",
      "touchBarStartUtc": "2026-12-07T19:50:00Z",
      "touchEvidence": {
-      "verified": true,
-      "evidenceClass": "RUNNING_C_LOW_CLOSED_10M",
-      "rule": "RUNNING_LOW_AT_OR_BELOW_LEVEL",
+      "verified": false,
+      "evidenceClass": "OWNER_C_LOW_ANCHOR",
+      "rule": "LEVEL_AT_OR_ABOVE_OWNER_C_LOW_ANCHOR",
       "list": "MINUTE_W2_RETRACE",
       "low": 7209.5
      }
@@ -1410,7 +1412,7 @@
    "price": 7209.5,
    "barStartUtc": "2026-12-07T19:50:00Z",
    "touchedAt": "2026-12-07T20:00:00Z",
-   "source": "ES_10M_COMPLETED_OHLC",
+   "source": "OWNER_C_LOW_ANCHOR",
    "steps": 1,
    "ownerPoint": {
     "price": 7241.25,
