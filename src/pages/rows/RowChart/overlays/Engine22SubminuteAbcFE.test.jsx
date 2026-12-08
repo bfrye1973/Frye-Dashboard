@@ -74,3 +74,10 @@ test("unknown Subminute stage: neutral card, no crash, no levels",()=>{
   expect(()=>html(thin)).not.toThrow();
   expect(()=>html({...fx.holding,subminute:null})).not.toThrow();
 });
+
+test("Subminute expected but card missing: \"Subminute card missing — gate UNKNOWN\", not the old RECOUNT fallback",()=>{
+  const view=html({...fx.holding,subminute:null,subminuteExpected:true}).toUpperCase();
+  const s=card(view,"SUBMINUTE CARD MISSING — COUNT GATE UNKNOWN (NO NEW TRADES)");
+  expect(s).toContain("SUBMINUTE CARD MISSING — GATE UNKNOWN");
+  expect(s).not.toContain("RECOUNT PENDING");
+});

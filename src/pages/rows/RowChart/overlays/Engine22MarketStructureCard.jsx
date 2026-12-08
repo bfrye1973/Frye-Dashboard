@@ -1594,7 +1594,16 @@ export default function Engine22MarketStructureCard({
   const clearedMinorState=recountDegreeState("minor")||currentCleared("minor");
   const clearedMinuteState=recountDegreeState("minute")||currentCleared("minute");
   // Owner 12/08 15:03 AZ (backend from 22:03Z): the Subminute card replaces the RECOUNT card when the backend sends one.
-  const clearedSubminuteState=recountDegreeState("subminute")||currentCleared("subminute");
+  // Backend says a Subminute count is in force but its card could not be built (owner points failed the checks): the count gate reads
+  // UNKNOWN (stand down). Say so instead of the old RECOUNT fallback (Sentinel #701).
+  const subminuteMissingState=recountNov29?.subminuteExpected===true&&!recountNov29.subminute?{
+    degree:"subminute",label:"Subminute",active:false,direction:"NEUTRAL",badge:"CARD MISSING",hideLegacyFib:true,hideV3Shadow:true,
+    subtitle:"Owner Subminute count in force — card not built, research only",
+    headline:"SUBMINUTE CARD MISSING — COUNT GATE UNKNOWN (NO NEW TRADES)",
+    rows:[{label:"Status",value:"SUBMINUTE CARD MISSING — GATE UNKNOWN"},{label:"Levels",value:"NONE"},{label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}],
+    levels:[],rules:["Subminute card missing: the count gate reads UNKNOWN until the owner points are fixed."]
+  }:null;
+  const clearedSubminuteState=recountDegreeState("subminute")||subminuteMissingState||currentCleared("subminute");
   // Owner Nov 29 lower-degree research: Micro + Submicro W2 DOWN developing, Intermediate-card layout.
   const nov29=currentWavelength?.ownerNov29LowerDegree?.schema==="engine22.ownerNov29LowerDegreeResearch.v1" &&
     currentWavelength.ownerNov29LowerDegree.noExecution===true ? currentWavelength.ownerNov29LowerDegree : null;
