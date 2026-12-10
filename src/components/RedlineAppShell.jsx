@@ -172,6 +172,7 @@ export function RedlineNavRail() {
     { icon: "strategy", short: "Strat", label: "Strategies", href: "/strategies" },
     { icon: "chart", short: "Chart", label: "Chart", href: "/chart" },
     { icon: "journal", short: "Journal", label: "Journal", href: "/journal-full" },
+    { icon: "controls", short: "Order", label: "Order Ticket", href: "/order-ticket" },
     { icon: "journal", short: "Review", label: "Daily Trade Review", href: "/daily-trade-review" },
     { icon: "learning", short: "Learning", label: "Engine Learning", href: "/engine-learning", prefixMatch: true },
     { icon: "journal", short: "PAPER", label: "Manual PAPER Accounts", href: "/manual-paper-accounts" },
