@@ -350,6 +350,11 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
       <div className="tv-row2">
         <TraderSection eyebrow="Right now">
           <div className="tv-rightnow-text">{data.rightNow?.plainEnglish || "No summary available."}</div>
+          {data.engine3Next ? (
+            <div className="tv-rightnow-text" data-testid="tv-engine3-next" style={{ marginTop: 6, opacity: data.engine3Next.role === "LIVE" ? 1 : 0.85 }}>
+              {data.engine3Next.text}
+            </div>
+          ) : null}
         </TraderSection>
 
         <TraderSection eyebrow={data.checklistTitle || "What turns this into a trade"}>

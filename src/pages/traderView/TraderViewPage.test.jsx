@@ -195,3 +195,10 @@ test("v5 contract (v7 off) keeps the original card titles", () => {
   expect(view).not.toContain("Engine 3 v7 (live)");
   expect(view).not.toContain("Show old Engine 3");
 });
+
+test("New Engine 3 line shows when the backend sends it, and not otherwise", () => {
+  const withNext = { ...live, engine3Next: { role: "SHADOW", state: "GO_LONG", text: "New Engine 3 (shadow): GO LONG — held break since 10:35 AZ · entry OK" } };
+  const html = renderToStaticMarkup(<TraderViewView data={withNext} />);
+  expect(html).toContain("New Engine 3 (shadow): GO LONG");
+  expect(renderToStaticMarkup(<TraderViewView data={live} />)).not.toContain("New Engine 3");
+});
