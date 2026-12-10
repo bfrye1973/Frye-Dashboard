@@ -1,0 +1,34 @@
+name: Dashboard SMI isolated build
+on:
+  push:
+    branches: [engine25-dashboard-smi-indicator-20261210]
+    paths:
+      - "src/indicators/smi/dashboardSmi.js"
+      - "src/pages/rows/RowChart/DashboardSmiPane.jsx"
+      - "src/pages/rows/RowChart/IndicatorsToolbar.jsx"
+      - "src/pages/rows/RowChart/index.jsx"
+      - ".github/workflows/dashboard-smi-isolated.yml"
+  pull_request:
+    paths:
+      - "src/indicators/smi/dashboardSmi.js"
+      - "src/pages/rows/RowChart/DashboardSmiPane.jsx"
+      - "src/pages/rows/RowChart/IndicatorsToolbar.jsx"
+      - "src/pages/rows/RowChart/index.jsx"
+      - ".github/workflows/dashboard-smi-isolated.yml"
+permissions:
+  contents: read
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build isolated dashboard UI
+        run: CI=false npm run build

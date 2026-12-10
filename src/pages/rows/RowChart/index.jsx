@@ -20,6 +20,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createChart } from "lightweight-charts";
 import Controls from "./Controls";
 import IndicatorsToolbar, {SHOW_IRONBEAM_LEVEL2_TEST} from "./IndicatorsToolbar";
+import DashboardSmiPane from "./DashboardSmiPane";
 
 import { getOHLC, subscribeStream, getFuturesRecentOHLCWithIdentity } from "../../../lib/ohlcClient";
 import { fetchEngine11ContinuousUnadjusted2020PlusPage } from "./engine11HistoricalAdapter";
@@ -1068,6 +1069,10 @@ export default function RowChart({
     ema200: true,
 
     volume: true,
+    showSmi: false,
+    smiKLength: 50,
+    smiDLength: 5,
+    smiEmaLength: 5,
 
     institutionalZonesAuto: false,
     smzShelvesAuto: false,
@@ -2745,6 +2750,10 @@ export default function RowChart({
       ema200: true,
 
       volume: true,
+      showSmi: false,
+      smiKLength: 50,
+      smiDLength: 5,
+      smiEmaLength: 5,
       institutionalZonesAuto: false,
       smzShelvesAuto: false,
 
@@ -2797,6 +2806,10 @@ export default function RowChart({
     ema50: state.ema50,
     ema200: state.ema200,
     volume: state.volume,
+    showSmi: state.showSmi,
+    smiKLength: state.smiKLength,
+    smiDLength: state.smiDLength,
+    smiEmaLength: state.smiEmaLength,
 
     institutionalZonesAuto: state.institutionalZonesAuto,
     smzShelvesAuto: state.smzShelvesAuto,
@@ -3230,6 +3243,13 @@ export default function RowChart({
               position: "absolute",
               inset: 0,
             }}
+          />
+          <DashboardSmiPane
+            visible={!!state.showSmi}
+            symbol={state.symbol}
+            kLength={state.smiKLength}
+            dLength={state.smiDLength}
+            emaLength={state.smiEmaLength}
           />
         </div>
 

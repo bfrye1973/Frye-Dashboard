@@ -204,6 +204,10 @@ export default function IndicatorsToolbar({
   ema50 = true,
   ema200 = true,
   volume = true,
+  showSmi = false,
+  smiKLength = 50,
+  smiDLength = 5,
+  smiEmaLength = 5,
 
   institutionalZonesAuto = false,
   smzShelvesAuto = false,
@@ -583,6 +587,47 @@ export default function IndicatorsToolbar({
                  />{" "}
                  EMA 200
                </label>
+              </div>
+
+              {divider}
+
+              <div style={{ color: "#93c5fd", fontSize: 12, fontWeight: 800, margin: "6px 0 6px" }}>
+                SMI — Stochastic Momentum Index
+              </div>
+              <label style={{display:"flex",gap:7,alignItems:"center",fontSize:12}}>
+                <input type="checkbox" checked={!!showSmi}
+                  onChange={e=>onChange?.({showSmi:e.target.checked})}/>
+                Show SMI (4-hour)
+              </label>
+              {showSmi?(
+                <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",
+                  margin:"8px 0 4px",fontSize:11}}>
+                  {[
+                    ["K length","smiKLength",smiKLength],
+                    ["D length","smiDLength",smiDLength],
+                    ["EMA length","smiEmaLength",smiEmaLength]
+                  ].map(([label,key,value])=>(
+                    <label key={key} style={{display:"grid",gap:3}}>
+                      {label}
+                      <input aria-label={label} type="number" min={2} max={250} step={1}
+                        value={value} style={{width:65,background:"#0b1220",color:"#e5e7eb",
+                          border:"1px solid #475569",borderRadius:5,padding:4}}
+                        onChange={e=>{
+                          const n=Number(e.target.value);
+                          if(Number.isInteger(n)&&n>=2&&n<=250)onChange?.({[key]:n});
+                        }}/>
+                    </label>
+                  ))}
+                  <button type="button" style={{background:"#1e293b",
+                    color:"#fff",border:"1px solid #475569",borderRadius:5,padding:6,
+                    cursor:"pointer",alignSelf:"end"}}
+                    onClick={()=>onChange?.({smiKLength:50,smiDLength:5,smiEmaLength:5})}>
+                    Reset 50/5/5
+                  </button>
+                </div>
+              ):null}
+              <div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>
+                Independent 4h chart-data study; no trading permissions.
               </div>
 
               {divider}
