@@ -27,6 +27,7 @@ const WaveDegreesPage = React.lazy(() => import("./pages/redline/WaveDegreesPage
 const ControlsPage = React.lazy(() => import("./pages/redline/ControlsPage"));
 // Trader View v1 — hidden route (not in nav) until Brian approves the preview.
 const TraderViewPage = React.lazy(() => import("./pages/traderView/TraderViewPage"));
+const OrderTicketPage = React.lazy(() => import("./pages/orderTicket/OrderTicketPage"));
 
 const Engine25FullDashboard = React.lazy(() =>
   import("./pages/engine25/Engine25FullDashboard")
@@ -397,6 +398,15 @@ export default function App() {
             <Route
               path="/wave-degrees"
               element={<Navigate to="/strategies" replace />}
+            />
+
+            <Route
+              path="/order-ticket"
+              element={
+                <RedlineAppShell>
+                  <OrderTicketPage />
+                </RedlineAppShell>
+              }
             />
 
             <Route

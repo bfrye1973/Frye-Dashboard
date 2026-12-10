@@ -1,0 +1,199 @@
+// Owner order ticket (owner Dec 10, 2026): place your own Ironbeam MES order with a stop,
+// move the stop, cancel orders. Talks only to the backend /api/trading/ironbeam/owner/*.
+// The owner key is typed once per browser tab (kept in sessionStorage, never in the code).
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+
+const API =
+  (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
+  process.env.REACT_APP_API_BASE ||
+  process.env.REACT_APP_API_URL ||
+  "https://frye-market-backend-1.onrender.com";
+const BASE = `${API.replace(/\/+$/, "")}/api/trading/ironbeam/owner`;
+const MES_DOLLARS_PER_POINT = 5;
+
+function readKey() {
+  try { return sessionStorage.getItem("ownerOrderKey") || ""; } catch { return ""; }
+}
+function saveKey(k) {
+  try { sessionStorage.setItem("ownerOrderKey", k); } catch { /* storage unavailable */ }
+}
+const onTick = (v) => v !== "" && Number.isFinite(Number(v)) && Math.abs(Number(v) * 4 - Math.round(Number(v) * 4)) < 1e-9;
+const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—");
+
+const box = { background: "#0b1220", border: "1px solid #1f2a44", borderRadius: 10, padding: 16, marginBottom: 14 };
+const label = { display: "block", fontSize: 12, color: "#8aa0c8", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 };
+const input = { width: "100%", padding: "10px 12px", background: "#060b16", color: "#e8eefc", border: "1px solid #2a3a5e", borderRadius: 8, fontSize: 16, boxSizing: "border-box" };
+const btn = (bg) => ({ padding: "12px 18px", background: bg, color: "#fff", border: 0, borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: "pointer" });
+
+export default function OrderTicketPage() {
+  const [key, setKey] = useState(readKey());
+  const [keyDraft, setKeyDraft] = useState("");
+  const [account, setAccount] = useState("DEMO");
+  const [contract, setContract] = useState("MESH27");
+  const [side, setSide] = useState("BUY");
+  const [quantity, setQuantity] = useState(1);
+  const [entryType, setEntryType] = useState("LIMIT");
+  const [limitPrice, setLimitPrice] = useState("");
+  const [stopPrice, setStopPrice] = useState("");
+  const [targetPrice, setTargetPrice] = useState("");
+  const [newStop, setNewStop] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [status, setStatus] = useState(null);
+
+  const call = useCallback(async (path, opts = {}) => {
+    const res = await fetch(`${BASE}${path}`, {
+      ...opts,
+      headers: { "Content-Type": "application/json", "X-Owner-Order-Key": key, ...(opts.headers || {}) },
+    });
+    let data = null;
+    try { data = await res.json(); } catch { data = { ok: false, error: `HTTP_${res.status}` }; }
+    if (res.status === 401) { saveKey(""); setKey(""); }
+    return data;
+  }, [key]);
+
+  const refresh = useCallback(async () => {
+    if (!key) return;
+    setStatus(await call(`/status?account=${account}`));
+  }, [key, account, call]);
+
+  useEffect(() => { refresh(); const t = setInterval(refresh, 15000); return () => clearInterval(t); }, [refresh]);
+
+  const maxQty = account === "LIVE" ? 2 : 3;
+  const risk = useMemo(() => {
+    const e = Number(limitPrice), s = Number(stopPrice);
+    if (entryType !== "LIMIT" || !onTick(limitPrice) || !onTick(stopPrice)) return null;
+    const pts = Math.abs(e - s);
+    return { pts, dollars: pts * MES_DOLLARS_PER_POINT * Number(quantity || 1) };
+  }, [limitPrice, stopPrice, quantity, entryType]);
+
+  const problems = useMemo(() => {
+    const p = [];
+    if (!/^MES[FGHJKMNQUVXZ]\d{1,2}$/i.test(contract.trim())) p.push("Contract must look like MESH27.");
+    if (!(Number(quantity) >= 1 && Number(quantity) <= maxQty)) p.push(`Size must be 1 to ${maxQty}.`);
+    if (entryType === "LIMIT" && !onTick(limitPrice)) p.push("Limit price must end in .00, .25, .50 or .75.");
+    if (!onTick(stopPrice)) p.push("Stop is required and must end in .00, .25, .50 or .75.");
+    if (targetPrice !== "" && !onTick(targetPrice)) p.push("Target must end in .00, .25, .50 or .75.");
+    if (entryType === "LIMIT" && onTick(limitPrice) && onTick(stopPrice)) {
+      if (side === "BUY" && !(Number(stopPrice) < Number(limitPrice))) p.push("For a BUY the stop must be below the limit price.");
+      if (side === "SELL" && !(Number(stopPrice) > Number(limitPrice))) p.push("For a SELL the stop must be above the limit price.");
+    }
+    return p;
+  }, [contract, quantity, maxQty, entryType, limitPrice, stopPrice, targetPrice, side]);
+
+  async function send() {
+    setBusy(true); setMsg(null);
+    const out = await call("/order", { method: "POST", body: JSON.stringify({ account, contract: contract.trim().toUpperCase(), side, quantity: Number(quantity), entryType, limitPrice: entryType === "LIMIT" ? Number(limitPrice) : null, stopPrice: Number(stopPrice), targetPrice: targetPrice === "" ? null : Number(targetPrice) }) });
+    setBusy(false); setConfirming(false);
+    setMsg(out?.ok ? { ok: true, text: `Sent: ${out.summary}` } : { ok: false, text: `Refused: ${out?.error || "unknown error"}` });
+    refresh();
+  }
+  async function moveStop() {
+    if (!onTick(newStop)) { setMsg({ ok: false, text: "New stop must end in .00, .25, .50 or .75." }); return; }
+    setBusy(true); setMsg(null);
+    const out = await call("/move-stop", { method: "POST", body: JSON.stringify({ account, stopPrice: Number(newStop) }) });
+    setBusy(false);
+    setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` } : { ok: false, text: `Stop NOT moved: ${out?.error || "see results"}` });
+    refresh();
+  }
+  async function cancelAll() {
+    if (!window.confirm(`Cancel ALL working MES orders in ${account}? (A filled position stays open.)`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/cancel-all", { method: "POST", body: JSON.stringify({ account }) });
+    setBusy(false);
+    setMsg(out?.ok ? { ok: true, text: "Working orders cancelled." } : { ok: false, text: `Cancel failed: ${out?.error || "see results"}` });
+    refresh();
+  }
+
+  if (!key) {
+    return (
+      <div style={{ maxWidth: 520, margin: "40px auto", color: "#e8eefc" }}>
+        <div style={box}>
+          <h2 style={{ marginTop: 0 }}>Order Ticket</h2>
+          <p style={{ color: "#8aa0c8" }}>Type your owner key once (it stays in this browser tab only).</p>
+          <input style={input} type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} placeholder="Owner key" />
+          <div style={{ marginTop: 12 }}><button style={btn("#2563eb")} onClick={() => { saveKey(keyDraft); setKey(keyDraft); setKeyDraft(""); }}>Unlock</button></div>
+        </div>
+      </div>
+    );
+  }
+
+  const live = account === "LIVE";
+  return (
+    <div style={{ maxWidth: 760, margin: "20px auto", color: "#e8eefc", padding: "0 12px" }}>
+      <h2 style={{ margin: "8px 0 14px" }}>Order Ticket <span style={{ fontSize: 13, color: "#8aa0c8" }}>Ironbeam · your own orders</span></h2>
+
+      <div style={{ ...box, borderColor: live ? "#b91c1c" : "#1f2a44" }}>
+        <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+          {["DEMO", "LIVE"].map((a) => (
+            <button key={a} onClick={() => { setAccount(a); setQuantity(1); }} style={btn(account === a ? (a === "LIVE" ? "#b91c1c" : "#2563eb") : "#1f2a44")}>{a === "LIVE" ? "LIVE (real money)" : "DEMO (paper)"}</button>
+          ))}
+        </div>
+        {status && !status.ok && <div style={{ color: "#fca5a5", marginBottom: 8 }}>Ironbeam: {status.error}</div>}
+        {status?.killSwitch && <div style={{ color: "#fca5a5", marginBottom: 8 }}>Kill switch is ON: orders are refused and MES positions get closed.</div>}
+        {status && status.ok && !status.ticketEnabled && <div style={{ color: "#fca5a5", marginBottom: 8 }}>Ticket switch is OFF (OWNER_ORDER_TICKET_ENABLED).</div>}
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div><span style={label}>Contract</span><input style={input} value={contract} onChange={(e) => setContract(e.target.value)} /></div>
+          <div><span style={label}>Size (max {maxQty})</span><input style={input} type="number" min={1} max={maxQty} value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
+          <div>
+            <span style={label}>Side</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={() => setSide("BUY")} style={{ ...btn(side === "BUY" ? "#15803d" : "#1f2a44"), flex: 1 }}>BUY</button>
+              <button onClick={() => setSide("SELL")} style={{ ...btn(side === "SELL" ? "#b91c1c" : "#1f2a44"), flex: 1 }}>SELL</button>
+            </div>
+          </div>
+          <div>
+            <span style={label}>Entry</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={() => setEntryType("LIMIT")} style={{ ...btn(entryType === "LIMIT" ? "#2563eb" : "#1f2a44"), flex: 1 }}>LIMIT</button>
+              <button onClick={() => setEntryType("MARKET")} style={{ ...btn(entryType === "MARKET" ? "#2563eb" : "#1f2a44"), flex: 1 }}>MARKET</button>
+            </div>
+          </div>
+          {entryType === "LIMIT" && <div><span style={label}>Limit price</span><input style={input} inputMode="decimal" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} placeholder="7312.00" /></div>}
+          <div><span style={label}>Stop loss (required)</span><input style={input} inputMode="decimal" value={stopPrice} onChange={(e) => setStopPrice(e.target.value)} placeholder="7272.00" /></div>
+          <div><span style={label}>Target (optional)</span><input style={input} inputMode="decimal" value={targetPrice} onChange={(e) => setTargetPrice(e.target.value)} placeholder="7362.00" /></div>
+        </div>
+
+        {risk && <div style={{ marginTop: 12, fontSize: 15 }}>Risk to stop: <b>{fmt(risk.pts)} pts</b> = <b style={{ color: "#fca5a5" }}>${fmt(risk.dollars)}</b> on {quantity} MES</div>}
+        {problems.length > 0 && <ul style={{ color: "#fbbf24", margin: "10px 0 0", paddingLeft: 18 }}>{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+
+        <div style={{ marginTop: 14 }}>
+          {!confirming ? (
+            <button disabled={problems.length > 0 || busy} onClick={() => setConfirming(true)} style={{ ...btn(live ? "#b91c1c" : "#2563eb"), opacity: problems.length || busy ? 0.5 : 1 }}>Review order</button>
+          ) : (
+            <div style={{ background: "#111a2e", padding: 12, borderRadius: 8 }}>
+              <div style={{ marginBottom: 10 }}>
+                <b>{live ? "LIVE — REAL MONEY" : "DEMO"}</b>: {side} {quantity} {contract.toUpperCase()} {entryType}{entryType === "LIMIT" ? ` @ ${limitPrice}` : ""} · stop {stopPrice}{targetPrice ? ` · target ${targetPrice}` : ""}
+              </div>
+              <button disabled={busy} onClick={send} style={btn(live ? "#b91c1c" : "#15803d")}>{busy ? "Sending…" : "SEND"}</button>{" "}
+              <button disabled={busy} onClick={() => setConfirming(false)} style={btn("#374151")}>Back</button>
+            </div>
+          )}
+        </div>
+        {msg && <div style={{ marginTop: 12, color: msg.ok ? "#86efac" : "#fca5a5" }}>{msg.text}</div>}
+      </div>
+
+      <div style={box}>
+        <h3 style={{ marginTop: 0 }}>Open in {account}</h3>
+        {status?.ok ? (
+          <>
+            <div style={{ marginBottom: 8 }}>
+              Position: {status.positions.length ? status.positions.map((p) => `${p.side} ${p.quantity} ${p.symbol} @ ${fmt(p.price)}`).join(" · ") : "none"}
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              Working orders: {status.workingOrders.length ? status.workingOrders.map((o) => `${o.type} ${o.side} ${o.quantity}${o.stopPrice ? ` stop ${o.stopPrice}` : ""}${o.limitPrice ? ` @ ${o.limitPrice}` : ""}`).join(" · ") : "none"}
+            </div>
+          </>
+        ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
+        <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
+          <div style={{ flex: 1 }}><span style={label}>Move stop to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
+          <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move stop</button>
+          <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel orders</button>
+        </div>
+        <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
+      </div>
+    </div>
+  );
+}
