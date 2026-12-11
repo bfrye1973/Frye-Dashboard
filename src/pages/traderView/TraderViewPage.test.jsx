@@ -202,3 +202,22 @@ test("New Engine 3 line shows when the backend sends it, and not otherwise", () 
   expect(html).toContain("New Engine 3 (shadow): GO LONG");
   expect(renderToStaticMarkup(<TraderViewView data={live} />)).not.toContain("New Engine 3");
 });
+
+/* ---------- New Engine 3 live (owner Dec 11): the Engine 3 card is the new engine ---------- */
+
+test("New Engine 3 live: card title, plain words, old v5 behind a toggle, Engine 6 without the v7 label", () => {
+  const data = JSON.parse(JSON.stringify(v7Preview));
+  data.sections.reaction = { ...data.sections.reaction, engine3Version: "next", sourceEngine: "Engine 3 (new)", status: "WAITING",
+    label: "Neutral: negotiation at the midline", plainEnglish: "Negotiation at the midline: a big move is likely soon. Price is 0.50 pts above the midline 7011.00.",
+    facts: [{ label: "Who is winning", value: "Nobody (NEUTRAL)" }, { label: "Engine 22", value: "0.786 at 7010.25, 0.75 pts from the midline" }],
+    details: { zone: "6988.00–7034.00, midline 7011.00, buffer 6.90 (ABOVE side)" } };
+  data.sections.permission = { ...data.sections.permission, sourceEngine: "Engine 6" };
+  const view = markup(data, { mock: true });
+  expect(view).toContain("Engine 3 (new, live) · Who is winning the midline");
+  expect(view).toContain("Neutral: negotiation at the midline");
+  expect(view).toContain("0.786 at 7010.25, 0.75 pts from the midline");
+  expect(view).toContain("Show old Engine 3 (v5)");
+  expect(view).toContain("Engine 6 · Permission");
+  expect(view).not.toContain("Engine 6 · Permission (v7 gate)");
+  expect(view).not.toContain("Timeframe evidence only");
+});

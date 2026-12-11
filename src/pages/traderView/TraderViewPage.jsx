@@ -85,7 +85,7 @@ function OldEngineRead({ old, label }) {
 }
 
 function ReactionEvidence({ section }) {
-  if (section?.engine3Version === "v7") return <OldEngineRead old={section.oldEngine3} label="Show old Engine 3 (v5)" />;
+  if (section?.engine3Version === "v7" || section?.engine3Version === "next") return <OldEngineRead old={section.oldEngine3} label="Show old Engine 3 (v5)" />;
   const tf = section?.details?.timeframes;
   if (!tf) return null;
   const rows = [
@@ -109,7 +109,7 @@ function ReactionEvidence({ section }) {
 }
 
 function ReactionDetails({ section }) {
-  if (section?.engine3Version === "v7") return <DetailsRows obj={section.details} />;
+  if (section?.engine3Version === "v7" || section?.engine3Version === "next") return <DetailsRows obj={section.details} />;
   const tf = section?.details?.timeframes || {};
   return ["oneMinute", "fiveMinute", "tenMinute"].map((k) =>
     tf[k] ? (
@@ -249,9 +249,10 @@ function CardDetails({ cardKey, section }) {
 
 /* While Engine 3 v7 is live the card titles name the engine version that drives Engine 6. */
 function cardTitle(card, section) {
+  if (card.key === "reaction" && section?.engine3Version === "next") return "Engine 3 (new, live) · Who is winning the midline";
   if (card.key === "reaction" && section?.engine3Version === "v7") return "Engine 3 v7 (live) · Price reaction";
   if (card.key === "participation" && section?.engine4Version === "v8") return "Engine 4 v8 (live) · Volume";
-  if (card.key === "permission" && section?.gate) return "Engine 6 · Permission (v7 gate)";
+  if (card.key === "permission" && section?.gate) return section?.sourceEngine === "Engine 6" ? "Engine 6 · Permission" : "Engine 6 · Permission (v7 gate)";
   return card.title;
 }
 
