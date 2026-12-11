@@ -348,7 +348,7 @@ function groupOrders(orders) {
     const e = g.entry;
     const text = e
       ? `${e.side} ${e.quantity} ${String(e.symbol || "").replace("XCME:", "")} ${String(e.type).toUpperCase()}${e.limitPrice ? ` @ ${e.limitPrice}` : ""}${e.stopPrice && String(e.type).toUpperCase() === "STOP" ? ` stop ${e.stopPrice}` : ""}${tail}`
-      : `Position stop${tail.replace(" · NO STOP", "")}`;
+      : g.stops.length ? `Position stop${tail}` : `Position target${tail}`;
     return { ...g, text };
   });
 }
