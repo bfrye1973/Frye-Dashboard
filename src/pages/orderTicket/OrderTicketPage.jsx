@@ -65,7 +65,13 @@ export default function OrderTicketPage() {
     setStatus(await call(`/status?account=${account}${c}`));
   }, [key, account, call, quoteContract]);
 
-  useEffect(() => { refresh(); const t = setInterval(refresh, 15000); return () => clearInterval(t); }, [refresh]);
+  // Owner Dec 11: always up to date before another order. Read every 5 s; a clock ticks the
+  // "updated X s ago" stamp and locks Review/SEND when the read is old or failed.
+  useEffect(() => { refresh(); const t = setInterval(refresh, 5000); return () => clearInterval(t); }, [refresh]);
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNowMs(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const ageS = status?.ok && status.readAt ? Math.max(0, Math.round((nowMs - Date.parse(status.readAt)) / 1000)) : null;
+  const fresh = ageS !== null && ageS <= 10;
 
   const groups = useMemo(() => groupOrders(status?.ok ? status.workingOrders : []), [status]);
   // Open position, entry orders still waiting, and how many contracts have a stop.
@@ -77,12 +83,13 @@ export default function OrderTicketPage() {
     const isStopO = (o) => String(o.type).toUpperCase() === "STOP" || String(o.type) === "3";
     const waiting = wo.filter((o) => !o.parentOrderId && !isStopO(o)).reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0);
     const open = pos.reduce((n, x) => n + Math.abs(Number(x.quantity) || 0), 0);
+    const unconf = status?.ok ? (status.unconfirmed || []) : [];
     const stopSide = pSide === "LONG" ? "SELL" : "BUY";
     const ids = new Set(wo.map((o) => String(o.orderId)));
     // A stop protects the position only if it isn't the stop of an entry still waiting to fill.
     const covered = p ? wo.filter((o) => isStopO(o) && String(o.side).toUpperCase() === stopSide && (!o.parentOrderId || !ids.has(String(o.parentOrderId))))
       .reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0) : 0;
-    return { p, pSide, open, waiting, covered, unprotected: p ? Math.max(0, open - covered) : 0 };
+    return { p, pSide, open, waiting: waiting + unconf.reduce((n, u) => n + (Number(u.qty) || 0), 0), covered, unprotected: p ? Math.max(0, open - covered) : 0 };
   }, [status]);
 
   const maxQty = account === "LIVE" ? 2 : 3;
@@ -106,8 +113,9 @@ export default function OrderTicketPage() {
       if (side === "BUY" && !(Number(stopPrice) < Number(limitPrice))) p.push("For a BUY the stop must be below the limit price.");
       if (side === "SELL" && !(Number(stopPrice) > Number(limitPrice))) p.push("For a SELL the stop must be above the limit price.");
     }
+    if (!fresh) p.unshift(ageS === null ? "Can't see your account right now — no order until it loads." : `Account info is ${ageS} s old — waiting for a fresh read before any order.`);
     return p;
-  }, [contract, quantity, maxQty, entryType, limitPrice, stopPrice, targetPrice, side, exp, account]);
+  }, [contract, quantity, maxQty, entryType, limitPrice, stopPrice, targetPrice, side, exp, account, fresh, ageS]);
 
   async function send() {
     setBusy(true); setMsg(null);
@@ -157,6 +165,12 @@ export default function OrderTicketPage() {
     const out = await call("/edit-order", { method: "POST", body: JSON.stringify({ account, orderId: order.orderId, price: Number(price) }) });
     setBusy(false);
     setMsg(out?.ok ? { ok: true, text: `Moved: ${out.summary}` } : { ok: false, text: `NOT moved: ${out?.error || "see Ironbeam"}${out?.price ? ` (price now ${out.price})` : ""}` });
+    refresh();
+  }
+  async function dismissSent(u) {
+    if (!window.confirm(`Only do this after checking Ironbeam's own platform.\n\nRemove "${u.side} ${u.qty} ${u.contract}${u.limitPrice ? ` @ ${u.limitPrice}` : ""}" from the ticket's list? (It does NOT cancel anything at Ironbeam.)`)) return;
+    const out = await call("/dismiss-sent", { method: "POST", body: JSON.stringify({ account, orderId: u.orderId, sentAt: u.sentAt }) });
+    setMsg(out?.ok ? { ok: true, text: "Removed from the ticket's list." } : { ok: false, text: `Not removed: ${out?.error}` });
     refresh();
   }
   async function cancelGroup(g) {
@@ -259,7 +273,7 @@ export default function OrderTicketPage() {
                   </label>
                 </div>
               )}
-              <button disabled={busy || ((!status?.ok || groups.length > 0 || status.positions.length > 0) && !addAnyway)} onClick={send}
+              <button disabled={busy || !fresh || ((!status?.ok || groups.length > 0 || status.positions.length > 0) && !addAnyway)} onClick={send}
                 style={{ ...btn(live ? "#b91c1c" : "#15803d"), opacity: busy || ((!status?.ok || groups.length > 0 || status.positions.length > 0) && !addAnyway) ? 0.5 : 1 }}>{busy ? "Sending…" : "SEND"}</button>{" "}
               <button disabled={busy} onClick={() => { setConfirming(false); setAddAnyway(false); }} style={btn("#374151")}>Back</button>
             </div>
@@ -269,7 +283,11 @@ export default function OrderTicketPage() {
       </div>
 
       <div style={box}>
-        <h3 style={{ marginTop: 0 }}>Open in {account}</h3>
+        <h3 style={{ marginTop: 0, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <span>Open in {account}</span>
+          <span style={{ fontSize: 12, fontWeight: 400, color: fresh ? "#86efac" : "#fca5a5" }}>{ageS === null ? "not loaded" : `● updated ${ageS} s ago`}</span>
+        </h3>
+        {status?.ok && (status.readWarnings || []).length > 0 && <div style={{ color: "#fbbf24", fontSize: 12, marginBottom: 6 }}>Some order lists didn't load ({status.readWarnings.join(", ")}). Check Ironbeam if unsure.</div>}
         {status?.ok ? (
           <>
             <PnlBar status={status} />
@@ -288,6 +306,15 @@ export default function OrderTicketPage() {
               ) : <div style={{ color: "#86efac", marginBottom: 8 }}>✓ All {exp.open} contract{exp.open > 1 ? "s" : ""} have a stop.</div>
             )}
             <div style={{ marginBottom: 12 }}>
+              {(status.unconfirmed || []).map((u, i) => (
+                <div key={`u${i}`} style={{ display: "flex", alignItems: "center", gap: 10, background: "#3a2506", border: "1px solid #f59e0b", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
+                  <div style={{ flex: 1, color: "#fde68a" }}>
+                    ⚠ Sent {new Date(u.sentAt).toLocaleTimeString()}, NOT shown by Ironbeam: {u.side} {u.qty} {u.contract} {u.entryType}{u.limitPrice ? ` @ ${u.limitPrice}` : ""} · stop {u.stop}{u.target ? ` · target ${u.target}` : ""}{u.unclear ? " (no clear answer when sent)" : ""}
+                    <div style={{ fontSize: 12 }}>Counted as OPEN. Check Ironbeam's platform; it may still fill.</div>
+                  </div>
+                  <button onClick={() => dismissSent(u)} style={btn("#374151")}>I checked — remove</button>
+                </div>
+              ))}
               <div style={{ marginBottom: 6 }}>Working orders: <b style={{ color: groups.length > 1 ? "#fbbf24" : undefined }}>{groups.length ? `${groups.length} order${groups.length > 1 ? "s" : ""}` : "none"}</b></div>
               {groups.map((g) => (
                 <div key={g.id} style={{ background: "#111a2e", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
