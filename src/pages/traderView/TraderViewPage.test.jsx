@@ -221,3 +221,11 @@ test("New Engine 3 live: card title, plain words, old v5 behind a toggle, Engine
   expect(view).not.toContain("Engine 6 · Permission (v7 gate)");
   expect(view).not.toContain("Timeframe evidence only");
 });
+
+test("Engine 3 chip shows the GO words when sent (owner Dec 11 12:19)", () => {
+  const data = JSON.parse(JSON.stringify(v7Preview));
+  data.sections.reaction = { ...data.sections.reaction, engine3Version: "next", status: "WAITING", chipText: "GO SHORT · entry waits" };
+  data.pipeline = data.pipeline.map((p) => (p.key === "reaction" ? { ...p, status: "WAITING", chipText: "GO SHORT · entry waits" } : p));
+  const view = markup(data, { mock: true });
+  expect(view.split("GO SHORT · entry waits").length - 1).toBe(2);
+});
