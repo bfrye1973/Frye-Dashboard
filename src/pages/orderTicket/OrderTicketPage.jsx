@@ -42,6 +42,7 @@ export default function OrderTicketPage() {
   const [msg, setMsg] = useState(null);
   const [status, setStatus] = useState(null);
   const [addAnyway, setAddAnyway] = useState(false);
+  const [protectStop, setProtectStop] = useState("");
 
   const call = useCallback(async (path, opts = {}) => {
     const res = await fetch(`${BASE}${path}`, {
@@ -67,6 +68,19 @@ export default function OrderTicketPage() {
   useEffect(() => { refresh(); const t = setInterval(refresh, 15000); return () => clearInterval(t); }, [refresh]);
 
   const groups = useMemo(() => groupOrders(status?.ok ? status.workingOrders : []), [status]);
+  // Open position, entry orders still waiting, and how many contracts have a stop.
+  const exp = useMemo(() => {
+    const pos = status?.ok ? status.positions : [];
+    const p = pos[0] || null;
+    const pSide = p ? sideOf(p) : null;
+    const wo = status?.ok ? status.workingOrders : [];
+    const isStopO = (o) => String(o.type).toUpperCase() === "STOP" || String(o.type) === "3";
+    const waiting = wo.filter((o) => !o.parentOrderId && !isStopO(o)).reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0);
+    const open = pos.reduce((n, x) => n + Math.abs(Number(x.quantity) || 0), 0);
+    const stopSide = pSide === "LONG" ? "SELL" : "BUY";
+    const covered = p ? wo.filter((o) => isStopO(o) && String(o.side).toUpperCase() === stopSide).reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0) : 0;
+    return { p, pSide, open, waiting, covered, unprotected: p ? Math.max(0, open - covered) : 0 };
+  }, [status]);
 
   const maxQty = account === "LIVE" ? 2 : 3;
   const risk = useMemo(() => {
@@ -80,6 +94,8 @@ export default function OrderTicketPage() {
     const p = [];
     if (!/^MES[FGHJKMNQUVXZ]\d{1,2}$/i.test(contract.trim())) p.push("Contract must look like MESH27.");
     if (!(Number(quantity) >= 1 && Number(quantity) <= maxQty)) p.push(`Size must be 1 to ${maxQty}.`);
+    if (exp.pSide && (side === "BUY" ? "LONG" : "SHORT") !== exp.pSide) p.push(`You are ${exp.pSide} ${exp.open}. ${side} here does NOT close it — use the red CLOSE POSITION button.`);
+    else if (exp.open + exp.waiting + Number(quantity || 0) > maxQty) p.push(`Too many: you already have ${exp.open} open + ${exp.waiting} waiting. Max ${maxQty} total on ${account} (room: ${Math.max(0, maxQty - exp.open - exp.waiting)}).`);
     if (entryType === "LIMIT" && !onTick(limitPrice)) p.push("Limit price must end in .00, .25, .50 or .75.");
     if (!onTick(stopPrice)) p.push("Stop is required and must end in .00, .25, .50 or .75.");
     if (targetPrice !== "" && !onTick(targetPrice)) p.push("Target must end in .00, .25, .50 or .75.");
@@ -88,7 +104,7 @@ export default function OrderTicketPage() {
       if (side === "SELL" && !(Number(stopPrice) > Number(limitPrice))) p.push("For a SELL the stop must be above the limit price.");
     }
     return p;
-  }, [contract, quantity, maxQty, entryType, limitPrice, stopPrice, targetPrice, side]);
+  }, [contract, quantity, maxQty, entryType, limitPrice, stopPrice, targetPrice, side, exp, account]);
 
   async function send() {
     setBusy(true); setMsg(null);
@@ -113,7 +129,16 @@ export default function OrderTicketPage() {
     setBusy(false);
     setMsg(out?.ok
       ? { ok: true, text: out.closed?.length ? `Closed: ${out.closed.map((c) => `${c.side} ${c.quantity} ${c.symbol}`).join(", ")}` : "No open position to close (orders cancelled)." }
-      : { ok: false, text: `Close FAILED: ${out?.error || "see Ironbeam"}` });
+      : { ok: false, text: out?.error === "CLOSE_FAILED_POSITION_OPEN_NO_STOP" ? "CLOSE FAILED — your position is OPEN with NO STOP. Use Protect position now or check Ironbeam." : `Close FAILED: ${out?.error || "see Ironbeam"} (nothing was changed)` });
+    refresh();
+  }
+  async function protect() {
+    if (!onTick(protectStop)) { setMsg({ ok: false, text: "Protect stop must end in .00, .25, .50 or .75." }); return; }
+    if (!window.confirm(`Put a STOP at ${protectStop} on the ${exp.unprotected} unprotected contract(s) of your ${exp.pSide} ${exp.open}?`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/protect-position", { method: "POST", body: JSON.stringify({ account, stopPrice: Number(protectStop) }) });
+    setBusy(false);
+    setMsg(out?.ok ? { ok: true, text: `Protected: ${out.summary}` } : { ok: false, text: `Protect FAILED: ${out?.error || "see Ironbeam"}` });
     refresh();
   }
   async function cancelGroup(g) {
@@ -232,6 +257,17 @@ export default function OrderTicketPage() {
             <div style={{ marginBottom: 8 }}>
               Position: {status.positions.length ? status.positions.map((p) => `${p.side} ${p.quantity} ${p.symbol} @ ${fmt(p.price)}`).join(" · ") : "none"}
             </div>
+            {exp.p && (
+              exp.unprotected > 0 ? (
+                <div style={{ background: "#3b0d0d", border: "1px solid #dc2626", borderRadius: 8, padding: 10, marginBottom: 10 }}>
+                  <div style={{ color: "#fecaca", fontWeight: 700, marginBottom: 8 }}>⚠ {exp.unprotected} of {exp.open} contract{exp.open > 1 ? "s have" : " has"} NO STOP</div>
+                  <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
+                    <div style={{ flex: 1 }}><span style={label}>Protect stop at ({exp.pSide === "SHORT" ? "above" : "below"} price)</span><input style={input} inputMode="decimal" value={protectStop} onChange={(e) => setProtectStop(e.target.value)} placeholder={exp.pSide === "SHORT" ? "7105.00" : "7080.00"} /></div>
+                    <button disabled={busy} onClick={protect} style={btn("#dc2626")}>Protect position</button>
+                  </div>
+                </div>
+              ) : <div style={{ color: "#86efac", marginBottom: 8 }}>✓ All {exp.open} contract{exp.open > 1 ? "s" : ""} have a stop.</div>
+            )}
             <div style={{ marginBottom: 12 }}>
               <div style={{ marginBottom: 6 }}>Working orders: <b style={{ color: groups.length > 1 ? "#fbbf24" : undefined }}>{groups.length ? `${groups.length} order${groups.length > 1 ? "s" : ""}` : "none"}</b></div>
               {groups.map((g) => (
@@ -300,4 +336,11 @@ function groupOrders(orders) {
       : `Protecting position${tail}`;
     return { ...g, text };
   });
+}
+
+function sideOf(p) {
+  const t = String(p?.side || "").toUpperCase();
+  if (t === "LONG" || t === "BUY") return "LONG";
+  if (t === "SHORT" || t === "SELL") return "SHORT";
+  return null;
 }
