@@ -150,6 +150,15 @@ export default function OrderTicketPage() {
     setMsg(out?.ok ? { ok: true, text: `Protected: ${out.summary}` } : { ok: false, text: `Protect FAILED: ${out?.error || "see Ironbeam"}` });
     refresh();
   }
+  async function editOrder(order, label, price) {
+    if (!onTick(price)) { setMsg({ ok: false, text: `${label} must end in .00, .25, .50 or .75.` }); return; }
+    if (!window.confirm(`Move this ${label} from ${order.stopPrice || order.limitPrice} to ${price}?\nOnly this one order changes.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/edit-order", { method: "POST", body: JSON.stringify({ account, orderId: order.orderId, price: Number(price) }) });
+    setBusy(false);
+    setMsg(out?.ok ? { ok: true, text: `Moved: ${out.summary}` } : { ok: false, text: `NOT moved: ${out?.error || "see Ironbeam"}${out?.price ? ` (price now ${out.price})` : ""}` });
+    refresh();
+  }
   async function cancelGroup(g) {
     const extra = g.entry ? "" : "\n\nWARNING: this is the stop/target of an OPEN position. Cancelling leaves the position with NO stop.";
     if (!window.confirm(`Cancel this order in ${account}?\n\n${g.text}${extra}`)) return;
@@ -263,6 +272,7 @@ export default function OrderTicketPage() {
         <h3 style={{ marginTop: 0 }}>Open in {account}</h3>
         {status?.ok ? (
           <>
+            <PnlBar status={status} />
             <div style={{ marginBottom: 8 }}>
               Position: {status.positions.length ? status.positions.map((p) => `${p.side} ${p.quantity} ${p.symbol} @ ${fmt(p.price)}`).join(" · ") : "none"}
             </div>
@@ -280,17 +290,24 @@ export default function OrderTicketPage() {
             <div style={{ marginBottom: 12 }}>
               <div style={{ marginBottom: 6 }}>Working orders: <b style={{ color: groups.length > 1 ? "#fbbf24" : undefined }}>{groups.length ? `${groups.length} order${groups.length > 1 ? "s" : ""}` : "none"}</b></div>
               {groups.map((g) => (
-                <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 10, background: "#111a2e", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
-                  <div style={{ flex: 1 }}>{g.text}</div>
-                  <button disabled={busy} onClick={() => cancelGroup(g)} style={btn("#7f1d1d")}>Cancel</button>
+                <div key={g.id} style={{ background: "#111a2e", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ flex: 1 }}>{g.text}</div>
+                    <button disabled={busy} onClick={() => cancelGroup(g)} style={btn("#7f1d1d")}>Cancel</button>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                    {g.entry && String(g.entry.type).toUpperCase() === "LIMIT" && <RowEdit label="entry" order={g.entry} current={g.entry.limitPrice} busy={busy} onMove={editOrder} />}
+                    {g.stops[0] && <RowEdit label="stop" order={g.stops[0]} current={g.stops[0].stopPrice} busy={busy} onMove={editOrder} />}
+                    {g.targets[0] && <RowEdit label="target" order={g.targets[0]} current={g.targets[0].limitPrice} busy={busy} onMove={editOrder} />}
+                  </div>
                 </div>
               ))}
             </div>
           </>
         ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
         <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
-          <div style={{ flex: 1 }}><span style={label}>Move stop to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
-          <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move stop</button>
+          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
+          <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move all stops</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel all</button>
         </div>
         <div style={{ marginTop: 12 }}>
@@ -358,4 +375,47 @@ function sideOf(p) {
   if (t === "LONG" || t === "BUY") return "LONG";
   if (t === "SHORT" || t === "SELL") return "SHORT";
   return null;
+}
+
+// One small box + Move button for one price of one order (owner Dec 11: edit each contract on its own).
+function RowEdit({ label, order, current, busy, onMove }) {
+  const [v, setV] = useState("");
+  return (
+    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      <span style={{ fontSize: 12, color: "#8aa0c8", width: 44 }}>{label}</span>
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder={current != null ? String(current) : ""} inputMode="decimal"
+        style={{ width: 92, padding: "6px 8px", background: "#060b16", color: "#e8eefc", border: "1px solid #1f2a44", borderRadius: 6 }} />
+      <button disabled={busy || v === ""} onClick={async () => { await onMove(order, label, v); setV(""); }}
+        style={{ padding: "6px 10px", background: "#2563eb", color: "#fff", border: 0, borderRadius: 6, fontWeight: 700, cursor: "pointer", opacity: busy || v === "" ? 0.5 : 1 }}>Move</button>
+    </div>
+  );
+}
+
+// Profit / loss on open contracts (owner Dec 11), like the broker's top bar. Updates with the
+// 15 s refresh. MES = $5 per point per contract. Before fees.
+function PnlBar({ status }) {
+  const rows = status.pnl || [];
+  const tot = status.totalOpenPnlUsd;
+  const money = (v) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}$${Math.abs(v).toFixed(2)}`);
+  const color = (v) => (v == null ? "#94a3b8" : v > 0 ? "#22c55e" : v < 0 ? "#ef4444" : "#e8eefc");
+  const cell = { background: "#060b16", border: "1px solid #1f2a44", borderRadius: 8, padding: "6px 10px" };
+  const k = { fontSize: 11, color: "#8aa0c8", display: "block" };
+  const r = rows[0];
+  // More than one position (e.g. two contract months): list each one instead of mixing them.
+  if (rows.length > 1) {
+    return (
+      <div style={{ ...cell, marginBottom: 12 }}>
+        {rows.map((x, i) => <div key={i}>{x.side || "?"} {x.quantity} {String(x.symbol).replace("XCME:", "")} @ {x.avgPrice ?? "?"} · last {x.last ?? "—"} · <b style={{ color: color(x.openPnlUsd) }}>{money(x.openPnlUsd)}</b></div>)}
+        <div style={{ marginTop: 6 }}>Total open: <b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
+      </div>
+    );
+  }
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 12 }}>
+      <div style={cell}><span style={k}>Position</span><b>{r ? (r.side ? `${r.side === "SHORT" ? "−" : "+"}${r.quantity} ${r.side}` : `${r.quantity} (side ?)`) : "Flat"}</b></div>
+      <div style={cell}><span style={k}>Avg price</span><b>{r?.avgPrice != null ? r.avgPrice.toFixed(2) : "N/A"}</b></div>
+      <div style={cell}><span style={k}>Last</span><b>{r?.last != null ? r.last.toFixed(2) : "—"}</b>{r?.pointsEach != null && <span style={{ color: color(r.pointsEach), fontSize: 12 }}> ({r.pointsEach >= 0 ? "+" : ""}{r.pointsEach.toFixed(2)} pts)</span>}</div>
+      <div style={cell}><span style={k}>P/L open</span><b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
+    </div>
+  );
 }
