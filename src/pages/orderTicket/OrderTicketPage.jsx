@@ -62,7 +62,9 @@ export default function OrderTicketPage() {
   const refresh = useCallback(async () => {
     if (!key) return;
     const c = quoteContract ? `&contract=${encodeURIComponent(quoteContract)}` : "";
-    setStatus(await call(`/status?account=${account}${c}`));
+    const out = await call(`/status?account=${account}${c}`);
+    // Age is measured on this computer's own clock (review: server vs PC clock can differ).
+    setStatus(out && typeof out === "object" ? { ...out, receivedAtMs: Date.now() } : out);
   }, [key, account, call, quoteContract]);
 
   // Owner Dec 11: always up to date before another order. Read every 5 s; a clock ticks the
@@ -70,7 +72,7 @@ export default function OrderTicketPage() {
   useEffect(() => { refresh(); const t = setInterval(refresh, 5000); return () => clearInterval(t); }, [refresh]);
   const [nowMs, setNowMs] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNowMs(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const ageS = status?.ok && status.readAt ? Math.max(0, Math.round((nowMs - Date.parse(status.readAt)) / 1000)) : null;
+  const ageS = status?.ok && status.receivedAtMs ? Math.max(0, Math.round((nowMs - status.receivedAtMs) / 1000)) : null;
   const fresh = ageS !== null && ageS <= 10;
 
   const groups = useMemo(() => groupOrders(status?.ok ? status.workingOrders : []), [status]);
@@ -256,7 +258,7 @@ export default function OrderTicketPage() {
               <div style={{ marginBottom: 10 }}>
                 <b>{live ? "LIVE — REAL MONEY" : "DEMO"}</b>: {side} {quantity} {contract.toUpperCase()} {entryType}{entryType === "LIMIT" ? ` @ ${limitPrice}` : ""} · stop {stopPrice}{targetPrice ? ` · target ${targetPrice}` : ""}
               </div>
-              {(!status?.ok || groups.length > 0 || status.positions.length > 0) && (
+              {(!status?.ok || groups.length > 0 || status.positions.length > 0 || (status.unconfirmed || []).length > 0) && (
                 <div style={{ background: "#3b0d0d", border: "1px solid #b91c1c", borderRadius: 8, padding: 10, marginBottom: 10, color: "#fecaca" }}>
                   {!status?.ok
                     ? <b>Can't see your open orders right now. Check Ironbeam before sending.</b>
@@ -265,6 +267,7 @@ export default function OrderTicketPage() {
                         <ul style={{ margin: "6px 0", paddingLeft: 18 }}>
                           {status.positions.map((p, i) => <li key={`p${i}`}>Position: {p.side} {p.quantity} {p.symbol} @ {fmt(p.price)}</li>)}
                           {groups.map((g) => <li key={g.id}>{g.text}</li>)}
+                          {(status.unconfirmed || []).map((u, i) => <li key={`u${i}`}>Sent, not shown by Ironbeam: {u.side} {u.qty} {u.contract}{u.limitPrice ? ` @ ${u.limitPrice}` : ""}</li>)}
                         </ul>
                         Sending adds a NEW order. It does not change the ones above. To change a price, cancel the old order first.
                       </>}
@@ -273,8 +276,8 @@ export default function OrderTicketPage() {
                   </label>
                 </div>
               )}
-              <button disabled={busy || !fresh || ((!status?.ok || groups.length > 0 || status.positions.length > 0) && !addAnyway)} onClick={send}
-                style={{ ...btn(live ? "#b91c1c" : "#15803d"), opacity: busy || ((!status?.ok || groups.length > 0 || status.positions.length > 0) && !addAnyway) ? 0.5 : 1 }}>{busy ? "Sending…" : "SEND"}</button>{" "}
+              <button disabled={busy || !fresh || ((!status?.ok || groups.length > 0 || status.positions.length > 0 || (status.unconfirmed || []).length > 0) && !addAnyway)} onClick={send}
+                style={{ ...btn(live ? "#b91c1c" : "#15803d"), opacity: busy || !fresh || ((!status?.ok || groups.length > 0 || status.positions.length > 0 || (status.unconfirmed || []).length > 0) && !addAnyway) ? 0.5 : 1 }}>{busy ? "Sending…" : "SEND"}</button>{" "}
               <button disabled={busy} onClick={() => { setConfirming(false); setAddAnyway(false); }} style={btn("#374151")}>Back</button>
             </div>
           )}
