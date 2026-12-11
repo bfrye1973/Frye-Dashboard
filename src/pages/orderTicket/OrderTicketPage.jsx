@@ -97,6 +97,17 @@ export default function OrderTicketPage() {
     setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` } : { ok: false, text: `Stop NOT moved: ${out?.error || "see results"}` });
     refresh();
   }
+  async function closePosition() {
+    const pos = status?.ok && status.positions.length ? status.positions.map((p) => `${p.side} ${p.quantity} ${p.symbol}`).join(", ") : "your open position";
+    if (!window.confirm(`CLOSE ${pos} in ${account} at MARKET now?\n\nStop and target are cancelled first, then it sells (or buys back) at market.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/close-position", { method: "POST", body: JSON.stringify({ account }) });
+    setBusy(false);
+    setMsg(out?.ok
+      ? { ok: true, text: out.closed?.length ? `Closed: ${out.closed.map((c) => `${c.side} ${c.quantity} ${c.symbol}`).join(", ")}` : "No open position to close (orders cancelled)." }
+      : { ok: false, text: `Close FAILED: ${out?.error || "see Ironbeam"}` });
+    refresh();
+  }
   async function cancelAll() {
     if (!window.confirm(`Cancel ALL working MES orders in ${account}? (A filled position stays open.)`)) return;
     setBusy(true); setMsg(null);
@@ -191,6 +202,9 @@ export default function OrderTicketPage() {
           <div style={{ flex: 1 }}><span style={label}>Move stop to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
           <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move stop</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel orders</button>
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <button disabled={busy} onClick={closePosition} style={{ ...btn("#dc2626"), width: "100%", fontSize: 16 }}>CLOSE POSITION (market)</button>
         </div>
         <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
       </div>
