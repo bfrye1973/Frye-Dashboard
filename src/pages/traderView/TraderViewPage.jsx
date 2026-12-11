@@ -382,7 +382,7 @@ export function TraderViewView({ data, err = null, loading = false, refreshing =
               <div className="tv-eyebrow">{p.sourceEngine}</div>
               <div className="tv-pipe-name">{PIPE_NAMES[p.key] || humanize(p.key)}</div>
             </div>
-            <TraderStatusChip status={normStatus(p.status)} />
+            <TraderStatusChip status={normStatus(p.status)}>{p.chipText || null}</TraderStatusChip>
           </li>
         ))}
       </ol>

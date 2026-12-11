@@ -194,7 +194,7 @@ export function TraderCard({ title, question, section, forceOpen, children, deta
           <div className="tv-eyebrow">{title}</div>
           <div className="tv-card-question">{question}</div>
         </div>
-        <TraderStatusChip status={status} />
+        <TraderStatusChip status={status}>{section?.chipText || null}</TraderStatusChip>
       </header>
 
       {unavailable ? (
