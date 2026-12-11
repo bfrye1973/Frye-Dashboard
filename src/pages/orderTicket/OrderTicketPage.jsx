@@ -78,7 +78,10 @@ export default function OrderTicketPage() {
     const waiting = wo.filter((o) => !o.parentOrderId && !isStopO(o)).reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0);
     const open = pos.reduce((n, x) => n + Math.abs(Number(x.quantity) || 0), 0);
     const stopSide = pSide === "LONG" ? "SELL" : "BUY";
-    const covered = p ? wo.filter((o) => isStopO(o) && String(o.side).toUpperCase() === stopSide).reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0) : 0;
+    const ids = new Set(wo.map((o) => String(o.orderId)));
+    // A stop protects the position only if it isn't the stop of an entry still waiting to fill.
+    const covered = p ? wo.filter((o) => isStopO(o) && String(o.side).toUpperCase() === stopSide && (!o.parentOrderId || !ids.has(String(o.parentOrderId))))
+      .reduce((n, o) => n + Math.abs(Number(o.quantity) || 0), 0) : 0;
     return { p, pSide, open, waiting, covered, unprotected: p ? Math.max(0, open - covered) : 0 };
   }, [status]);
 
@@ -110,7 +113,9 @@ export default function OrderTicketPage() {
     setBusy(true); setMsg(null);
     const out = await call("/order", { method: "POST", body: JSON.stringify({ account, contract: contract.trim().toUpperCase(), side, quantity: Number(quantity), entryType, limitPrice: entryType === "LIMIT" ? Number(limitPrice) : null, stopPrice: Number(stopPrice), targetPrice: targetPrice === "" ? null : Number(targetPrice) }) });
     setBusy(false); setConfirming(false); setAddAnyway(false);
-    setMsg(out?.ok ? { ok: true, text: `Sent: ${out.summary}` } : { ok: false, text: `Refused: ${out?.error || "unknown error"}` });
+    setMsg(out?.ok ? { ok: true, text: `Sent: ${out.summary}` }
+      : out?.error === "UNCLEAR_MAY_HAVE_BEEN_SENT_CHECK_BEFORE_RESENDING" ? { ok: false, text: "No clear answer from Ironbeam — the order MAY have been sent. Check the orders below before sending again." }
+      : { ok: false, text: `Refused: ${out?.error || "unknown error"}` });
     refresh();
   }
   async function moveStop() {
@@ -129,7 +134,11 @@ export default function OrderTicketPage() {
     setBusy(false);
     setMsg(out?.ok
       ? { ok: true, text: out.closed?.length ? `Closed: ${out.closed.map((c) => `${c.side} ${c.quantity} ${c.symbol}`).join(", ")}` : "No open position to close (orders cancelled)." }
-      : { ok: false, text: out?.error === "CLOSE_FAILED_POSITION_OPEN_NO_STOP" ? "CLOSE FAILED — your position is OPEN with NO STOP. Use Protect position now or check Ironbeam." : `Close FAILED: ${out?.error || "see Ironbeam"} (nothing was changed)` });
+      : { ok: false, text: String(out?.error || "").startsWith("CLOSE_FAILED")
+          ? "CLOSE FAILED — your position may be OPEN with NO STOP. Use Protect position now or check Ironbeam."
+          : String(out?.error || "").includes("NOTHING_CHANGED")
+            ? `Close not done: ${out.error} (nothing was changed — your stops are still there).`
+            : `Close not done: ${out?.error || "unknown"}. Check your orders below before trying again.` });
     refresh();
   }
   async function protect() {
@@ -145,7 +154,7 @@ export default function OrderTicketPage() {
     const extra = g.entry ? "" : "\n\nWARNING: this is the stop/target of an OPEN position. Cancelling leaves the position with NO stop.";
     if (!window.confirm(`Cancel this order in ${account}?\n\n${g.text}${extra}`)) return;
     setBusy(true); setMsg(null);
-    const out = await call("/cancel-order", { method: "POST", body: JSON.stringify({ account, orderId: g.id }) });
+    const out = await call("/cancel-order", { method: "POST", body: JSON.stringify({ account, orderId: g.id, confirmNoStop: !g.entry }) });
     setBusy(false);
     setMsg(out?.ok ? { ok: true, text: `Cancelled: ${g.text}` } : { ok: false, text: `Cancel failed: ${out?.error || "see results"}` });
     refresh();
@@ -318,11 +327,17 @@ function QuoteLine({ status, contract }) {
 function groupOrders(orders) {
   const byId = new Map();
   for (const o of orders || []) {
+    // A STOP with no parent (e.g. from Protect position) belongs to the position, not an entry.
+    const t0 = String(o.type || "").toUpperCase();
+    if (!o.parentOrderId && (t0 === "STOP" || t0 === "3")) {
+      byId.set(String(o.orderId), { id: String(o.orderId), entry: null, stops: [o], targets: [] });
+      continue;
+    }
     const id = String(o.parentOrderId || o.orderId);
     if (!byId.has(id)) byId.set(id, { id, entry: null, stops: [], targets: [] });
     const g = byId.get(id);
     const t = String(o.type || "").toUpperCase();
-    if (String(o.orderId) === id) g.entry = o;
+    if (String(o.orderId) === id && !(t === "STOP" || t === "3")) g.entry = o;
     else if (t === "STOP" || t === "3") g.stops.push(o);
     else g.targets.push(o);
   }
@@ -333,7 +348,7 @@ function groupOrders(orders) {
     const e = g.entry;
     const text = e
       ? `${e.side} ${e.quantity} ${String(e.symbol || "").replace("XCME:", "")} ${String(e.type).toUpperCase()}${e.limitPrice ? ` @ ${e.limitPrice}` : ""}${e.stopPrice && String(e.type).toUpperCase() === "STOP" ? ` stop ${e.stopPrice}` : ""}${tail}`
-      : `Protecting position${tail}`;
+      : `Position stop${tail.replace(" · NO STOP", "")}`;
     return { ...g, text };
   });
 }
