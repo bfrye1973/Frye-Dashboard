@@ -401,9 +401,18 @@ function PnlBar({ status }) {
   const cell = { background: "#060b16", border: "1px solid #1f2a44", borderRadius: 8, padding: "6px 10px" };
   const k = { fontSize: 11, color: "#8aa0c8", display: "block" };
   const r = rows[0];
+  // More than one position (e.g. two contract months): list each one instead of mixing them.
+  if (rows.length > 1) {
+    return (
+      <div style={{ ...cell, marginBottom: 12 }}>
+        {rows.map((x, i) => <div key={i}>{x.side || "?"} {x.quantity} {String(x.symbol).replace("XCME:", "")} @ {x.avgPrice ?? "?"} · last {x.last ?? "—"} · <b style={{ color: color(x.openPnlUsd) }}>{money(x.openPnlUsd)}</b></div>)}
+        <div style={{ marginTop: 6 }}>Total open: <b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
+      </div>
+    );
+  }
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 12 }}>
-      <div style={cell}><span style={k}>Position</span><b>{r ? `${r.side === "SHORT" ? "−" : "+"}${rows.reduce((n, x) => n + x.quantity, 0)} ${r.side}` : "Flat"}</b></div>
+      <div style={cell}><span style={k}>Position</span><b>{r ? (r.side ? `${r.side === "SHORT" ? "−" : "+"}${r.quantity} ${r.side}` : `${r.quantity} (side ?)`) : "Flat"}</b></div>
       <div style={cell}><span style={k}>Avg price</span><b>{r?.avgPrice != null ? r.avgPrice.toFixed(2) : "N/A"}</b></div>
       <div style={cell}><span style={k}>Last</span><b>{r?.last != null ? r.last.toFixed(2) : "—"}</b>{r?.pointsEach != null && <span style={{ color: color(r.pointsEach), fontSize: 12 }}> ({r.pointsEach >= 0 ? "+" : ""}{r.pointsEach.toFixed(2)} pts)</span>}</div>
       <div style={cell}><span style={k}>P/L open</span><b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
