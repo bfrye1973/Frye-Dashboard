@@ -53,10 +53,15 @@ export default function OrderTicketPage() {
     return data;
   }, [key]);
 
+  // Price check: only ask for a quote once the contract looks complete (e.g. MESZ26),
+  // so typing does not fire a request per keystroke.
+  const quoteContract = /^MES[FGHJKMNQUVXZ]\d{2}$/i.test(contract.trim()) ? contract.trim().toUpperCase() : "";
+
   const refresh = useCallback(async () => {
     if (!key) return;
-    setStatus(await call(`/status?account=${account}`));
-  }, [key, account, call]);
+    const c = quoteContract ? `&contract=${encodeURIComponent(quoteContract)}` : "";
+    setStatus(await call(`/status?account=${account}${c}`));
+  }, [key, account, call, quoteContract]);
 
   useEffect(() => { refresh(); const t = setInterval(refresh, 15000); return () => clearInterval(t); }, [refresh]);
 
@@ -146,7 +151,11 @@ export default function OrderTicketPage() {
         {status && status.ok && !status.ticketEnabled && <div style={{ color: "#fca5a5", marginBottom: 8 }}>Ticket switch is OFF (OWNER_ORDER_TICKET_ENABLED).</div>}
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <div><span style={label}>Contract</span><input style={input} value={contract} onChange={(e) => setContract(e.target.value)} /></div>
+          <div>
+            <span style={label}>Contract</span>
+            <input style={input} value={contract} onChange={(e) => setContract(e.target.value)} />
+            <QuoteLine status={status} contract={quoteContract} />
+          </div>
           <div><span style={label}>Size (max {maxQty})</span><input style={input} type="number" min={1} max={maxQty} value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
           <div>
             <span style={label}>Side</span>
@@ -208,6 +217,26 @@ export default function OrderTicketPage() {
         </div>
         <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
       </div>
+    </div>
+  );
+}
+
+// Live price of the contract on the ticket, from Ironbeam, so the owner can check he is
+// linked to the right future before sending.
+function QuoteLine({ status, contract }) {
+  const box = { fontSize: 13, marginTop: 6 };
+  if (!contract) return <div style={{ ...box, color: "#94a3b8" }}>Type a full contract (e.g. MESZ26) to see its price.</div>;
+  const q = status?.quote;
+  if (!status?.ok || !q || q.contract !== contract) return <div style={{ ...box, color: "#94a3b8" }}>Getting {contract} price…</div>;
+  if (!q.ok) {
+    const why = q.error === "NO_QUOTE_YET" ? "no price yet (wait 15 s; if it stays empty, check the contract)" : q.error;
+    return <div style={{ ...box, color: "#fbbf24" }}>{q.symbol || contract}: {why}</div>;
+  }
+  const f = (v) => (v == null ? "—" : Number(v).toFixed(2));
+  return (
+    <div style={{ ...box, color: "#86efac" }}>
+      <b>{q.symbol}</b> last <b>{f(q.last)}</b> · bid {f(q.bid)} / ask {f(q.ask)}
+      {q.high != null && q.low != null ? <span style={{ color: "#94a3b8" }}> · day {f(q.low)}–{f(q.high)}</span> : null}
     </div>
   );
 }
