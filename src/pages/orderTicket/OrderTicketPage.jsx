@@ -272,6 +272,7 @@ export default function OrderTicketPage() {
         <h3 style={{ marginTop: 0 }}>Open in {account}</h3>
         {status?.ok ? (
           <>
+            <PnlBar status={status} />
             <div style={{ marginBottom: 8 }}>
               Position: {status.positions.length ? status.positions.map((p) => `${p.side} ${p.quantity} ${p.symbol} @ ${fmt(p.price)}`).join(" · ") : "none"}
             </div>
@@ -386,6 +387,26 @@ function RowEdit({ label, order, current, busy, onMove }) {
         style={{ width: 92, padding: "6px 8px", background: "#060b16", color: "#e8eefc", border: "1px solid #1f2a44", borderRadius: 6 }} />
       <button disabled={busy || v === ""} onClick={async () => { await onMove(order, label, v); setV(""); }}
         style={{ padding: "6px 10px", background: "#2563eb", color: "#fff", border: 0, borderRadius: 6, fontWeight: 700, cursor: "pointer", opacity: busy || v === "" ? 0.5 : 1 }}>Move</button>
+    </div>
+  );
+}
+
+// Profit / loss on open contracts (owner Dec 11), like the broker's top bar. Updates with the
+// 15 s refresh. MES = $5 per point per contract. Before fees.
+function PnlBar({ status }) {
+  const rows = status.pnl || [];
+  const tot = status.totalOpenPnlUsd;
+  const money = (v) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}$${Math.abs(v).toFixed(2)}`);
+  const color = (v) => (v == null ? "#94a3b8" : v > 0 ? "#22c55e" : v < 0 ? "#ef4444" : "#e8eefc");
+  const cell = { background: "#060b16", border: "1px solid #1f2a44", borderRadius: 8, padding: "6px 10px" };
+  const k = { fontSize: 11, color: "#8aa0c8", display: "block" };
+  const r = rows[0];
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 12 }}>
+      <div style={cell}><span style={k}>Position</span><b>{r ? `${r.side === "SHORT" ? "−" : "+"}${rows.reduce((n, x) => n + x.quantity, 0)} ${r.side}` : "Flat"}</b></div>
+      <div style={cell}><span style={k}>Avg price</span><b>{r?.avgPrice != null ? r.avgPrice.toFixed(2) : "N/A"}</b></div>
+      <div style={cell}><span style={k}>Last</span><b>{r?.last != null ? r.last.toFixed(2) : "—"}</b>{r?.pointsEach != null && <span style={{ color: color(r.pointsEach), fontSize: 12 }}> ({r.pointsEach >= 0 ? "+" : ""}{r.pointsEach.toFixed(2)} pts)</span>}</div>
+      <div style={cell}><span style={k}>P/L open</span><b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
     </div>
   );
 }
