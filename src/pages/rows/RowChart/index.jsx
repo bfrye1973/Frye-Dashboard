@@ -63,6 +63,7 @@ import Engine23BehaviorCard from "./overlays/Engine23BehaviorCard";
 import Engine26ImbalanceWatchCard from "./overlays/Engine26ImbalanceWatchCard";
 import TraderViewChartPanel from "./overlays/TraderViewChartPanel";
 import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
+import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
 import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
@@ -1113,6 +1114,7 @@ export default function RowChart({
 
     engine25CompositeOverlay: false,
     engine25Timeline: false,
+    esMasterLine: false,
     engine29CrossMarketPanel: false,
     traderViewPanel: true,
 
@@ -2792,6 +2794,7 @@ export default function RowChart({
 
       engine25CompositeOverlay: false,
       engine25Timeline: false,
+      esMasterLine: false,
       engine29CrossMarketPanel: false,
       traderViewPanel: true,
 
@@ -2845,6 +2848,7 @@ export default function RowChart({
     engine26TradeGeometryTool: state.engine26TradeGeometryTool,
 
     engine25CompositeOverlay: state.engine25CompositeOverlay,
+    esMasterLine: state.esMasterLine,
     engine25Timeline: state.engine25Timeline,
     engine29CrossMarketPanel: state.engine29CrossMarketPanel,
     traderViewPanel: state.traderViewPanel,
@@ -3218,6 +3222,14 @@ export default function RowChart({
             visible={showAdvancedPanels && state.engine17Badges && state.engine17Overlay}
             showConfidenceStack={showDebug || state.engine17DebugPanel}
             showReplaySyncedState={false}
+          />
+
+          <EsMasterLineOverlay
+            visible={state.esMasterLine && normalizeSymbol(state.symbol) === "ES"}
+            symbol={state.symbol}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
           />
 
           <Engine25CompositeOverlay
