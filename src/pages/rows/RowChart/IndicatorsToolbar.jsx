@@ -239,6 +239,7 @@ export default function IndicatorsToolbar({
 
   engine25CompositeOverlay = true,
   engine25Timeline = false,
+  esMasterLine = false,
 
   engine29CrossMarketPanel = false,
   traderViewPanel = true,
@@ -716,6 +717,23 @@ export default function IndicatorsToolbar({
                     }
                   />{" "}
                   Trade Geometry Tool
+                </label>
+              </div>
+
+              {divider}
+
+              <div style={{ color: "#9ca3af", fontSize: 12, margin: "6px 0 8px" }}>
+                ES Master
+              </div>
+
+              <div style={{ display: "grid", gap: 6 }}>
+                <label title="20 EMA over the candles, colored by ES Master: red under 50, yellow 50–62, green 62+. Since Nov 23 2026. Display only.">
+                  <input
+                    type="checkbox"
+                    checked={!!esMasterLine}
+                    onChange={(e) => onChange?.({ esMasterLine: e.target.checked })}
+                  />{" "}
+                  ES Master line (red / yellow / green)
                 </label>
               </div>
 
