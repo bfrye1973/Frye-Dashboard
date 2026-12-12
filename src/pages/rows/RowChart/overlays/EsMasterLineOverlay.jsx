@@ -17,6 +17,7 @@ const HISTORY_ROUTE = `${API_ROOT}/api/v1/futures/es-master-history`;
 
 export default function EsMasterLineOverlay({ visible = false, symbol = "ES", chart = null, chartReady = false, bars = [] }) {
   const [rows, setRows] = useState([]);
+  const [fromIso, setFromIso] = useState(null);
   const [error, setError] = useState(null);
   const isES = String(symbol || "").toUpperCase() === "ES";
 
@@ -28,7 +29,7 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
         const res = await fetch(HISTORY_ROUTE, { cache: "no-store" });
         const json = await res.json();
         if (!res.ok || json?.ok === false) throw new Error(json?.error || `HTTP ${res.status}`);
-        if (!cancelled) { setRows(Array.isArray(json.rows) ? json.rows : []); setError(null); }
+        if (!cancelled) { setRows(Array.isArray(json.rows) ? json.rows : []); setFromIso(json.from || null); setError(null); }
       } catch (err) {
         if (!cancelled) setError(err?.message || String(err));
       }
@@ -79,7 +80,7 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
         {Number.isFinite(lastScore) ? lastScore.toFixed(1) : "—"}
       </span>
       <span style={{ color: "#94a3b8" }}>
-        {error ? "history unavailable" : `${ES_MASTER_LINE_PERIOD} EMA · since Nov 23`}
+        {error ? "history unavailable" : `${ES_MASTER_LINE_PERIOD} EMA · since ${fromIso ? new Date(fromIso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : "—"}`}
       </span>
     </div>
   );
