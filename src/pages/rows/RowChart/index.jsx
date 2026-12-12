@@ -2640,7 +2640,8 @@ export default function RowChart({
       l.applyOptions({ visible: true });
     }
 
-    if (state.ema20) {
+    // The ES Master line is a 20 EMA colored by ES Master; when it is on, the plain EMA 20 would cover it.
+    if (state.ema20 && !state.esMasterLine) {
       const l = ensureLine(ema20Ref, "#3b82f6");
       l.setData(calcEMA(bars, 20));
       l.applyOptions({ visible: true });
@@ -2657,7 +2658,7 @@ export default function RowChart({
       l.setData(calcEMA(bars, 200));
       l.applyOptions({ visible: true });
     }
-  }, [bars, state.showEma, state.ema10, state.ema20, state.ema50, state.ema200]);
+  }, [bars, state.showEma, state.ema10, state.ema20, state.ema50, state.ema200, state.esMasterLine]);
 
   /* ---------------------------- Controls ----------------------------- */
 

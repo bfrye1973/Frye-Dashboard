@@ -46,7 +46,7 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
     try {
       series = chart.addLineSeries({
         priceScaleId: "right",
-        lineWidth: 3,
+        lineWidth: 4,
         priceLineVisible: false,
         lastValueVisible: false,
         crosshairMarkerVisible: true,
