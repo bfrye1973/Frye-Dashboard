@@ -1,7 +1,7 @@
 // Engine 2F: read-only, owner-authorized ES Fibonacci display adapter.
 // No Fibonacci math, model selection heuristics, or trading authority.
 // The backend authorized selection owns current model identity and price updates.
-const DEGREES = ["primary", "intermediate", "minor", "minute", "micro", "submicro"];
+const DEGREES = ["primary", "intermediate", "minor", "minute", "subminute", "micro", "submicro"];
 
 // W5 UP (owner 12/02): W5 targets, W3-high minimum (truncation line) and cap lines use their own colors.
 // Owner 12/03: W5 inner retrace lines (inner 2 / inner 4 levels, inner-3 targets, inner-4 hard limit).
