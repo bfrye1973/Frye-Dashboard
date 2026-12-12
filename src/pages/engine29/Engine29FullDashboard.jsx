@@ -16,6 +16,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { selectEngine29MoveV2View } from "./engine29MoveV2ViewModel";
+import LiveV2ShadowCard from "./LiveV2ShadowCard";
 
 const API_BASE =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -1327,6 +1328,8 @@ export default function Engine29FullDashboard({ homeCompact = false }) {
 
             <LiveMonitorCard data={d} display={display} moveView={moveView} />
 
+            <LiveV2ShadowCard data={d} />
+
             <div
               style={{
                 display: "grid",
@@ -1401,6 +1404,8 @@ export default function Engine29FullDashboard({ homeCompact = false }) {
             </div>
 
             <LiveMonitorCard data={d} display={display} moveView={moveView} />
+
+            <LiveV2ShadowCard data={d} />
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(300px, 1fr))", gap: 12 }}>
               <LiquidityCard liquidity={marketCharacter?.liquidity || trapDetection?.liquidity} />
