@@ -1,5 +1,5 @@
-name: Engine 29 new cards preview (frontend)
-# #320: preview page /engine29-preview. Synthetic data only.
+name: Engine 29 new cards (frontend)
+# Engine 29 new cards (live /engine29-full + home panel, /engine29-preview compare, /engine29-old rollback). Synthetic data only.
 on:
   pull_request:
     paths:

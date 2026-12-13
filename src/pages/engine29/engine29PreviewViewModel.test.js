@@ -1,5 +1,5 @@
 import {
-  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, contractMonth, levelName, DATA_STALE_AFTER_MS,
+  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS,
 } from "./engine29PreviewViewModel";
 
 // Synthetic fixtures copying only the SHAPE of the live vnext cards. No market data.
@@ -265,12 +265,37 @@ test("foundations strip and page-level stale label", () => {
   expect(old.dataStaleText).toMatch(/^Data stale — last update/);
 });
 
+test("header: data time in Arizona and contract; warns only for a stale / missing new card", () => {
+  const v = selectEngine29PreviewView({ ...full, dataQuality: { esResolvedSymbol: "ESH7" } }, { now: NOW });
+  expect(v.header.text).toBe("Data 12/14/2026, 9:38 AM AZ · ES ESH7");
+  expect(v.header.problems).toEqual([]);
+  expect(fmtHeaderTime("2026-12-13T23:39:00.000Z")).toBe("12/13/2026, 4:39 PM AZ");
+
+  // contract falls back to the ES 5m foundation
+  expect(selectEngine29PreviewView(full, { now: NOW }).header.text).toBe("Data 12/14/2026, 9:38 AM AZ · ES ESH7");
+
+  const staleSq = build({ activeMove, oneHour, liveTenMinute, squeeze: { ...squeezeAtRisk, stale: true }, levelsTraps });
+  expect(selectEngine29PreviewView(staleSq, { now: NOW }).header.problems).toEqual(["Squeeze: data stale"]);
+
+  const missing = build({ activeMove, oneHour: { available: false, unavailableReason: "H1_NO_FINISHED_BARS" }, liveTenMinute, squeeze: squeezeAtRisk, levelsTraps });
+  expect(selectEngine29PreviewView(missing, { now: NOW }).header.problems).toEqual(["1H Bigger Picture: not available"]);
+
+  const old = selectEngine29PreviewView(full, { now: Date.parse(full.timestamp) + DATA_STALE_AFTER_MS + 1 });
+  expect(old.header.problems[0]).toMatch(/^Data stale — last update/);
+
+  expect(selectEngine29PreviewView({ timestamp: full.timestamp, marketCharacter: {} }, { now: NOW }).header.problems)
+    .toEqual(["New cards: no data yet"]);
+  expect(selectEngine29PreviewView(null, { now: NOW }).header).toEqual({ text: null, problems: [] });
+});
+
 test("wording rules: no trade words or internal labels anywhere on the page", () => {
   const variants = [
     full,
     build({ squeeze: { ...squeezeAtRisk, state: "ACTIVE", current: { ...squeezeAtRisk.current, state: "ACTIVE", atRisk: null } } }),
     build({ activeMove: { ...activeMove, state: "UP", move: { ...activeMove.move, direction: "UP" } } }),
     { marketCharacter: {} },
+    { ...full, dataQuality: { esResolvedSymbol: "ESH7" }, timestamp: "2026-12-14T15:00:00.000Z" },
+    build({ activeMove: { ...activeMove, stale: true }, oneHour: { available: false, unavailableReason: "H1_NO_FINISHED_BARS" } }),
   ];
   const strings = [];
   const walk = (x) => {

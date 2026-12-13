@@ -89,7 +89,7 @@ function card(key, title, fields) {
 }
 
 function noData(key, title, sentence) {
-  return card(key, title, { headline: "NO DATA YET", sentence, tone: "muted" });
+  return card(key, title, { headline: "NO DATA YET", sentence, tone: "muted", unavailable: true });
 }
 
 function staleText(c, what, sinceIso, now) {
@@ -480,6 +480,44 @@ export function foundationsView(f, now) {
   return out;
 }
 
+// ---------- page header ----------
+
+// "12/13/2026, 4:39 PM AZ"
+export function fmtHeaderTime(iso) {
+  const ms = toMs(iso);
+  if (!Number.isFinite(ms)) return null;
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: AZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "2-digit",
+  });
+  return `${f.format(new Date(ms))} AZ`;
+}
+
+// Header line and plain-word problems. The header only warns when the page data
+// is old or a new card is actually stale / not available, and names which one.
+export function headerView(data, cardViews, { dataStale, now }) {
+  const vnext = data?.marketCharacter?.vnext || null;
+  const contract =
+    data?.dataQuality?.esResolvedSymbol ||
+    data?.esResolvedSymbol ||
+    vnext?.foundations?.es5m?.contract ||
+    null;
+  const dataTime = fmtHeaderTime(data?.timestamp);
+  const problems = [];
+  if (dataStale) problems.push(`Data stale — last update ${fmtTime(data.timestamp, now)}`);
+  if (data && !vnext?.cards) {
+    problems.push("New cards: no data yet");
+  } else if (data) {
+    for (const c of cardViews) {
+      if (c.unavailable) problems.push(`${c.title}: not available`);
+      else if (c.stale) problems.push(`${c.title}: data stale`);
+    }
+  }
+  return {
+    text: [dataTime ? `Data ${dataTime}` : null, contract ? `ES ${contract}` : null].filter(Boolean).join(" · ") || null,
+    problems,
+  };
+}
+
 // ---------- page ----------
 
 export function selectEngine29PreviewView(data, { now = Date.now() } = {}) {
@@ -489,20 +527,23 @@ export function selectEngine29PreviewView(data, { now = Date.now() } = {}) {
   const ageMs = Number.isFinite(ts) ? Number(now) - ts : null;
   const dataStale = ageMs !== null && ageMs > DATA_STALE_AFTER_MS;
 
+  const cardViews = [
+    activeMoveCard(cards?.activeMove, now),
+    oneHourCard(cards?.oneHour, now),
+    liveTenMinuteCard(cards?.liveTenMinute, now),
+    squeezeCard(cards?.squeeze, now),
+    levelsTrapsCard(cards?.levelsTraps, now),
+  ];
+
   return {
+    header: headerView(data, cardViews, { dataStale, now }),
     available: Boolean(cards),
     reason: cards ? null : "No data yet — waiting for the first build with the new cards (runs while ES is trading).",
     updated: Number.isFinite(ts) ? fmtTime(data.timestamp, now) : null,
     dataStale,
     dataStaleText: dataStale ? `Data stale — last update ${fmtTime(data.timestamp, now)}` : null,
     foundations: foundationsView(vnext?.foundations, now),
-    cards: [
-      activeMoveCard(cards?.activeMove, now),
-      oneHourCard(cards?.oneHour, now),
-      liveTenMinuteCard(cards?.liveTenMinute, now),
-      squeezeCard(cards?.squeeze, now),
-      levelsTrapsCard(cards?.levelsTraps, now),
-    ],
+    cards: cardViews,
   };
 }
 

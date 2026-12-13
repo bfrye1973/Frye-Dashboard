@@ -1,4 +1,4 @@
-// #320 Engine 29 new cards preview page — synthetic data only.
+// Engine 29 new vs old cards compare page — synthetic data only.
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Engine29PreviewPage, { NewCard } from "./Engine29PreviewPage";
@@ -29,10 +29,10 @@ test("a new card renders headline, sentence, warning, stale label and notes", ()
   expect(html).toContain("Recent events");
 });
 
-test("the page renders the new side and today's cards side before data arrives", () => {
+test("the compare page renders the new side and the old side before data arrives", () => {
   const html = renderToStaticMarkup(<Engine29PreviewPage />);
-  expect(html).toContain("ENGINE 29 — NEW CARDS PREVIEW");
-  expect(html).toContain("NEW CARDS");
-  expect(html).toContain("TODAY&#x27;S CARDS (UNCHANGED)");
+  expect(html).toContain("ENGINE 29 — NEW VS OLD CARDS");
+  expect(html).toContain("NEW CARDS (LIVE)");
+  expect(html).toContain("OLD CARDS");
   expect(html).toContain("Loading");
 });
