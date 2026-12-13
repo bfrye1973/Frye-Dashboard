@@ -40,6 +40,10 @@ const Engine25CreditStressDetail = React.lazy(() =>
 const Engine25MarketXrayPreview = React.lazy(() =>
   import("./pages/engine25/Engine25MarketXrayPreview")
 );
+// #837 preview only (Index Sector Cards v2). The live panel is not changed.
+const SectorParticipationV2Preview = React.lazy(() =>
+  import("./pages/engine25/SectorParticipationV2Preview")
+);
 
 const Engine25EodStructureDetail = React.lazy(() =>
   import("./pages/engine25/Engine25EodStructureDetail")
@@ -343,6 +347,15 @@ export default function App() {
               element={
                 <RedlineAppShell>
                   <Engine25MarketXrayPreview />
+                </RedlineAppShell>
+              }
+            />
+
+            <Route
+              path="/engine25-cards-v2-preview"
+              element={
+                <RedlineAppShell>
+                  <SectorParticipationV2Preview />
                 </RedlineAppShell>
               }
             />
