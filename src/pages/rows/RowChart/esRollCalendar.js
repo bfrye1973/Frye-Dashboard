@@ -1,0 +1,54 @@
+// ES contract roll calendar for the chart (Engine 11, Dec 13 2026).
+// Same rule as the backend history builder (services/core/logic/engine11/historyV2/contracts.js):
+// a contract stops being the selected one at Sunday 17:00 America/Chicago before the Monday
+// that is 4 days before its third Friday. Display only: no trading authority.
+
+const MONTHS = { H: 3, M: 6, U: 9, Z: 12 };
+const LETTERS = ["H", "M", "U", "Z"];
+const DAY = 86400000;
+
+function thirdFridayUtc(year, month) {
+  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  return Date.UTC(year, month - 1, 1 + ((5 - first + 7) % 7) + 14);
+}
+
+// Sunday 17:00 America/Chicago before the roll Monday, as UTC ms.
+function switchUtcMs(year, month) {
+  const monday = thirdFridayUtc(year, month) - 4 * DAY;
+  const target = monday - DAY + 17 * 3600000; // Sunday 17:00 written as if UTC
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date(target)).filter((x) => x.type !== "literal").map((x) => [x.type, x.value]));
+  const shown = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return target + (target - shown);
+}
+
+// "ESZ2026" -> { full, code: "ESZ6", next: "ESH2027", nextCode: "ESH7", switchOutMs }
+export function esRollInfo(full) {
+  const m = /^ES([HMUZ])(\d{4})$/.exec(String(full || ""));
+  if (!m) return null;
+  const letter = m[1], year = Number(m[2]);
+  const i = LETTERS.indexOf(letter);
+  const next = i === 3 ? `ESH${year + 1}` : `ES${LETTERS[i + 1]}${year}`;
+  const code = (f) => `ES${f[2]}${f.slice(-1)}`;
+  return {
+    full,
+    code: code(full),
+    next,
+    nextCode: code(next),
+    switchOutMs: switchUtcMs(year, MONTHS[letter]),
+  };
+}
+
+// Contract the LIVE feed should be on now, given the history's last contract.
+// Before the switch: the history contract. At/after it: the next contract,
+// and only bars at or after the switch may follow the history.
+export function expectedLiveContract(historyFull, nowMs = Date.now()) {
+  const info = esRollInfo(historyFull);
+  if (!info) return { code: "", rolled: false, switchSec: null };
+  if (nowMs >= info.switchOutMs) {
+    return { code: info.nextCode, rolled: true, from: info.code, switchSec: Math.floor(info.switchOutMs / 1000) };
+  }
+  return { code: info.code, rolled: false, switchSec: null };
+}

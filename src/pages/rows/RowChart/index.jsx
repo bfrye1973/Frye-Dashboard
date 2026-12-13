@@ -76,6 +76,7 @@ import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentat
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
 import { createEngine22RevisionHistoryReader, fetchOwnerWaveHistoryPage, engine22HistoryAvailableFromSnapshot } from "./engine22RevisionHistoryReader";
+import { expectedLiveContract } from "./esRollCalendar";
 
 /* ------------------------------ Config ------------------------------ */
 
@@ -1399,6 +1400,21 @@ export default function RowChart({
     const bucketSeconds = TF_SEC[state.timeframe];
     const bufferedOneMinute = new Map(); // bounded while the first page is loading
     let expectedContract = "";
+    // Contract roll (Engine 11, Dec 13 2026): the history ends on its last
+    // contract. After that contract's switch time the LIVE feed is expected on
+    // the next contract, and only bars at/after the switch follow the history.
+    let historyContractFull = "";
+    let rollSwitchSec = null;
+    const refreshExpectedContract = () => {
+      if (!historyContractFull) return;
+      const exp = expectedLiveContract(historyContractFull, Date.now());
+      expectedContract = exp.code;
+      rollSwitchSec = exp.switchSec;
+    };
+    const liveBarAllowed = (b) => b.sourceContract === expectedContract &&
+      (rollSwitchSec == null || Number(b.time) >= rollSwitchSec);
+    const afterRoll = (bars) => rollSwitchSec == null
+      ? bars : bars.filter((b) => Number(b.time) >= rollSwitchSec);
     let streamContract = "";
     let recentCatchupDone = false;
     let recentContractMismatch = false;
@@ -1451,6 +1467,7 @@ export default function RowChart({
     );
     const updateContractStatus = () => {
       if (!active) return;
+      refreshExpectedContract();
       liveContractHoldRef.current = !streamMatchesHistory();
       if (window.__ENGINE11B_TEST__) {
         window.__ENGINE11B_TEST__.events.push({
@@ -1490,12 +1507,13 @@ export default function RowChart({
           setHistoryStatus("CURRENT CANDLES ON HOLD · FUTURES CONTRACT MISMATCH");
           return;
         }
-        verifiedSessionOpens=[...new Set(latest.bars
+        const latestBars=afterRoll(latest.bars);
+        verifiedSessionOpens=[...new Set(latestBars
           .map(b=>Number(b.time)).filter(Number.isFinite))].sort((a,b)=>a-b);
-        for(const b of latest.bars)verifiedSourceBucketOHLC.set(Number(b.time),b);
-        pager.appendVerifiedRecent(latest.bars,{contractVerified:true});
+        for(const b of latestBars)verifiedSourceBucketOHLC.set(Number(b.time),b);
+        pager.appendVerifiedRecent(latestBars,{contractVerified:true});
         for(const b of [...bufferedOneMinute.values()].sort((a,b)=>a.time-b.time)){
-          if(b.sourceContract===expectedContract)consumeMinute(b);
+          if(liveBarAllowed(b))consumeMinute(b);
         }
       }catch(err){
         if(active)console.warn("[Engine11B] optional 4h boundary refresh",err);
@@ -1507,6 +1525,7 @@ export default function RowChart({
       if (!streamMatchesHistory() || !pager.snapshot().started) return;
       const t = Number(oneMin.time);
       if (!Number.isFinite(t)) return;
+      if (rollSwitchSec != null && t < rollSwitchSec) return;
       const bucket = bucketForMinute(t);
       if(!Number.isFinite(bucket)){
         void refreshSessionBoundary();
@@ -1514,7 +1533,7 @@ export default function RowChart({
       }
       if(bucket <= pager.snapshot().archiveLastTime)return;
       const group = Array.from(bufferedOneMinute.values())
-        .filter(b => b.sourceContract === expectedContract &&
+        .filter(b => liveBarAllowed(b) &&
           bucketForMinute(b.time) === bucket)
         .sort((a, b) => a.time - b.time);
       if (!group.length) return;
@@ -1583,9 +1602,7 @@ export default function RowChart({
         setEngine11RecentFallbackKey(fallbackKey);
         return;
       }
-      const source = pager.snapshot().terminalContract;
-      const match = /^ES([HMUZ])(\d{4})$/.exec(String(source || ""));
-      expectedContract = match ? `ES${match[1]}${match[2].slice(-1)}` : "";
+      historyContractFull = String(pager.snapshot().terminalContract || "");
       updateContractStatus();
       setHistoryStatus("ENGINE11 VERIFIED HISTORY · FETCHING CURRENT CANDLES");
       const initialCount = pager.snapshot().loadedBars;
@@ -1599,7 +1616,7 @@ export default function RowChart({
       // immediately; do not let a slow/failed recent-history HTTP request
       // stall the currently forming candle.
       for (const bar of [...bufferedOneMinute.values()].sort((a,b) => a.time - b.time)) {
-        if (bar.sourceContract === expectedContract) consumeMinute(bar);
+        if (liveBarAllowed(bar)) consumeMinute(bar);
       }
       try {
         // The immutable archive ends on its last publication date. A single
@@ -1618,25 +1635,28 @@ export default function RowChart({
             });
           }
         } else {
+          const recentBars = afterRoll(recent.bars);
           if(["1h","4h","1d"].includes(state.timeframe)){
-            for(const b of recent.bars)verifiedSourceBucketOHLC.set(Number(b.time),b);
+            for(const b of recentBars)verifiedSourceBucketOHLC.set(Number(b.time),b);
           }
           if(["4h","1d"].includes(state.timeframe)){
-            verifiedSessionOpens=[...new Set(recent.bars
+            verifiedSessionOpens=[...new Set(recentBars
               .map(b=>Number(b.time)).filter(Number.isFinite))].sort((a,b)=>a-b);
           }
-          const added = pager.appendVerifiedRecent(recent.bars, {contractVerified:true});
+          const added = pager.appendVerifiedRecent(recentBars, {contractVerified:true});
           if (added > 0 && !userInteractedRef.current) {
             chartRef.current?.timeScale().scrollToRealTime();
           }
           if(["4h","1d"].includes(state.timeframe)){
             for(const b of [...bufferedOneMinute.values()].sort((a,b)=>a.time-b.time)){
-              if(b.sourceContract===expectedContract)consumeMinute(b);
+              if(liveBarAllowed(b))consumeMinute(b);
             }
           }
-          setHistoryStatus(added > 0
+          const rollNote = rollSwitchSec != null
+            ? ` · ROLLED ${historyContractFull.replace(/^ES([HMUZ])\d{3}(\d)$/, "ES$1$2")} → ${expectedContract}` : "";
+          setHistoryStatus((added > 0
             ? "ENGINE11 HISTORY + CURRENT FUTURES · LIVE STREAM"
-            : "ENGINE11 VERIFIED HISTORY · NO NEWER FUTURES CANDLES");
+            : "ENGINE11 VERIFIED HISTORY · NO NEWER FUTURES CANDLES") + rollNote);
           if (window.__ENGINE11B_TEST__) {
             window.__ENGINE11B_TEST__.events.push({
               kind:"recent-catchup",frame:state.timeframe,
@@ -1659,7 +1679,7 @@ export default function RowChart({
           // A racing stream candle may have arrived while the bridge was
           // merging. Its newer timestamp remains authoritative.
           for (const bar of [...bufferedOneMinute.values()].sort((a,b) => a.time - b.time)) {
-            if (bar.sourceContract === expectedContract) consumeMinute(bar);
+            if (liveBarAllowed(bar)) consumeMinute(bar);
           }
         }
       }
