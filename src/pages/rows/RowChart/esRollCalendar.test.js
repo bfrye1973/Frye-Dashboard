@@ -25,3 +25,22 @@ describe("ES roll calendar (chart)", () => {
     expect(expectedLiveContract("NQZ2026", Date.now()).code).toBe("");
   });
 });
+
+describe("roll display adjustment (option A)", () => {
+  const { adjustHistoryPageForRoll } = require("./esRollCalendar");
+  const rowToBar = (r) => ({ time: Date.parse(r.timestampUtc) / 1000 });
+  const mk = (iso, contract, close) => ({ row: { timestampUtc: iso, sourceContract: contract }, bar: { time: Date.parse(iso) / 1000, open: close, high: close, low: close, close } });
+  const a = mk("2026-12-11T21:55:00Z", "ESZ2026", 7082.75);
+  const b = mk("2026-09-10T15:00:00Z", "ESU2026", 6500);
+  const page = { page: { rows: [b.row, a.row] }, bars: [b.bar, a.bar] };
+  test("after the switch: ESZ2026 candles +63.75, older contracts unchanged", () => {
+    const out = adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T23:05:00Z"));
+    expect(out.bars[1].close).toBe(7146.5);
+    expect(out.bars[0].close).toBe(6500);
+    expect(out.rollDisplayAdjustedBars).toBe(1);
+    expect(page.bars[1].close).toBe(7082.75); // input untouched
+  });
+  test("before the switch: nothing changes", () => {
+    expect(adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T22:59:00Z"))).toBe(page);
+  });
+});

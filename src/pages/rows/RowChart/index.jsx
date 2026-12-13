@@ -23,7 +23,7 @@ import IndicatorsToolbar, {SHOW_IRONBEAM_LEVEL2_TEST} from "./IndicatorsToolbar"
 import DashboardSmiPane from "./DashboardSmiPane";
 
 import { getOHLC, subscribeStream, getFuturesRecentOHLCWithIdentity } from "../../../lib/ohlcClient";
-import { fetchEngine11ContinuousUnadjusted2020PlusPage } from "./engine11HistoricalAdapter";
+import { fetchEngine11ContinuousUnadjusted2020PlusPage, engine11RowToLiveBar } from "./engine11HistoricalAdapter";
 import { createEngine115mInfiniteHistoryProof } from "./engine11InfiniteHistory5mProof";
 import { mustPreserveEngine11HistoricalSeries } from "./engine11BackfillGuard";
 import {
@@ -76,7 +76,7 @@ import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentat
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
 import { createEngine22RevisionHistoryReader, fetchOwnerWaveHistoryPage, engine22HistoryAvailableFromSnapshot } from "./engine22RevisionHistoryReader";
-import { expectedLiveContract } from "./esRollCalendar";
+import { expectedLiveContract, adjustHistoryPageForRoll } from "./esRollCalendar";
 
 /* ------------------------------ Config ------------------------------ */
 
@@ -1404,10 +1404,14 @@ export default function RowChart({
     // contract. After that contract's switch time the LIVE feed is expected on
     // the next contract, and only bars at/after the switch follow the history.
     let historyContractFull = "";
+    let recentContractMismatch = false;
     let rollSwitchSec = null;
     const refreshExpectedContract = () => {
       if (!historyContractFull) return;
       const exp = expectedLiveContract(historyContractFull, Date.now());
+      // A mismatch seen against the old contract does not apply once the
+      // switch time passes (Dec 13 2026: servers switched 3 min early).
+      if (exp.code !== expectedContract) recentContractMismatch = false;
       expectedContract = exp.code;
       rollSwitchSec = exp.switchSec;
     };
@@ -1417,7 +1421,6 @@ export default function RowChart({
       ? bars : bars.filter((b) => Number(b.time) >= rollSwitchSec);
     let streamContract = "";
     let recentCatchupDone = false;
-    let recentContractMismatch = false;
     // 4H bars can use session-specific openings, unlike UTC floor.
     let verifiedSessionOpens = [];
     const verifiedSourceBucketOHLC = new Map();
@@ -1431,7 +1434,10 @@ export default function RowChart({
       chart: chartRef.current,
       priceSeries: seriesRef.current,
       volumeSeries: volSeriesRef.current,
-      fetchPage: fetchEngine11ContinuousUnadjusted2020PlusPage,
+      // Option A (owner Dec 13 2026): the just-rolled contract's candles are drawn
+      // on the new contract's prices (+gap) so they line up with zones and the feed.
+      fetchPage: async (args) => adjustHistoryPageForRoll(
+        await fetchEngine11ContinuousUnadjusted2020PlusPage(args), engine11RowToLiveBar),
       ownerKey,
       onWorkingBars: (recent) => {
         barsRef.current = recent;
