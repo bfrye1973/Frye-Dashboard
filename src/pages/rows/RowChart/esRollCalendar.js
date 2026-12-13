@@ -52,3 +52,31 @@ export function expectedLiveContract(historyFull, nowMs = Date.now()) {
   }
   return { code: info.code, rolled: false, switchSec: null };
 }
+
+// Roll gaps (next contract − this contract), measured on the last shared 5m bar
+// before the switch, owner-approved. Display only.
+//   ESZ2026 → ESH2027: +63.75 (Fri Dec 11 2026 21:55Z, ESZ6 7082.75 / ESH7 7146.50; owner Dec 13 2026)
+export const ES_ROLL_GAP_POINTS = Object.freeze({ ESZ2026: 63.75 });
+
+// Option A (owner Dec 13 2026): after a roll, show the just-expired contract's history
+// candles on the new contract's prices (+gap), so they line up with the zones and the
+// bars feed (which serves the new contract for the whole window). Older contracts are
+// unchanged. Saved data is never changed; only the copy drawn on the chart.
+export function adjustHistoryPageForRoll(result, rowToBar, nowMs = Date.now()) {
+  const rows = result?.page?.rows;
+  if (!Array.isArray(rows) || !Array.isArray(result?.bars) || typeof rowToBar !== "function") return result;
+  const gapByTime = new Map();
+  for (const row of rows) {
+    const contract = row?.sourceContract;
+    const gap = ES_ROLL_GAP_POINTS[contract];
+    const info = esRollInfo(contract);
+    if (!info || !Number.isFinite(gap) || nowMs < info.switchOutMs) continue;
+    gapByTime.set(rowToBar(row).time, gap);
+  }
+  if (!gapByTime.size) return result;
+  const bars = result.bars.map((b) => {
+    const g = gapByTime.get(b.time);
+    return g === undefined ? b : { ...b, open: b.open + g, high: b.high + g, low: b.low + g, close: b.close + g };
+  });
+  return { ...result, bars, rollDisplayAdjustedBars: gapByTime.size };
+}
