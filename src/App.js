@@ -52,6 +52,11 @@ const Engine25EodStructureDetail = React.lazy(() =>
 const Engine29FullDashboard = React.lazy(() =>
   import("./pages/engine29/Engine29FullDashboard")
 );
+// #320 preview only (Engine 29 new cards, plain wording). Hidden route, not in
+// the nav. The live Engine 29 page is not changed.
+const Engine29PreviewPage = React.lazy(() =>
+  import("./pages/engine29/Engine29PreviewPage")
+);
 
 /* ------------------------- API base resolution ------------------------- */
 
@@ -368,6 +373,11 @@ export default function App() {
             <Route
               path="/engine29-full"
               element={<Engine29FullDashboard />}
+            />
+
+            <Route
+              path="/engine29-preview"
+              element={<Engine29PreviewPage />}
             />
 
             {/* Normal dashboard routes stay inside UIScaler */}
