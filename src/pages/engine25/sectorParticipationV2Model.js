@@ -238,3 +238,47 @@ export function buildPreviewModel(body) {
     groups,
   };
 }
+
+// ---- Main dashboard fallback (owner Dec 13): while v2 has no live data.
+
+// Reasons that mean "no v2 reading of a session yet / the last one is old": the 10M tab
+// then says when the next regular session starts instead of a technical reason.
+const WAIT_FOR_SESSION_REASONS = new Set(["V2_FETCH_FAILED", "V2_STALE"]);
+
+export function isWaitForSessionReason(reason) {
+  return WAIT_FOR_SESSION_REASONS.has(String(reason || ""));
+}
+
+const WALL_FMT = (timeZone) =>
+  new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
+const ET_WALL = WALL_FMT("America/New_York");
+const AZ_WALL = WALL_FMT("America/Phoenix");
+
+function wallMinutes(fmt, ms) {
+  const p = {};
+  for (const { type, value } of fmt.formatToParts(new Date(ms))) p[type] = value;
+  return Number(p.hour) * 60 + Number(p.minute);
+}
+
+/** NYSE 9:30 AM ET open in Arizona time for the given moment: "7:30 AM" (winter) / "6:30 AM" (summer). */
+export function nyseOpenAzText(nowMs = Date.now()) {
+  const diff = (((wallMinutes(ET_WALL, nowMs) - wallMinutes(AZ_WALL, nowMs)) % 1440) + 1440) % 1440;
+  const az = 9 * 60 + 30 - diff;
+  const h = Math.floor(az / 60);
+  const m = az % 60;
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** Text of the 10M tab when v2 is not available. */
+export function tenMinuteFallbackText(reason, nowMs = Date.now()) {
+  if (isWaitForSessionReason(reason)) {
+    return `New 10-minute cards start with the next regular session (${nyseOpenAzText(nowMs)} AZ).`;
+  }
+  return `New 10-minute cards not available: ${reasonText(reason)}`;
+}
+
+/** Small grey note above the old 1H cards. */
+export function oldCardsNote(reason) {
+  const plain = reasonText(reason).replace(/\.$/, "").toLowerCase();
+  return `Old cards — new cards not available yet (${plain})`;
+}
