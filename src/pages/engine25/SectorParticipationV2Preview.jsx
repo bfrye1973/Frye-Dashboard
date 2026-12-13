@@ -12,7 +12,9 @@ import {
   barColor,
   buildPreviewModel,
   canonicalSectorName,
+  oldCardsNote,
   pctLabel,
+  tenMinuteFallbackText,
 } from "./sectorParticipationV2Model";
 
 const API_BASE =
@@ -254,7 +256,7 @@ function GroupLists({ lists }) {
   );
 }
 
-export function V2Bars({ model }) {
+export function V2Bars({ model, embedded = false }) {
   const [hover, setHover] = useState(null);
   const selected = model.sectors.find((s) => s.name === hover) || null;
   return (
@@ -271,7 +273,7 @@ export function V2Bars({ model }) {
         }}
         data-testid="v2-header"
       >
-        <StatusPill color={COLORS.orange}>PREVIEW — new index cards (v2)</StatusPill>
+        <StatusPill color={COLORS.orange}>{embedded ? "New index cards (v2)" : "PREVIEW — new index cards (v2)"}</StatusPill>
         <span>
           Candle <strong style={{ color: COLORS.text }}>{model.candleText}</strong>
         </span>
@@ -286,7 +288,7 @@ export function V2Bars({ model }) {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(11,minmax(58px,1fr))",
+          gridTemplateColumns: "repeat(11,minmax(44px,1fr))",
           gap: 6,
           alignItems: "end",
           overflowX: "auto",
@@ -301,7 +303,7 @@ export function V2Bars({ model }) {
             onMouseLeave={() => setHover(null)}
             onClick={() => setHover(s.name)}
             title={`${s.name}: ${s.label}`}
-            style={{ minWidth: 58, textAlign: "center", cursor: "default" }}
+            style={{ minWidth: 44, textAlign: "center", cursor: "default" }}
           >
             <div
               style={{ color: COLORS.text, fontSize: 8, fontWeight: 900, lineHeight: 1.25, minHeight: 22, marginBottom: 4 }}
@@ -353,10 +355,13 @@ export function V2Bars({ model }) {
 function legacyView(data, tf) {
   const sectorBreadth = data?.sectorBreadth || {};
   const regime = sectorBreadth?.regime4h || {};
+  // 1H = the old tactical1h cards the live panel showed before v2 (fallback only).
+  const tactical = sectorBreadth?.tactical1h || {};
   const eod = data?.participationArtifact?.participation?.sectorParticipation?.eod || {};
+  const src = tf === "1H" ? tactical : regime;
   const cards =
-    tf === "4H"
-      ? Array.isArray(regime?.cards) ? regime.cards : []
+    tf === "4H" || tf === "1H"
+      ? Array.isArray(src?.cards) ? src.cards : []
       : Array.isArray(eod?.cards) ? eod.cards : [];
   if (tf === "EOD") {
     const groups = cards.reduce(
@@ -373,7 +378,7 @@ function legacyView(data, tf) {
     );
     return { cards, groups, available: groups.unclassified.length === 0 && cards.length > 0 };
   }
-  const g = regime?.groups || null;
+  const g = src?.groups || null;
   return {
     cards,
     groups: {
@@ -386,7 +391,7 @@ function legacyView(data, tf) {
   };
 }
 
-export function LegacyBars({ data, tf }) {
+export function LegacyBars({ data, tf, neutralLabel = "NEUTRAL" }) {
   const { cards, groups, available } = legacyView(data, tf);
   if (!cards.length) return <Notice>UNAVAILABLE</Notice>;
   return (
@@ -440,7 +445,7 @@ export function LegacyBars({ data, tf }) {
         <GroupLists
           lists={[
             ["STRONG", groups.strong, COLORS.green],
-            ["NEUTRAL", groups.neutral, COLORS.yellow],
+            [neutralLabel, groups.neutral, COLORS.yellow],
             ["WEAK", groups.weak, COLORS.red],
           ]}
         />
@@ -467,12 +472,130 @@ function v2Body(result) {
   return { ok: false, reason: httpOk ? "V2_INVALID_FILE" : `HTTP_${httpStatus}` };
 }
 
-export default function SectorParticipationV2Preview({ initialTab = "10M" }) {
-  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "10M");
+/**
+ * The panel content under the tabs. Pure (no fetching) so it can be tested.
+ * Embedded (main dashboard): when v2 is not available, 1H falls back to the old
+ * tactical1h cards with a grey note, and 10M says when the new cards start.
+ */
+export function SectorPanelBody({ tab, model, v2Loaded, legacy, legacyError, embedded = false, nowMs }) {
+  const isV2 = Boolean(V2_TF[tab]);
+  if (isV2) {
+    if (!v2Loaded) return <Notice color={COLORS.muted}>Loading…</Notice>;
+    if (model.ok) return <V2Bars model={model} embedded={embedded} />;
+    if (embedded && tab === "1H") {
+      return (
+        <div data-testid="v1-fallback-1h">
+          <div style={{ color: COLORS.muted, fontSize: 10, marginBottom: 8 }} title={model.reason}>
+            {oldCardsNote(model.reason)}
+          </div>
+          {legacy ? (
+            <LegacyBars data={legacy} tf="1H" neutralLabel="MIXED" />
+          ) : (
+            <Notice>{legacyError ? `UNAVAILABLE — ${legacyError}` : "Loading…"}</Notice>
+          )}
+        </div>
+      );
+    }
+    if (embedded && tab === "10M") {
+      return (
+        <div data-testid="v2-unavailable">
+          <Notice color={COLORS.muted}>
+            {tenMinuteFallbackText(model.reason, nowMs)}{" "}
+            <span style={{ fontWeight: 700 }}>({model.reason})</span>
+          </Notice>
+        </div>
+      );
+    }
+    return (
+      <div data-testid="v2-unavailable">
+        <div style={{ marginBottom: 10 }}>
+          <StatusPill color={COLORS.orange}>PREVIEW — new index cards (v2)</StatusPill>
+        </div>
+        <Notice>
+          New {tab} cards not available: {model.reasonText}{" "}
+          <span style={{ color: COLORS.muted, fontWeight: 700 }}>({model.reason})</span>
+        </Notice>
+      </div>
+    );
+  }
+  if (legacy) return <LegacyBars data={legacy} tf={tab} />;
+  return <Notice>{legacyError ? `UNAVAILABLE — ${legacyError}` : "Loading…"}</Notice>;
+}
+
+export function SectorPanelTitle({ tab, setTab, showV2Subtitle }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 12,
+        alignItems: "flex-start",
+        flexWrap: "wrap",
+        marginBottom: 12,
+      }}
+    >
+      <div>
+        <div style={{ color: COLORS.text, fontSize: 18, fontWeight: 1000, lineHeight: 1.05 }}>
+          11-SECTOR <span style={{ color: COLORS.red }}>PARTICIPATION</span>
+        </div>
+        <div style={{ color: COLORS.muted, fontSize: 11, marginTop: 4 }}>
+          {showV2Subtitle
+            ? "Two bars per sector: VOL (buying volume) · H/L (new highs vs lows)"
+            : "Participation across all 11 sectors"}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "inline-flex",
+          gap: 4,
+          padding: 3,
+          border: "1px solid rgba(148,163,184,.20)",
+          borderRadius: 9,
+          background: "rgba(2,6,23,.48)",
+        }}
+      >
+        {TABS.map((tf) => {
+          const active = tab === tf;
+          return (
+            <button
+              key={tf}
+              type="button"
+              data-tab={tf}
+              data-active={active ? "1" : "0"}
+              onClick={() => setTab(tf)}
+              style={{
+                border: active ? "1px solid rgba(248,250,252,.30)" : "1px solid transparent",
+                borderRadius: 7,
+                padding: "6px 11px",
+                background: active ? "rgba(248,250,252,.10)" : "transparent",
+                color: active ? COLORS.text : COLORS.muted,
+                fontSize: 11,
+                fontWeight: 950,
+                cursor: "pointer",
+              }}
+            >
+              {tf}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * embedded: render only the title, tabs and content (for the main dashboard card).
+ * dashboardData: the Engine 25 full-dashboard payload the host page already has; when
+ * given (embedded), this component does not fetch it again.
+ */
+export default function SectorParticipationV2Preview({ initialTab, embedded = false, dashboardData }) {
+  const startTab = initialTab || (embedded ? "1H" : "10M");
+  const [tab, setTab] = useState(TABS.includes(startTab) ? startTab : "10M");
   const [v2, setV2] = useState({ "10M": null, "1H": null });
   const [v2Loaded, setV2Loaded] = useState(false);
-  const [legacy, setLegacy] = useState(null);
+  const [ownLegacy, setLegacy] = useState(null);
   const [legacyError, setLegacyError] = useState(null);
+  const hostProvidesData = dashboardData !== undefined;
 
   useEffect(() => {
     let alive = true;
@@ -480,7 +603,7 @@ export default function SectorParticipationV2Preview({ initialTab = "10M" }) {
       const [ten, hour, full] = await Promise.allSettled([
         getJson(V2_ROUTE(V2_TF["10M"])),
         getJson(V2_ROUTE(V2_TF["1H"])),
-        getJson(ENGINE25_ROUTE),
+        hostProvidesData ? Promise.resolve(null) : getJson(ENGINE25_ROUTE),
       ]);
       if (!alive) return;
       // A failed request is shown as "no answer", never as an empty or neutral reading.
@@ -489,7 +612,8 @@ export default function SectorParticipationV2Preview({ initialTab = "10M" }) {
         "1H": v2Body(hour),
       });
       setV2Loaded(true);
-      if (full.status === "fulfilled" && full.value.httpOk && full.value.json?.ok !== false) {
+      if (hostProvidesData) return;
+      if (full.status === "fulfilled" && full.value?.httpOk && full.value.json?.ok !== false) {
         setLegacy(full.value.json);
         setLegacyError(null);
       } else {
@@ -503,10 +627,32 @@ export default function SectorParticipationV2Preview({ initialTab = "10M" }) {
       alive = false;
       clearInterval(id);
     };
-  }, []);
+  }, [hostProvidesData]);
 
+  const legacy = hostProvidesData ? dashboardData : ownLegacy;
   const isV2 = Boolean(V2_TF[tab]);
   const model = isV2 && v2Loaded ? buildPreviewModel(v2[tab]) : null;
+  const body = (
+    <SectorPanelBody
+      tab={tab}
+      model={model}
+      v2Loaded={v2Loaded}
+      legacy={legacy}
+      legacyError={hostProvidesData ? null : legacyError}
+      embedded={embedded}
+      nowMs={Date.now()}
+    />
+  );
+  const title = <SectorPanelTitle tab={tab} setTab={setTab} showV2Subtitle={Boolean(model?.ok)} />;
+
+  if (embedded) {
+    return (
+      <div data-testid="sector-panel-embedded">
+        {title}
+        {body}
+      </div>
+    );
+  }
 
   return (
     <div style={{ width: "100%", display: "grid", gap: 14, minWidth: 0 }}>
@@ -544,82 +690,8 @@ export default function SectorParticipationV2Preview({ initialTab = "10M" }) {
           maxWidth: 1180,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 12,
-            alignItems: "flex-start",
-            flexWrap: "wrap",
-            marginBottom: 12,
-          }}
-        >
-          <div>
-            <div style={{ color: COLORS.text, fontSize: 18, fontWeight: 1000, lineHeight: 1.05 }}>
-              11-SECTOR <span style={{ color: COLORS.red }}>PARTICIPATION</span>
-            </div>
-            <div style={{ color: COLORS.muted, fontSize: 11, marginTop: 4 }}>
-              {isV2
-                ? "Two bars per sector: VOL (buying volume) · H/L (new highs vs lows)"
-                : "Participation across all 11 sectors"}
-            </div>
-          </div>
-          <div
-            style={{
-              display: "inline-flex",
-              gap: 4,
-              padding: 3,
-              border: "1px solid rgba(148,163,184,.20)",
-              borderRadius: 9,
-              background: "rgba(2,6,23,.48)",
-            }}
-          >
-            {TABS.map((tf) => {
-              const active = tab === tf;
-              return (
-                <button
-                  key={tf}
-                  type="button"
-                  onClick={() => setTab(tf)}
-                  style={{
-                    border: active ? "1px solid rgba(248,250,252,.30)" : "1px solid transparent",
-                    borderRadius: 7,
-                    padding: "6px 11px",
-                    background: active ? "rgba(248,250,252,.10)" : "transparent",
-                    color: active ? COLORS.text : COLORS.muted,
-                    fontSize: 11,
-                    fontWeight: 950,
-                    cursor: "pointer",
-                  }}
-                >
-                  {tf}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {isV2 ? (
-          !v2Loaded ? (
-            <Notice color={COLORS.muted}>Loading…</Notice>
-          ) : model.ok ? (
-            <V2Bars model={model} />
-          ) : (
-            <div data-testid="v2-unavailable">
-              <div style={{ marginBottom: 10 }}>
-                <StatusPill color={COLORS.orange}>PREVIEW — new index cards (v2)</StatusPill>
-              </div>
-              <Notice>
-                New {tab} cards not available: {model.reasonText}{" "}
-                <span style={{ color: COLORS.muted, fontWeight: 700 }}>({model.reason})</span>
-              </Notice>
-            </div>
-          )
-        ) : legacy ? (
-          <LegacyBars data={legacy} tf={tab} />
-        ) : (
-          <Notice>{legacyError ? `UNAVAILABLE — ${legacyError}` : "Loading…"}</Notice>
-        )}
+        {title}
+        {body}
       </Card>
     </div>
   );

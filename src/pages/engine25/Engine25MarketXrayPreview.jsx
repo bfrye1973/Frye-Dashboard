@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import RowMarketOverview from "../rows/RowMarketOverview";
 import Engine29FullDashboard from "../engine29/Engine29FullDashboard";
+import SectorParticipationV2Preview from "./SectorParticipationV2Preview";
 
 const API_BASE =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -225,30 +226,6 @@ function dataStatusFromFreshness(freshness) {
   }
   if (state === "INSUFFICIENT_VOLUME_COVERAGE") return "DEGRADED";
   return state ? clean(state) : "UNAVAILABLE";
-}
-
-function canonicalSectorName(value) {
-  const s = String(value || "").trim();
-  const key = s.toLowerCase();
-  const aliases = {
-    "technology": "Information Technology",
-    "tech": "Information Technology",
-    "information technology": "Information Technology",
-    "communication services": "Communication Services",
-    "communications": "Communication Services",
-    "consumer staples": "Consumer Staples",
-    "utilities": "Utilities",
-    "real estate": "Real Estate",
-    "financials": "Financials",
-    "financial": "Financials",
-    "healthcare": "Health Care",
-    "health care": "Health Care",
-    "industrials": "Industrials",
-    "energy": "Energy",
-    "materials": "Materials",
-    "consumer discretionary": "Consumer Discretionary",
-  };
-  return aliases[key] || s || "Unknown";
 }
 
 function Card({ title, children, style = {}, accent = COLORS.border }) {
@@ -671,7 +648,6 @@ export default function Engine25MarketXrayPreview() {
   const [eodShadow, setEodShadow] = useState(null);
   const [status, setStatus] = useState("LOADING");
   const [error, setError] = useState(null);
-  const [sectorTimeframe, setSectorTimeframe] = useState("1H");
   const [briefMode, setBriefMode] = useState("CURRENT");
 
   useEffect(() => {
@@ -750,19 +726,7 @@ export default function Engine25MarketXrayPreview() {
   const freshness = artifact?.freshness || {};
   const sectorBreadth = data?.sectorBreadth || {};
   const tactical = sectorBreadth?.tactical1h || {};
-  const regime = sectorBreadth?.regime4h || {};
-  const eodSectorParticipation =
-    participation?.sectorParticipation?.eod || {};
 
-  const sectorCardsByTimeframe = {
-    "1H": Array.isArray(tactical?.cards) ? tactical.cards : [],
-    "4H": Array.isArray(regime?.cards) ? regime.cards : [],
-    EOD: Array.isArray(eodSectorParticipation?.cards)
-      ? eodSectorParticipation.cards
-      : [],
-  };
-
-  const cards = sectorCardsByTimeframe[sectorTimeframe] || [];
   const tacticalSummary = tactical?.summary || {};
   const credit = data?.creditStressDetail || {};
   const macro = data?.macroPressure || {};
@@ -1139,48 +1103,6 @@ export default function Engine25MarketXrayPreview() {
     macroMarketFresh && Boolean(wti?.asOfUtc) && n(wti?.changesPct?.session) != null;
   const brentFresh =
     macroMarketFresh && Boolean(brent?.asOfUtc) && n(brent?.changesPct?.session) != null;
-
-  const eodSectorGroups = cards.reduce(
-    (out, card) => {
-      const bias = String(card?.bias || "").toLowerCase();
-      const name = canonicalSectorName(card?.sector);
-      if (bias === "bullish") out.strong.push(name);
-      else if (bias === "bearish") out.weak.push(name);
-      else if (bias === "neutral") out.neutral.push(name);
-      else out.unclassified.push(name);
-      return out;
-    },
-    { strong: [], neutral: [], weak: [], unclassified: [] }
-  );
-
-  const backendSectorGroups =
-    sectorTimeframe === "1H"
-      ? tactical?.groups || null
-      : sectorTimeframe === "4H"
-      ? regime?.groups || null
-      : null;
-
-  const sectorGroups =
-    sectorTimeframe === "EOD"
-      ? eodSectorGroups
-      : {
-          strong: Array.isArray(backendSectorGroups?.strong)
-            ? backendSectorGroups.strong
-            : [],
-          neutral: Array.isArray(backendSectorGroups?.neutral)
-            ? backendSectorGroups.neutral
-            : [],
-          weak: Array.isArray(backendSectorGroups?.weak)
-            ? backendSectorGroups.weak
-            : [],
-          unclassified: [],
-        };
-
-  const sectorGroupsAvailable =
-    sectorTimeframe === "EOD"
-      ? eodSectorGroups.unclassified.length === 0 && cards.length > 0
-      : backendSectorGroups?.available === true &&
-        backendSectorGroups?.complete === true;
 
   const changed = [
     changeRow(underRows, "Breadth"),
@@ -2365,240 +2287,8 @@ export default function Engine25MarketXrayPreview() {
                     "linear-gradient(180deg,rgba(13,18,26,.98),rgba(5,9,14,.99))",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    alignItems: "flex-start",
-                    flexWrap: "wrap",
-                    marginBottom: 12,
-                  }}
-                >
-                  <div>
-                    <div
-                      style={{
-                        color: COLORS.text,
-                        fontSize: 18,
-                        fontWeight: 1000,
-                        lineHeight: 1.05,
-                      }}
-                    >
-                      11-SECTOR <span style={{ color: COLORS.red }}>PARTICIPATION</span>
-                    </div>
-                    <div style={{ color: COLORS.muted, fontSize: 11, marginTop: 4 }}>
-                      Participation across all 11 sectors
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      display: "inline-flex",
-                      gap: 4,
-                      padding: 3,
-                      border: "1px solid rgba(148,163,184,.20)",
-                      borderRadius: 9,
-                      background: "rgba(2,6,23,.48)",
-                    }}
-                  >
-                    {["1H", "4H", "EOD"].map((tf) => {
-                      const active = sectorTimeframe === tf;
-                      return (
-                        <button
-                          key={tf}
-                          type="button"
-                          onClick={() => setSectorTimeframe(tf)}
-                          style={{
-                            border: active
-                              ? "1px solid rgba(248,250,252,.30)"
-                              : "1px solid transparent",
-                            borderRadius: 7,
-                            padding: "6px 11px",
-                            background: active
-                              ? "rgba(248,250,252,.10)"
-                              : "transparent",
-                            color: active ? COLORS.text : COLORS.muted,
-                            fontSize: 11,
-                            fontWeight: 950,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {tf}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {cards.length ? (
-                  <>
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(11,minmax(42px,1fr))",
-                        gap: 6,
-                        alignItems: "end",
-                        overflowX: "auto",
-                        paddingBottom: 6,
-                      }}
-                    >
-                      {cards.map((card) => {
-                        const name = canonicalSectorName(card?.sector);
-                        const breadthValue = n(card?.breadth_pct);
-                        const heightPct =
-                          breadthValue == null
-                            ? 8
-                            : Math.max(8, Math.min(100, breadthValue));
-                        const color = sectorGroupsAvailable
-                          ? sectorGroups.strong.includes(name)
-                            ? COLORS.green
-                            : sectorGroups.weak.includes(name)
-                            ? COLORS.red
-                            : sectorGroups.neutral.includes(name)
-                            ? COLORS.yellow
-                            : COLORS.blue
-                          : COLORS.blue;
-
-                        return (
-                          <div key={name} style={{ minWidth: 44, textAlign: "center" }}>
-                            <div
-                              style={{
-                                height: 150,
-                                border: "1px solid rgba(148,163,184,.18)",
-                                borderRadius: 7,
-                                padding: 3,
-                                display: "flex",
-                                alignItems: "flex-end",
-                                background:
-                                  "linear-gradient(180deg,rgba(15,23,42,.55),rgba(5,9,14,.90))",
-                                overflow: "hidden",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: "100%",
-                                  height: `${heightPct}%`,
-                                  minHeight: 8,
-                                  borderRadius: 5,
-                                  background: `linear-gradient(180deg,${color},${color}88)`,
-                                  boxShadow: `0 0 18px ${color}55`,
-                                  transition: "height 500ms ease",
-                                }}
-                              />
-                            </div>
-                            <div
-                              style={{
-                                color: COLORS.text,
-                                fontSize: 8,
-                                lineHeight: 1.2,
-                                marginTop: 6,
-                                minHeight: 30,
-                              }}
-                            >
-                              {name}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {sectorGroupsAvailable ? (
-                      <div
-                        style={{
-                          marginTop: 12,
-                          display: "grid",
-                          gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-                          gap: 8,
-                        }}
-                      >
-                        {[
-                          ["STRONG", sectorGroups.strong, COLORS.green],
-                          ["NEUTRAL", sectorGroups.neutral, COLORS.yellow],
-                          ["WEAK", sectorGroups.weak, COLORS.red],
-                        ].map(([label, names, color]) => (
-                          <div
-                            key={label}
-                            style={{
-                              border: `1px solid ${color}aa`,
-                              borderRadius: 10,
-                              padding: 10,
-                              background: `${color}08`,
-                              minHeight: 112,
-                            }}
-                          >
-                            <div
-                              style={{
-                                color,
-                                fontSize: 12,
-                                fontWeight: 1000,
-                                paddingBottom: 7,
-                                borderBottom: `1px solid ${color}44`,
-                              }}
-                            >
-                              {label} ({names.length})
-                            </div>
-                            <div style={{ marginTop: 8, display: "grid", gap: 5 }}>
-                              {names.length ? (
-                                names.map((name) => (
-                                  <div
-                                    key={name}
-                                    style={{
-                                      display: "grid",
-                                      gridTemplateColumns: "7px minmax(0,1fr)",
-                                      gap: 7,
-                                      alignItems: "start",
-                                      color: COLORS.text,
-                                      fontSize: 10,
-                                      lineHeight: 1.35,
-                                    }}
-                                  >
-                                    <span
-                                      style={{
-                                        width: 7,
-                                        height: 7,
-                                        borderRadius: "50%",
-                                        background: color,
-                                        marginTop: 3,
-                                      }}
-                                    />
-                                    <span>{name}</span>
-                                  </div>
-                                ))
-                              ) : (
-                                <div style={{ color: COLORS.muted, fontSize: 10 }}>None</div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div
-                        style={{
-                          marginTop: 12,
-                          border: "1px solid rgba(251,191,36,.30)",
-                          borderRadius: 9,
-                          padding: 10,
-                          color: COLORS.yellow,
-                          fontSize: 11,
-                        }}
-                      >
-                        UNAVAILABLE — canonical sector grouping is incomplete for {sectorTimeframe}.
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div
-                    style={{
-                      border: "1px solid rgba(251,191,36,.30)",
-                      borderRadius: 9,
-                      padding: 12,
-                      color: COLORS.yellow,
-                      fontWeight: 850,
-                    }}
-                  >
-                    UNAVAILABLE
-                  </div>
-                )}
+                {/* #837 / owner Dec 13: Index Sector Cards v2 (10M / 1H) with old-card fallback; 4H / EOD unchanged. */}
+                <SectorParticipationV2Preview embedded dashboardData={data} />
 
                 <Link
                   to="/index-sectors?symbol=ES&tf=10m"

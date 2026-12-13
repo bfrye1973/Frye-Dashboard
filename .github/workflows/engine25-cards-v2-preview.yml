@@ -6,6 +6,8 @@ on:
       - "src/pages/engine25/SectorParticipationV2Preview.jsx"
       - "src/pages/engine25/sectorParticipationV2Model.js"
       - "src/pages/engine25/sectorParticipationV2Preview.test.jsx"
+      - "src/pages/engine25/sectorParticipationV2MainPanel.test.jsx"
+      - "src/pages/engine25/Engine25MarketXrayPreview.jsx"
       - "src/App.js"
       - ".github/workflows/engine25-cards-v2-preview.yml"
 jobs:
@@ -18,5 +20,5 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine25/sectorParticipationV2Preview
+      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine25/sectorParticipationV2
       - run: npm run build
