@@ -54,10 +54,14 @@ function num(value) {
   return Number.isFinite(x) ? x : null;
 }
 
-/** green >= 55, red <= 45, yellow between, grey when there is no value. */
+/**
+ * green >= 55, red <= 45, yellow between, grey when there is no value. Uses the same
+ * rounded value the label shows (54.6 -> "55%" -> green).
+ */
 export function barColor(value) {
-  const x = num(value);
-  if (x == null) return BAR_COLORS.grey;
+  const raw = num(value);
+  if (raw == null) return BAR_COLORS.grey;
+  const x = Math.round(raw);
   if (x >= 55) return BAR_COLORS.green;
   if (x <= 45) return BAR_COLORS.red;
   return BAR_COLORS.yellow;
@@ -91,10 +95,14 @@ export function metricReading(card, valueOf, metricKey) {
   return { value, note: value == null ? "no data" : null };
 }
 
-/** strong | mixed | weak | thin — from the card's own outlook and v2 status. */
+/**
+ * strong | mixed | weak | thin — from the card's own outlook and v2 status.
+ * Sector status THIN / DEGRADED / UNAVAILABLE -> thin. An OK sector stays with its
+ * outlook (Neutral -> mixed) even when one metric is THIN / NO_EVENTS.
+ */
 export function sectorGroup(card) {
   const status = String(card?.v2?.status || "").toUpperCase();
-  if (!status || status === "THIN" || status === "UNAVAILABLE") return "thin";
+  if (!status || status === "THIN" || status === "DEGRADED" || status === "UNAVAILABLE") return "thin";
   const outlook = String(card?.outlook || "").toLowerCase();
   if (outlook === "bullish") return "strong";
   if (outlook === "bearish") return "weak";
@@ -144,13 +152,13 @@ const AZ_DAY = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
-/** "12/11 10:20–10:30 AM AZ" (or "—"). */
+/** "12/11 10:20–10:30 AM AZ"; "to 10:30 AM AZ" without a start; "—" without an end. */
 export function candleRangeAz(startUtc, endUtc) {
   const s = Date.parse(String(startUtc || ""));
   const e = Date.parse(String(endUtc || ""));
   if (!Number.isFinite(e)) return "—";
   const end = AZ_TIME.format(new Date(e));
-  if (!Number.isFinite(s)) return `${AZ_DAY.format(new Date(e))} to ${end} AZ`;
+  if (!Number.isFinite(s)) return `to ${end} AZ`;
   let start = AZ_TIME.format(new Date(s));
   const sameHalf = start.slice(-2) === end.slice(-2);
   if (sameHalf) start = start.replace(/\s?[AP]M$/, "");

@@ -341,7 +341,7 @@ export function V2Bars({ model }) {
           ["STRONG", model.groups.strong, GROUP_COLORS.strong],
           ["MIXED", model.groups.mixed, GROUP_COLORS.mixed],
           ["WEAK", model.groups.weak, GROUP_COLORS.weak],
-          ["THIN DATA", model.groups.thin, GROUP_COLORS.thin],
+          ["THIN / DEGRADED DATA", model.groups.thin, GROUP_COLORS.thin],
         ]}
       />
     </>

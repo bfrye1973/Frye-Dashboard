@@ -56,13 +56,42 @@ function body(overrides = {}) {
 
 test("bar colors: green >= 55, red <= 45, yellow between, grey for null", () => {
   expect(barColor(55)).toBe(BAR_COLORS.green);
-  expect(barColor(54.9)).toBe(BAR_COLORS.yellow);
-  expect(barColor(45.1)).toBe(BAR_COLORS.yellow);
+  expect(barColor(54.4)).toBe(BAR_COLORS.yellow);
+  expect(barColor(45.5)).toBe(BAR_COLORS.yellow);
   expect(barColor(45)).toBe(BAR_COLORS.red);
   expect(barColor(0)).toBe(BAR_COLORS.red);
   expect(barColor(null)).toBe(BAR_COLORS.grey);
   expect(barColor(undefined)).toBe(BAR_COLORS.grey);
   expect(barColor("")).toBe(BAR_COLORS.grey);
+});
+
+test("F1: bar color uses the same rounded value the label shows", () => {
+  expect(barColor(54.6)).toBe(BAR_COLORS.green);
+  expect(barColor(54.4)).toBe(BAR_COLORS.yellow);
+  expect(barColor(45.4)).toBe(BAR_COLORS.red);
+  expect(barColor(45.6)).toBe(BAR_COLORS.yellow);
+  const m = buildPreviewModel(body({ Energy: { breadth_pct: 45.4, v2: { volumeBuyPct: 54.6 } } }));
+  const e = m.sectors.find((s) => s.name === "Energy");
+  expect(e.label).toBe("VOL 55% · H/L 45%");
+  expect(barColor(e.vol.value)).toBe(BAR_COLORS.green);
+  expect(barColor(e.hl.value)).toBe(BAR_COLORS.red);
+});
+
+test("F2: DEGRADED sector -> thin / degraded list with grey name; OK Neutral with a THIN metric stays mixed", () => {
+  expect(sectorGroup(card("X", { outlook: "Bullish", v2: { status: "DEGRADED" } }))).toBe("thin");
+  const m = buildPreviewModel(
+    body({
+      Energy: { outlook: "Bearish", v2: { status: "DEGRADED", statusReasons: ["LOW_COVERAGE"] } },
+      Utilities: { outlook: "Neutral", v2: { metricStatus: ms({ stocksUpPct: "THIN", breadthPct: "NO_EVENTS" }) } },
+    })
+  );
+  expect(m.groups.thin).toEqual(["Energy"]);
+  expect(m.groups.weak).toEqual([]);
+  expect(m.groups.mixed).toContain("Utilities");
+  const energy = m.sectors.find((s) => s.name === "Energy");
+  expect(energy.nameColor).toBe(BAR_COLORS.grey);
+  const html = renderToStaticMarkup(<V2Bars model={m} />);
+  expect(html).toContain("THIN / DEGRADED DATA (1)");
 });
 
 test("VOL = v2.volumeBuyPct, H/L = breadth_pct; NO_EVENTS / UNAVAILABLE are null, never 50 or 0", () => {
@@ -134,6 +163,10 @@ test("candle time in Arizona", () => {
   expect(candleRangeAz("2026-12-11T16:30:00Z", "2026-12-11T17:30:00Z")).toBe("12/11 9:30–10:30 AM AZ");
   expect(candleRangeAz("2026-12-11T18:30:00Z", "2026-12-11T19:30:00Z")).toBe("12/11 11:30 AM–12:30 PM AZ");
   expect(candleRangeAz(null, null)).toBe("—");
+  // F3: no start -> end time only, no broken date
+  expect(candleRangeAz(null, "2026-12-11T17:00:00Z")).toBe("to 10:00 AM AZ");
+  expect(candleRangeAz("junk", "2026-12-11T17:00:00Z")).toBe("to 10:00 AM AZ");
+  expect(candleRangeAz("2026-12-11T16:50:00Z", null)).toBe("—");
 });
 
 test("metricReading without metricStatus uses the value", () => {
@@ -149,7 +182,7 @@ test("V2Bars renders two bars per sector, header and the four lists", () => {
   expect((html.match(/data-testid="v2-bar-vol"/g) || []).length).toBe(11);
   expect((html.match(/data-testid="v2-bar-hl"/g) || []).length).toBe(11);
   expect(html).toContain('title="Energy: VOL 67% · H/L 56%"');
-  for (const label of ["STRONG (1)", "MIXED (10)", "WEAK (0)", "THIN DATA (0)"]) expect(html).toContain(label);
+  for (const label of ["STRONG (1)", "MIXED (10)", "WEAK (0)", "THIN / DEGRADED DATA (0)"]) expect(html).toContain(label);
   for (const word of [/\bbuy\b/i, /\bsell\b/i, /\blong\b/i, /\bshort\b/i, /\bGO\b/]) expect(html).not.toMatch(word);
 });
 
