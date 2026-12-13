@@ -134,13 +134,19 @@ test("shared component contract keeps Redline home compact and full page on same
   );
   const appPath = path.resolve(process.cwd(), "src/App.js");
 
+  const oldPath = path.resolve(process.cwd(), "src/pages/engine29/Engine29OldDashboard.jsx");
   const fullSource = fs.readFileSync(fullPath, "utf8");
+  const oldSource = fs.readFileSync(oldPath, "utf8");
   const previewSource = fs.readFileSync(previewPath, "utf8");
   const appSource = fs.readFileSync(appPath, "utf8");
 
-  expect(fullSource).toContain("selectEngine29MoveV2View");
-  expect(fullSource).toContain("Squeeze v2 Campaign");
+  // Dec 13 2026: the live page shows the new cards; the old cards (and this
+  // move view model) live on in Engine29OldDashboard at /engine29-old.
+  expect(fullSource).toContain("Engine29NewCardsBody");
   expect(fullSource).toContain("homeCompact");
+  expect(oldSource).toContain("selectEngine29MoveV2View");
+  expect(oldSource).toContain("Squeeze v2 Campaign");
+  expect(appSource).toContain('path="/engine29-old"');
   expect(previewSource).toContain("<Engine29FullDashboard homeCompact");
   expect(appSource).toContain('path="/engine29-full"');
   expect(appSource).toContain("<Engine29FullDashboard />");

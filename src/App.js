@@ -52,6 +52,15 @@ const Engine25EodStructureDetail = React.lazy(() =>
 const Engine29FullDashboard = React.lazy(() =>
   import("./pages/engine29/Engine29FullDashboard")
 );
+// Engine 29 new vs old cards compare page (hidden, not in the nav).
+const Engine29PreviewPage = React.lazy(() =>
+  import("./pages/engine29/Engine29PreviewPage")
+);
+// Engine 29 OLD cards, rollback / compare only for a few days after the
+// Dec 13 2026 swap. Hidden route, not in the nav.
+const Engine29OldDashboard = React.lazy(() =>
+  import("./pages/engine29/Engine29OldDashboard")
+);
 
 /* ------------------------- API base resolution ------------------------- */
 
@@ -368,6 +377,16 @@ export default function App() {
             <Route
               path="/engine29-full"
               element={<Engine29FullDashboard />}
+            />
+
+            <Route
+              path="/engine29-preview"
+              element={<Engine29PreviewPage />}
+            />
+
+            <Route
+              path="/engine29-old"
+              element={<Engine29OldDashboard />}
             />
 
             {/* Normal dashboard routes stay inside UIScaler */}

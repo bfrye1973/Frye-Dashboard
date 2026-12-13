@@ -1,0 +1,20 @@
+name: Engine 29 new cards (frontend)
+# Engine 29 new cards (live /engine29-full + home panel, /engine29-preview compare, /engine29-old rollback). Synthetic data only.
+on:
+  pull_request:
+    paths:
+      - "src/pages/engine29/**"
+      - "src/App.js"
+      - ".github/workflows/engine29-preview-page.yml"
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine29
+      - run: npm run build
