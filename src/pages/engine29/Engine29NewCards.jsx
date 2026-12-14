@@ -24,67 +24,95 @@ export const C = {
   muted: "#94a3b8", text: "#e2e8f0", panel: "rgba(15,23,42,0.78)", line: "rgba(148,163,184,0.22)",
 };
 
-export function Badge({ children, color }) {
+export function Badge({ children, color, size = 11.5 }) {
   return (
-    <span style={{ fontSize: 10.5, fontWeight: 900, color, border: `1px solid ${color}66`, background: `${color}12`, borderRadius: 999, padding: "2px 8px", whiteSpace: "nowrap" }}>
+    <span style={{ fontSize: size, fontWeight: 900, color, border: `1px solid ${color}66`, background: `${color}12`, borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>
       {children}
     </span>
   );
 }
 
-export function NewCard({ card }) {
+// Readability (owner Dec 13 2026): title 12px caps, headline 24px bold, one
+// sentence 14px, every detail line at least 12px. Cards grow to fit.
+const TYPE = {
+  title: 12, headline: 24, sentence: 14, warning: 13.5, detail: 13, small: 12,
+};
+
+export function NewCard({ card, className }) {
+  const [showLevels, setShowLevels] = useState(false);
   const color = C[card.tone] || C.muted;
+  const warnings = card.warnings && card.warnings.length ? card.warnings : card.warning ? [card.warning] : [];
+  const levels = card.levels || [];
   return (
     <div
       data-testid={`engine29-card-${card.key}`}
+      className={className}
       style={{
         border: `1px solid ${color}55`,
         borderRadius: 14,
         background: `linear-gradient(135deg, ${color}0D, ${C.panel})`,
         boxShadow: "0 8px 24px rgba(0,0,0,0.24)",
-        padding: 15,
+        padding: 16,
         minWidth: 0,
+        overflowWrap: "anywhere",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <div style={{ fontSize: 13, fontWeight: 900, color: "#93c5fd", letterSpacing: "0.04em", textTransform: "uppercase" }}>{card.title}</div>
+        <div style={{ fontSize: TYPE.title, fontWeight: 900, color: "#93c5fd", letterSpacing: "0.06em", textTransform: "uppercase" }}>{card.title}</div>
         {card.stale ? <Badge color={C.warn}>DATA STALE</Badge> : null}
       </div>
 
-      <div style={{ color, fontSize: 22, fontWeight: 950, lineHeight: 1.15 }}>{card.headline}</div>
-      {card.sentence ? <div style={{ marginTop: 6, color: C.text, fontSize: 13.5 }}>{card.sentence}</div> : null}
+      <div style={{ color, fontSize: TYPE.headline, fontWeight: 950, lineHeight: 1.15 }}>{card.headline}</div>
+      {card.sentence ? <div style={{ marginTop: 7, color: C.text, fontSize: TYPE.sentence, lineHeight: 1.4 }}>{card.sentence}</div> : null}
 
-      {card.warning ? (
-        <div style={{ marginTop: 8, color: C.warn, fontSize: 12.5, fontWeight: 800 }}>{card.warning}</div>
+      {warnings.length ? (
+        <div data-testid={`engine29-warnings-${card.key}`} style={{ marginTop: 9, display: "grid", gap: 4 }}>
+          {warnings.map((w) => <div key={w} style={{ color: C.warn, fontSize: TYPE.warning, fontWeight: 800, lineHeight: 1.35 }}>{w}</div>)}
+        </div>
       ) : null}
 
       {card.lines.length ? (
-        <div style={{ marginTop: 8, display: "grid", gap: 3 }}>
-          {card.lines.map((l) => <div key={l} style={{ color: C.muted, fontSize: 12 }}>{l}</div>)}
+        <div style={{ marginTop: 9, display: "grid", gap: 4 }}>
+          {card.lines.map((l) => <div key={l} style={{ color: C.muted, fontSize: TYPE.detail }}>{l}</div>)}
         </div>
       ) : null}
 
       {card.events && card.events.length ? (
-        <div style={{ marginTop: 9 }}>
-          <div style={{ color: C.muted, fontSize: 11, fontWeight: 900, textTransform: "uppercase", marginBottom: 3 }}>Recent events</div>
-          {card.events.map((e) => <div key={e} style={{ color: C.text, fontSize: 12 }}>{e}</div>)}
+        <div style={{ marginTop: 10 }}>
+          <div style={{ color: C.muted, fontSize: TYPE.small, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>Recent events</div>
+          <div style={{ display: "grid", gap: 3 }}>
+            {card.events.map((e) => <div key={e} style={{ color: C.text, fontSize: TYPE.detail }}>{e}</div>)}
+          </div>
         </div>
       ) : null}
 
-      {card.levels && card.levels.length ? (
-        <div style={{ marginTop: 9, display: "flex", flexWrap: "wrap", gap: 5 }}>
-          {card.levels.map((l) => (
-            <span key={`${l.price}-${l.name}`} title={l.name} style={{ fontSize: 11, color: C.text, border: `1px solid ${C.line}`, borderRadius: 7, padding: "2px 6px" }}>
-              {l.price} <span style={{ color: C.muted }}>{l.name}</span>
-            </span>
-          ))}
+      {levels.length ? (
+        <div style={{ marginTop: 10 }}>
+          <button
+            type="button"
+            data-testid={`engine29-levels-toggle-${card.key}`}
+            aria-expanded={showLevels}
+            onClick={() => setShowLevels((v) => !v)}
+            style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.info, borderRadius: 8, padding: "3px 9px", fontSize: TYPE.small, fontWeight: 800, cursor: "pointer", fontFamily: FONT }}
+          >
+            {showLevels ? "Hide levels" : `Show levels (${levels.length})`}
+          </button>
+          {showLevels ? (
+            <div data-testid={`engine29-levels-${card.key}`} style={{ marginTop: 7, display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {levels.map((l) => (
+                <span key={`${l.price}-${l.name}`} title={l.name} style={{ fontSize: TYPE.small, color: C.text, border: `1px solid ${C.line}`, borderRadius: 7, padding: "2px 7px" }}>
+                  {l.price} <span style={{ color: C.muted }}>{l.name}</span>
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      {card.staleText ? <div style={{ marginTop: 8, color: C.warn, fontSize: 12 }}>{card.staleText}</div> : null}
+      {card.staleText ? <div style={{ marginTop: 9, color: C.warn, fontSize: TYPE.detail }}>{card.staleText}</div> : null}
       {card.notes.length ? (
-        <div style={{ marginTop: 6, display: "grid", gap: 2 }}>
-          {card.notes.map((n) => <div key={n} style={{ color: C.muted, fontSize: 11.5 }}>{n}</div>)}
+        <div style={{ marginTop: 7, display: "grid", gap: 3 }}>
+          {card.notes.map((n) => <div key={n} style={{ color: C.muted, fontSize: TYPE.small }}>{n}</div>)}
         </div>
       ) : null}
     </div>
@@ -125,9 +153,9 @@ export function HeaderBadges({ view, error }) {
   const h = view.header || {};
   return (
     <div data-testid="engine29-header" style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
-      {h.text ? <Badge color={C.info}>{h.text}</Badge> : null}
-      {(h.problems || []).map((p) => <Badge key={p} color={C.warn}>{p}</Badge>)}
-      {error ? <Badge color={C.bad}>Read error: {error}</Badge> : null}
+      {h.text ? <Badge color={C.info} size={12.5}>{h.text}</Badge> : null}
+      {(h.problems || []).map((p) => <Badge key={p} color={C.warn} size={12.5}>{p}</Badge>)}
+      {error ? <Badge color={C.bad} size={12.5}>Read error: {error}</Badge> : null}
     </div>
   );
 }
@@ -135,25 +163,49 @@ export function HeaderBadges({ view, error }) {
 export function StatusStrip({ foundations }) {
   if (!foundations || !foundations.length) return null;
   return (
-    <div data-testid="engine29-status-strip" style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-      {foundations.map((f) => (
-        <Badge key={f.label} color={C[f.tone] || C.muted}>{f.label}: {f.text}</Badge>
-      ))}
+    <div data-testid="engine29-status-strip" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {foundations.map((f) => {
+        const color = C[f.tone] || C.muted;
+        return (
+          <div key={f.label} style={{ fontSize: 14, fontWeight: 800, color, border: `1px solid ${color}66`, background: `${color}12`, borderRadius: 10, padding: "6px 12px", lineHeight: 1.3 }}>
+            {`${f.label}: ${f.text}`}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-// The status strip and the 5 cards. compact = home page panel (narrower cards).
-export function Engine29NewCardsBody({ data, error, view, compact = false }) {
-  const min = compact ? 250 : 330;
+// Card grid (owner Dec 13 2026: never 5 cards in one thin row). Wide: 3 cards
+// on top, 2 wider cards below. Medium: 2 per row. Narrow: 1 per row. Sized by
+// the panel's own width (container query), so the home panel and the full
+// page both work. Cards grow to fit their content; nothing is cut off.
+const GRID_CSS = `
+.e29-cards-wrap { container-type: inline-size; min-width: 0; }
+.e29-cards { display: grid; gap: 12px; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 640px) {
+  .e29-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 1000px) {
+  .e29-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .e29-cards > .e29-top { grid-column: span 2; }
+  .e29-cards > .e29-bottom { grid-column: span 3; }
+}
+`;
+
+// The status strip and the 5 cards (same layout on the home panel and the full page).
+export function Engine29NewCardsBody({ data, error, view }) {
   return (
     <div style={{ display: "grid", gap: 12, minWidth: 0 }}>
+      <style>{GRID_CSS}</style>
       <StatusStrip foundations={view.foundations} />
-      {!data && !error ? <div style={{ color: C.muted }}>Loading…</div> : null}
-      {data && !view.available ? <div style={{ color: C.muted }}>{view.reason}</div> : null}
+      {!data && !error ? <div style={{ color: C.muted, fontSize: 14 }}>Loading…</div> : null}
+      {data && !view.available ? <div style={{ color: C.muted, fontSize: 14 }}>{view.reason}</div> : null}
       {data ? (
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 12, alignItems: "start" }}>
-          {view.cards.map((c) => <NewCard key={c.key} card={c} />)}
+        <div className="e29-cards-wrap">
+          <div className="e29-cards" data-testid="engine29-cards-grid">
+            {view.cards.map((c, i) => <NewCard key={c.key} card={c} className={i < 3 ? "e29-top" : "e29-bottom"} />)}
+          </div>
         </div>
       ) : null}
     </div>

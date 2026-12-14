@@ -17,16 +17,16 @@ export default function Engine29FullDashboard({ homeCompact = false }) {
       <div data-testid="engine29-home-compact" style={{ display: "grid", gap: 12, color: "#e5e7eb", fontFamily: FONT }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <div>
-            <div style={{ color: "#f8fafc", fontSize: 17, fontWeight: 1000, letterSpacing: ".04em" }}>
+            <div style={{ color: "#f8fafc", fontSize: 18, fontWeight: 1000, letterSpacing: ".04em" }}>
               ENGINE 29 — MARKET CHARACTER
             </div>
-            <div style={{ color: C.muted, fontSize: 12, marginTop: 2 }}>
+            <div style={{ color: C.muted, fontSize: 13, marginTop: 2 }}>
               What ES price is doing right now · times are Arizona
             </div>
           </div>
           <HeaderBadges view={view} error={error} />
         </div>
-        <Engine29NewCardsBody data={data} error={error} view={view} compact />
+        <Engine29NewCardsBody data={data} error={error} view={view} />
       </div>
     );
   }

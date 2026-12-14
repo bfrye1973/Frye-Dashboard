@@ -1,5 +1,5 @@
 import {
-  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS,
+  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines,
 } from "./engine29PreviewViewModel";
 
 // Synthetic fixtures copying only the SHAPE of the live vnext cards. No market data.
@@ -235,10 +235,50 @@ test("Levels & Traps: latest trap headline, event list, warning, missing source"
     "Rejected at 7,200 (session high) · 8:00 AM",
     "Buyers trapped at 7,273 (1-hour swing) · 7:40 AM",
   ]);
-  expect(c.warning).toBe("In zone: long risk — buyers trapped at 7,273, set 3 candles ago, clears after 6");
+  expect(c.warning).toBe("In zone: long risk — buyers trapped at 7,273 (3 candles ago)");
+  expect(c.warnings).toEqual(["In zone: long risk — buyers trapped at 7,273 (3 candles ago)"]);
   expect(c.notes).toEqual(["Engine 22 levels not on the March contract yet"]);
   expect(c.lines).toEqual(["Liquidity lines at the level: 1"]);
   expect(c.levels[1]).toEqual({ price: "7,169.75", name: "zone midline" });
+});
+
+// Live payload, Dec 13 8:28 PM AZ: both warnings active. Before this fix the
+// card read "In zone: long risk — sellers trapped at 7,169.25" (wrong pair).
+const liveBothWarnings = {
+  LONG_RISK: true, SHORT_RISK: true,
+  active: [
+    { warning: "SHORT_RISK", eventType: "SELLERS_TRAPPED", level: 7169.25, barsSince: 3, expiresAfterBars: 6 },
+    { warning: "SHORT_RISK", eventType: "SELLERS_TRAPPED", level: 7167, barsSince: 5, expiresAfterBars: 6 },
+    { warning: "LONG_RISK", eventType: "BUYERS_TRAPPED", level: 7169.75, barsSince: 1, expiresAfterBars: 6 },
+  ],
+};
+
+test("Levels & Traps: both warnings active — each label paired with its own trap, newest first", () => {
+  const c = byKey(selectEngine29PreviewView(build({ levelsTraps: { ...levelsTraps, warnings: liveBothWarnings } }), { now: NOW })).levelsTraps;
+  expect(c.warnings).toEqual([
+    "In zone: long risk — buyers trapped at 7,169.75 (1 candle ago)",
+    "In zone: short risk — sellers trapped at 7,169.25 (3 candles ago)",
+  ]);
+  expect(c.warnings.join("\n")).not.toMatch(/long risk — sellers|short risk — buyers/);
+  expect(c.warning).toBe("In zone: long risk — buyers trapped at 7,169.75 (1 candle ago)");
+});
+
+test("Levels & Traps: warning helper edge cases", () => {
+  expect(trapWarningLines(null)).toEqual([]);
+  expect(trapWarningLines({ LONG_RISK: false, SHORT_RISK: false, active: [] })).toEqual([]);
+  expect(trapWarningLines({ SHORT_RISK: true, active: [] })).toEqual(["In zone: short risk"]);
+  expect(trapWarningLines({ LONG_RISK: true, active: [{ warning: "LONG_RISK", level: 7180, barsSince: 0 }] }))
+    .toEqual(["In zone: long risk — buyers trapped at 7,180 (this candle)"]);
+});
+
+test("Levels & Traps: shows the last 3 events only", () => {
+  const ev = [1, 2, 3, 4, 5].map((i) => ({
+    id: `e${i}`, type: "REJECTED", level: 7200 + i, levelSources: ["SESSION_HIGH"],
+    barTime: `2026-12-14T15:${String(i * 5).padStart(2, "0")}:00.000Z`,
+  }));
+  const c = byKey(selectEngine29PreviewView(build({ levelsTraps: { ...levelsTraps, recentEvents: ev } }), { now: NOW })).levelsTraps;
+  expect(c.events).toHaveLength(3);
+  expect(c.events[0]).toBe("Rejected at 7,205 (session high) · 8:25 AM");
 });
 
 test("Levels & Traps: no events yet", () => {
@@ -296,6 +336,7 @@ test("wording rules: no trade words or internal labels anywhere on the page", ()
     { marketCharacter: {} },
     { ...full, dataQuality: { esResolvedSymbol: "ESH7" }, timestamp: "2026-12-14T15:00:00.000Z" },
     build({ activeMove: { ...activeMove, stale: true }, oneHour: { available: false, unavailableReason: "H1_NO_FINISHED_BARS" } }),
+    build({ levelsTraps: { ...levelsTraps, warnings: liveBothWarnings } }),
   ];
   const strings = [];
   const walk = (x) => {

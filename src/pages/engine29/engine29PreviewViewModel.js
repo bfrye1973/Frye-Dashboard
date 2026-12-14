@@ -8,7 +8,7 @@
 
 const AZ = "America/Phoenix";
 export const DATA_STALE_AFTER_MS = 10 * 60 * 1000; // the build runs every ~3 min
-const MAX_TRAP_EVENTS = 5;
+const MAX_TRAP_EVENTS = 3; // owner Dec 13: last 3 events only
 
 const MONTH_BY_CODE = {
   F: "January", G: "February", H: "March", J: "April", K: "May", M: "June",
@@ -83,7 +83,7 @@ function card(key, title, fields) {
   return {
     key, title,
     headline: "NO DATA YET", sentence: "", tone: "muted",
-    stale: false, staleText: null, lines: [], notes: [], warning: null,
+    stale: false, staleText: null, lines: [], notes: [], warning: null, warnings: [],
     ...fields,
   };
 }
@@ -382,6 +382,36 @@ export function sourceNotes(sources, contract) {
   return notes;
 }
 
+// In-zone warning lines, built from each warnings.active[] entry so the label
+// and the event always match: LONG_RISK <-> buyers trapped, SHORT_RISK <->
+// sellers trapped. One line per warning (its newest entry), newest first.
+const TRAP_WARNING = {
+  LONG_RISK: { label: "In zone: long risk", who: "buyers" },
+  SHORT_RISK: { label: "In zone: short risk", who: "sellers" },
+};
+
+const candlesAgo = (n) => (finite(n) ? ` (${n === 0 ? "this candle" : `${n} ${n === 1 ? "candle" : "candles"} ago`})` : "");
+
+export function trapWarningLines(w) {
+  if (!w) return [];
+  const newest = {};
+  for (const a of Array.isArray(w.active) ? w.active : []) {
+    if (!a || !TRAP_WARNING[a.warning] || !finite(a.level)) continue;
+    const cur = newest[a.warning];
+    const age = finite(a.barsSince) ? a.barsSince : Infinity;
+    const curAge = cur && finite(cur.barsSince) ? cur.barsSince : Infinity;
+    if (!cur || age < curAge) newest[a.warning] = a;
+  }
+  const lines = Object.entries(newest)
+    .sort(([, a], [, b]) => (finite(a.barsSince) ? a.barsSince : Infinity) - (finite(b.barsSince) ? b.barsSince : Infinity))
+    .map(([k, a]) => `${TRAP_WARNING[k].label} — ${TRAP_WARNING[k].who} trapped at ${fmtPrice(a.level)}${candlesAgo(a.barsSince)}`);
+  // flag set but no usable active entry: the label alone
+  for (const k of ["LONG_RISK", "SHORT_RISK"]) {
+    if (w[k] && !newest[k]) lines.push(TRAP_WARNING[k].label);
+  }
+  return lines;
+}
+
 export function levelsTrapsCard(c, now) {
   const key = "levelsTraps";
   const title = "Levels & Traps";
@@ -399,15 +429,8 @@ export function levelsTrapsCard(c, now) {
   const latestTrap = events.find((e) => e.type === "BUYERS_TRAPPED" || e.type === "SELLERS_TRAPPED") || null;
   const latest = latestTrap || events[0] || null;
 
-  const w = c.warnings || {};
-  let warning = null;
-  const activeW = (w.active || [])[0];
-  if (w.LONG_RISK || w.SHORT_RISK) {
-    const label = w.LONG_RISK ? "In zone: long risk" : "In zone: short risk";
-    warning = activeW && finite(activeW.level)
-      ? `${label} — ${activeW.eventType === "SELLERS_TRAPPED" ? "sellers" : "buyers"} trapped at ${fmtPrice(activeW.level)}, set ${activeW.barsSince} candles ago, clears after ${activeW.expiresAfterBars}`
-      : label;
-  }
+  const warnings = trapWarningLines(c.warnings);
+  const warning = warnings[0] || null;
 
   const levels = (c.currentLevels || [])
     .filter((l) => finite(l.price))
@@ -417,7 +440,7 @@ export function levelsTrapsCard(c, now) {
     return card(key, title, {
       headline: "NO TRAPS YET",
       sentence: "No level was broken and closed back inside this session.",
-      tone: "muted", notes, warning, levels, events: [],
+      tone: "muted", notes, warning, warnings, levels, events: [],
       stale: Boolean(stale), staleText: stale,
     });
   }
@@ -427,7 +450,7 @@ export function levelsTrapsCard(c, now) {
     sentence: top.text,
     tone: latest.type === "REJECTED" ? "info" : "warn",
     lines: [proofLine(latest)],
-    notes, warning, levels,
+    notes, warning, warnings, levels,
     events: events.slice(0, MAX_TRAP_EVENTS).map((e) => trapEventLine(e, now).short),
     stale: Boolean(stale), staleText: stale,
   });
