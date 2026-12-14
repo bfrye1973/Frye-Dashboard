@@ -334,16 +334,27 @@ function squeezeWarning(w) {
 
 // ---------- 5. Levels & Traps ----------
 
+// Trap vs the ES Active Move at the trap's candle (backend #856). Older
+// backends send no relationToMove: no tag, today's wording.
+const MOVE_TAG = {
+  WITH_MOVE: " (with the move)",
+  AGAINST_MOVE: " (against the move — weak)",
+};
+const isTrap = (e) => e.type === "BUYERS_TRAPPED" || e.type === "SELLERS_TRAPPED";
+export const isWeakTrap = (e) => Boolean(e) && isTrap(e) && (e.strength === "WEAK" || e.relationToMove === "AGAINST_MOVE");
+const moveTag = (e) => (isTrap(e) ? MOVE_TAG[isWeakTrap(e) ? "AGAINST_MOVE" : e.relationToMove] || "" : "");
+
 function trapEventLine(e, now) {
   const level = fmtPrice(e.level);
   const name = levelName(e.levelSources);
   const at = name ? `${level} (${name})` : level;
-  if (e.type === "BUYERS_TRAPPED" || e.type === "SELLERS_TRAPPED") {
+  if (isTrap(e)) {
     const buyers = e.type === "BUYERS_TRAPPED";
+    const tag = moveTag(e);
     return {
-      headline: `${buyers ? "BUYERS" : "SELLERS"} TRAPPED at ${level}`,
+      headline: `${buyers ? "BUYERS" : "SELLERS"} TRAPPED at ${level}${tag}`,
       text: `Broke ${fmtPts(e.pastLevelPts)} ${buyers ? "above" : "below"}, closed back ${buyers ? "below" : "above"} on the ${fmtTime(e.barTime, now)} 5m candle`,
-      short: `${buyers ? "Buyers" : "Sellers"} trapped at ${at} · ${fmtTime(e.barTime, now)}`,
+      short: `${buyers ? "Buyers" : "Sellers"} trapped at ${at}${tag} · ${fmtTime(e.barTime, now)}`,
     };
   }
   if (e.type === "REJECTED") {
@@ -448,10 +459,12 @@ export function levelsTrapsCard(c, now) {
   return card(key, title, {
     headline: top.headline,
     sentence: top.text,
-    tone: latest.type === "REJECTED" ? "info" : "warn",
+    // a weak trap (against the move) is shown muted
+    tone: latest.type === "REJECTED" ? "info" : isWeakTrap(latest) ? "muted" : "warn",
     lines: [proofLine(latest)],
     notes, warning, warnings, levels,
     events: events.slice(0, MAX_TRAP_EVENTS).map((e) => trapEventLine(e, now).short),
+    eventTones: events.slice(0, MAX_TRAP_EVENTS).map((e) => (isWeakTrap(e) ? "muted" : "text")),
     stale: Boolean(stale), staleText: stale,
   });
 }

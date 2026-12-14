@@ -81,7 +81,11 @@ export function NewCard({ card, className }) {
         <div style={{ marginTop: 10 }}>
           <div style={{ color: C.muted, fontSize: TYPE.small, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>Recent events</div>
           <div style={{ display: "grid", gap: 3 }}>
-            {card.events.map((e) => <div key={e} style={{ color: C.text, fontSize: TYPE.detail }}>{e}</div>)}
+            {card.events.map((e, i) => {
+              // weak traps (against the move) muted; no tones from an older view = today's color
+              const weak = card.eventTones && card.eventTones[i] === "muted";
+              return <div key={e} data-weak={weak ? "true" : undefined} style={{ color: weak ? C.muted : C.text, fontSize: TYPE.detail }}>{e}</div>;
+            })}
           </div>
         </div>
       ) : null}

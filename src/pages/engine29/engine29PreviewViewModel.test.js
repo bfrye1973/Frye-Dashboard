@@ -288,6 +288,48 @@ test("Levels & Traps: no events yet", () => {
   expect(c.warning).toBe(null);
 });
 
+// Backend #856 (Dec 14 live case, synthetic shape): during a DOWN move,
+// SELLERS_TRAPPED at 7,138 is against the move (weak); BUYERS_TRAPPED is with it.
+const weakSellers = {
+  id: "ESH7:7138.00:SUP:2026-12-14T16:35:00.000Z", type: "SELLERS_TRAPPED", barTime: "2026-12-14T16:35:00.000Z",
+  level: 7138, levelSources: ["ENGINE22_SUBMICRO"], pastLevelPts: 1.25,
+  relationToMove: "AGAINST_MOVE", strength: "WEAK", warning: null, warningSuppressed: "AGAINST_MOVE",
+};
+const withBuyers = { ...trap, relationToMove: "WITH_MOVE", strength: "NORMAL" };
+const noMoveTrap = { ...trap, id: "nm", barTime: "2026-12-14T14:30:00.000Z", relationToMove: "NO_ACTIVE_MOVE", strength: "NORMAL" };
+const moveCards = { ...levelsTraps, warnings: { LONG_RISK: false, SHORT_RISK: false, active: [] }, recentEvents: [noMoveTrap, withBuyers, rejection, weakSellers] };
+
+test("Levels & Traps: weak trap against the move — tagged and muted", () => {
+  const c = byKey(selectEngine29PreviewView(build({ levelsTraps: moveCards }), { now: NOW })).levelsTraps;
+  expect(c.headline).toBe("SELLERS TRAPPED at 7,138 (against the move — weak)");
+  expect(c.tone).toBe("muted");
+  expect(c.events).toEqual([
+    "Sellers trapped at 7,138 (Submicro level) (against the move — weak) · 9:35 AM",
+    "Rejected at 7,200 (session high) · 8:00 AM",
+    "Buyers trapped at 7,273 (1-hour swing) (with the move) · 7:40 AM",
+  ]);
+  expect(c.eventTones).toEqual(["muted", "text", "text"]);
+});
+
+test("Levels & Traps: trap with the move — tagged, normal color; no active move / unknown — no tag", () => {
+  const c = byKey(selectEngine29PreviewView(build({ levelsTraps: { ...moveCards, recentEvents: [withBuyers, noMoveTrap] } }), { now: NOW })).levelsTraps;
+  expect(c.headline).toBe("BUYERS TRAPPED at 7,273 (with the move)");
+  expect(c.tone).toBe("warn");
+  expect(c.events[1]).toBe("Buyers trapped at 7,273 (1-hour swing) · 7:30 AM");
+  const unknown = { ...trap, relationToMove: "MOVE_UNKNOWN", strength: "NORMAL" };
+  const u = byKey(selectEngine29PreviewView(build({ levelsTraps: { ...moveCards, recentEvents: [unknown] } }), { now: NOW })).levelsTraps;
+  expect(u.headline).toBe("BUYERS TRAPPED at 7,273");
+  expect(u.tone).toBe("warn");
+});
+
+test("Levels & Traps: old backend (no relationToMove) keeps today's wording and colors", () => {
+  const c = byKey(selectEngine29PreviewView(full, { now: NOW })).levelsTraps;
+  expect(c.headline).toBe("BUYERS TRAPPED at 7,273");
+  expect(c.tone).toBe("warn");
+  expect(c.events.join("\n")).not.toMatch(/the move/);
+  expect(c.eventTones).toEqual(["text", "text"]);
+});
+
 test("foundations strip and page-level stale label", () => {
   const v = selectEngine29PreviewView(full, { now: NOW });
   expect(v.dataStale).toBe(false);
@@ -337,6 +379,7 @@ test("wording rules: no trade words or internal labels anywhere on the page", ()
     { ...full, dataQuality: { esResolvedSymbol: "ESH7" }, timestamp: "2026-12-14T15:00:00.000Z" },
     build({ activeMove: { ...activeMove, stale: true }, oneHour: { available: false, unavailableReason: "H1_NO_FINISHED_BARS" } }),
     build({ levelsTraps: { ...levelsTraps, warnings: liveBothWarnings } }),
+    build({ levelsTraps: moveCards }),
   ];
   const strings = [];
   const walk = (x) => {
