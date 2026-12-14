@@ -18,6 +18,7 @@
 import React from "react";
 import { useDashboardSnapshot } from "../../../hooks/useDashboardSnapshot";
 import Engine22MarketStructureCard from "../RowChart/overlays/Engine22MarketStructureCard";
+import { applyEngine22RollDisplay } from "../RowChart/engine22RollDisplay";
 import Engine27TraderIntelligenceV2 from "./Engine27TraderIntelligenceV2";
 
 /* -------------------- env helpers -------------------- */
@@ -240,7 +241,8 @@ function getEngine22Display(snapshot) {
 }
 
 function getEngine22CurrentWavelength(snapshot) {
-  return snapshot?.strategies?.[STRATEGY_ID_MAP.SCALP]?.engine22WaveStrategy?.currentWavelength || null;
+  // Contract roll (owner 12/13): Micro/Submicro/Subminute cards translated by the backend are shown in ESH7 prices.
+  return applyEngine22RollDisplay(snapshot?.strategies?.[STRATEGY_ID_MAP.SCALP]?.engine22WaveStrategy?.currentWavelength || null);
 }
 
 function getMicroW2W3TransitionFibs(snapshot) {
