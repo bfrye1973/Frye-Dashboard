@@ -126,3 +126,42 @@ test("preview only: own route, live main page and live chart untouched", () => {
   const xray = fs.readFileSync(path.join(__dirname, "Engine25MarketXrayPreview.jsx"), "utf8");
   expect(xray).not.toContain("VolumeTurn");
 });
+
+// ---------------------------------------------------------------- review fixes
+import { markersForAzDate, sequenceReasonText } from "./volumeTurnPreviewModel";
+
+test("sequence unavailable shows the reason, not 'No 1H weakening'", () => {
+  const m = buildTurnWatch(body({ ...SEQ_STATUS, sequenceStatus: { status: "UNAVAILABLE", reason: "ES_BARS_MISSING" },
+    oneHourWeakening: null, tenMinBurst: null, sequence: null }), NOW);
+  expect(m.weakening.text).toBe("Sequence unavailable (ES candles missing)");
+  expect(m.sequence.text).toBe("Sequence unavailable (ES candles missing)");
+  expect(JSON.stringify(m)).not.toContain("No 1H weakening");
+  expect(m.tone).toBe("stale");
+  expect(sequenceReasonText("ES_BARS_STALE")).toBe("ES candles not updating");
+  const ok = buildTurnWatch(body({ ...SEQ_STATUS, sequenceStatus: { status: "OK" } }), NOW);
+  expect(ok.sequence.active).toBe(true);
+});
+
+test("stale greys out the alert colours, not only the text", () => {
+  const routeStale = { ...body(SEQ_STATUS), status: "STALE" };
+  const m = buildTurnWatch(routeStale, NOW);
+  expect(m.stale).toBe(true);
+  expect(m.tone).toBe("stale");
+  expect(m.freshness).toContain("STALE");
+  const html = renderToStaticMarkup(<TurnWatchStrip model={m} />);
+  expect(html).toContain('data-stale="true"');
+  expect(html).toContain("grayscale(1)");
+  expect(html).not.toContain("3px solid #fbbf24"); // no gold alert border when stale
+  expect(html).not.toContain("3px solid #f97316");
+  const fresh = renderToStaticMarkup(<TurnWatchStrip model={buildTurnWatch(body(SEQ_STATUS), NOW)} />);
+  expect(fresh).toContain('data-stale="false"');
+  expect(fresh).toContain("3px solid #fbbf24");
+});
+
+test("marker count only counts markers of the selected date", () => {
+  const other = { ...MARKERS[0], key: "Y", candleStartUtc: "2026-12-11T17:20:00Z" };
+  expect(markersForAzDate([...MARKERS, other], "2026-12-14")).toHaveLength(3);
+  expect(markersForAzDate([...MARKERS, other], "2026-12-11")).toHaveLength(1);
+  const src = fs.readFileSync(path.join(__dirname, "VolumeTurnPreview.jsx"), "utf8");
+  expect(src).toContain("markersForAzDate(");
+});

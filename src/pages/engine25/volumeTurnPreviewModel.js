@@ -44,6 +44,18 @@ function num(v, digits = 1) {
 const METRIC_NAME = { stocksUpPct: "stocks up", volumeBuyPct: "up-volume share", rvolDirectionalPct: "relative-volume share" };
 const SIDE_WORDS = { TO_BUYERS: "buyers' side", TO_SELLERS: "sellers' side" };
 const WEAKEN_WORDS = { BUYERS_FADING: "1H buyers fading", SELLERS_FADING: "1H sellers fading" };
+const SEQ_REASON_TEXT = {
+  ES_BARS_MISSING: "ES candles missing",
+  ES_BARS_STALE: "ES candles not updating",
+  V2_READING_NOT_OK: "latest v2 reading not OK",
+  SEQUENCE_ERROR: "sequence could not be computed",
+  NO_READING_YET: "no reading yet",
+};
+export function sequenceReasonText(reason) {
+  const r = String(reason || "");
+  return SEQ_REASON_TEXT[r] || (r ? r.replace(/_/g, " ").toLowerCase() : "unknown reason");
+}
+
 const V2_REASON_TEXT = {
   V2_TOKEN_MISSING: "the v2 read token is not set on the server",
   V2_FETCH_FAILED: "the v2 cards could not be read",
@@ -105,6 +117,22 @@ export function buildTurnWatch(body, nowMs = Date.now()) {
     };
   }
 
+  const bodyStale = body.status === "STALE";
+  const seqStatus = st.sequenceStatus || body.sequenceStatus || null;
+  if (seqStatus && seqStatus.status === "UNAVAILABLE") {
+    const why = `Sequence unavailable (${sequenceReasonText(seqStatus.reason)})`;
+    const unk = (title) => ({ active: false, title, text: why, detail: null });
+    return {
+      tone: "stale",
+      stale: true,
+      headline: null,
+      weakening: unk("1H weakening"),
+      burst: unk("10M burst"),
+      sequence: unk("Sequence"),
+      freshness: st.sourceTimestamp ? `10M candle ending ${azTime(st.sourceTimestamp)} AZ` : null,
+    };
+  }
+
   const w = st.oneHourWeakening || {};
   const b = st.tenMinBurst || {};
   const s = st.sequence || {};
@@ -142,15 +170,17 @@ export function buildTurnWatch(body, nowMs = Date.now()) {
   }
 
   const ageMs = st.sourceTimestamp ? nowMs - msOf(st.sourceTimestamp) : null;
-  const stale = st.freshness === "STALE" || (ageMs !== null && ageMs > 15 * 60_000);
+  const stale = bodyStale || st.freshness === "STALE" || (ageMs !== null && ageMs > 15 * 60_000);
   return {
-    tone: sequence.active ? "alert" : weakening.active || burst.active ? "watch" : "calm",
+    // Stale: alert colours are greyed out, not only the freshness text.
+    tone: stale ? "stale" : sequence.active ? "alert" : weakening.active || burst.active ? "watch" : "calm",
+    stale,
     headline: null,
     weakening,
     burst,
     sequence,
     freshness: st.sourceTimestamp
-      ? `10M candle ending ${azTime(st.sourceTimestamp)} AZ${stale ? " — STALE" : ""}`
+      ? `10M candle ending ${azTime(st.sourceTimestamp)} AZ${stale ? ` — STALE${bodyStale ? " (add-on not updating)" : ""}` : ""}`
       : null,
   };
 }
@@ -229,4 +259,12 @@ export function markersAt(markers = [], timeSec) {
 /** Bars for one Arizona date (preview day view). bars: [{time (s), ...}]. */
 export function barsForAzDate(bars = [], azDate) {
   return (Array.isArray(bars) ? bars : []).filter((b) => azToday(b.time * 1000) === azDate);
+}
+
+/** Markers whose candle falls on the given Arizona date. */
+export function markersForAzDate(markers = [], azDate) {
+  return (Array.isArray(markers) ? markers : []).filter((m) => {
+    const t = msOf(m?.candleStartUtc);
+    return t !== null && azToday(t) === azDate;
+  });
 }

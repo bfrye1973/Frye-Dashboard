@@ -18,6 +18,7 @@ import {
   buildTurnWatch,
   markerLines,
   markersAt,
+  markersForAzDate,
   toChartMarkers,
 } from "./volumeTurnPreviewModel";
 
@@ -48,6 +49,7 @@ const TONE = {
   alert: COLORS.yellow,
   warn: COLORS.red,
   muted: COLORS.border,
+  stale: COLORS.border,
 };
 
 // Same colors as the live RowChart (DEFAULTS in RowChart/index.jsx). Module-level: stable.
@@ -84,7 +86,8 @@ export function ShadowLabel() {
   );
 }
 
-function Cell({ item, color }) {
+function Cell({ item, color: colorIn, stale = false }) {
+  const color = stale ? COLORS.gray : colorIn;
   return (
     <div
       style={{
@@ -97,7 +100,7 @@ function Cell({ item, color }) {
       <div style={{ color: COLORS.muted, fontSize: 11, fontWeight: 900, textTransform: "uppercase", letterSpacing: 0.5 }}>
         {item.title}
       </div>
-      <div style={{ color: item.active ? COLORS.text : COLORS.muted, fontSize: 14, fontWeight: 800, marginTop: 2 }}>{item.text}</div>
+      <div style={{ color: item.active && !stale ? COLORS.text : COLORS.muted, fontSize: 14, fontWeight: 800, marginTop: 2 }}>{item.text}</div>
       {item.detail ? <div style={{ color: COLORS.muted, fontSize: 12, marginTop: 2 }}>{item.detail}</div> : null}
     </div>
   );
@@ -109,7 +112,10 @@ export function TurnWatchStrip({ model }) {
   return (
     <div
       data-testid="turn-watch"
+      data-stale={m.stale ? "true" : "false"}
       style={{
+        opacity: m.stale ? 0.7 : 1,
+        filter: m.stale ? "grayscale(1)" : "none",
         border: "1px solid rgba(239,68,68,.24)",
         borderLeft: `4px solid ${TONE[m.tone] || COLORS.border}`,
         borderRadius: 12,
@@ -127,9 +133,9 @@ export function TurnWatchStrip({ model }) {
         <div style={{ color: m.tone === "warn" ? COLORS.red : COLORS.muted, fontSize: 13, fontWeight: 700 }}>{m.headline}</div>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Cell item={m.weakening} color={COLORS.gray} />
-          <Cell item={m.burst} color={COLORS.orange} />
-          <Cell item={m.sequence} color={COLORS.yellow} />
+          <Cell item={m.weakening} color={COLORS.gray} stale={m.stale} />
+          <Cell item={m.burst} color={COLORS.orange} stale={m.stale} />
+          <Cell item={m.sequence} color={COLORS.yellow} stale={m.stale} />
         </div>
       )}
     </div>
@@ -256,7 +262,11 @@ export default function VolumeTurnPreview() {
   }, []);
 
   const model = useMemo(() => buildTurnWatch(current), [current]);
-  const markers = date === today ? (Array.isArray(current?.markers) ? current.markers : []) : historyMarkers || [];
+  // Only markers whose candle is on the selected Arizona date (chart and count).
+  const markers = markersForAzDate(
+    date === today ? (Array.isArray(current?.markers) ? current.markers : []) : historyMarkers || [],
+    date
+  );
   const dayBars = useMemo(() => barsForAzDate(bars, date), [bars, date]);
 
   return (
