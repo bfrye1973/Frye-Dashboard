@@ -67,7 +67,7 @@ import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
 // PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
-import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY } from "./volumeTurnOverlayModel";
+import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY, clearVolumeTurnSetting } from "./volumeTurnOverlayModel";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
 import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
 import OwnerWaveAnchorsOverlay from "./overlays/OwnerWaveAnchorsOverlay";
@@ -2773,6 +2773,7 @@ export default function RowChart({
   };
 
   const resetIndicators = () => {
+    clearVolumeTurnSetting(); // Engine 25 Volume Turn (shadow preview): forget the saved toggle too.
     setWaveNodeDegrees([]);
     setWaveNodeStyles(createDefaultWaveNodeStyles());
     setState((s) => ({

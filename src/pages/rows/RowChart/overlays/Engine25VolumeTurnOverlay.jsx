@@ -3,14 +3,22 @@
 // SHADOW, evidence only. Engine 4 does not use it; nothing here changes any engine.
 //   gray dot = 1H weakening start, arrow = 10M burst, gold square "SEQ" = sequence complete.
 // Backend: GET /live/engine25-volume-turn (today) and /history?date= (other visible days,
-// at most MAX_HISTORY_DATES fetches, each day fetched once).
+// at most MAX_HISTORY_DATES per view; days cached at module level across remounts, today never cached).
+// Every request times out after FETCH_TIMEOUT_MS -> unknown. A past day counts as known only when
+// the reply is clean (see historyDayStatus); everything else is shown as unknown, never "no turn".
 // When OFF this component renders nothing and runs no effects (no fetches).
 // Plain language; no buy / sell / long / short / GO words. Times in Arizona.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MARKER_STYLE, markersAt } from "../../../engine25/volumeTurnPreviewModel";
 import {
+  FETCH_TIMEOUT_MS,
+  cachedDay,
+  dayReasonText,
+  fetchJsonWithTimeout,
   historyDatesToFetch,
+  loadDay,
+  unknownDaysIn,
   isFinishedMarker,
   mergeMarkers,
   overlayChartMarkers,
@@ -42,7 +50,7 @@ const BOX = {
   maxWidth: 380,
 };
 
-function Legend({ status, count, unknownDays, note }) {
+function Legend({ status, count, unknownDays = [], note }) {
   const glyphs = [
     [MARKER_STYLE.WEAKENING_START.color, "●", "1H weakening"],
     [MARKER_STYLE.BURST_TO_BUYERS.color, "▲", "burst"],
@@ -70,9 +78,13 @@ function Legend({ status, count, unknownDays, note }) {
           </div>
           <div>
             {count} marker{count === 1 ? "" : "s"} on finished candles
-            {unknownDays > 0 ? ` · ${unknownDays} past day${unknownDays === 1 ? "" : "s"} unknown` : ""}
             {" · hover a marked candle · AZ times"}
           </div>
+          {unknownDays.length ? (
+            <div data-testid="volume-turn-unknown-days" style={{ color: "#f97316" }}>
+              Unknown (not "no turn"): {unknownDays.map((u) => `${u.date} ${dayReasonText(u.why)}`).join(" · ")}
+            </div>
+          ) : null}
         </>
       )}
     </div>
@@ -84,7 +96,8 @@ function ActiveOverlay({ chart, priceSeries, bars }) {
   const [range, setRange] = useState(null);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [hover, setHover] = useState([]);
-  const historyRef = useRef(new Map()); // date -> { status: "pending" | "ok" | "unknown", markers }
+  const currentInFlightRef = useRef(false);
+  const currentSeqRef = useRef(0);
   const seriesUsedRef = useRef(null);
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -92,17 +105,23 @@ function ActiveOverlay({ chart, priceSeries, bars }) {
     return () => { mountedRef.current = false; };
   }, []);
 
-  // Today: current route, refreshed every minute while ON.
+  // Today: current route, refreshed every minute while ON. Skips while a request is open;
+  // only the newest request's reply is used; timeout -> unknown.
   useEffect(() => {
     let alive = true;
     const load = async () => {
+      if (currentInFlightRef.current) return;
+      currentInFlightRef.current = true;
+      const seq = ++currentSeqRef.current;
+      let body;
       try {
-        const r = await fetch(CURRENT_URL, { cache: "no-store" });
-        const j = await r.json();
-        if (alive) setCurrent(j);
-      } catch {
-        if (alive) setCurrent({ ok: false, reason: "BACKEND_UNREACHABLE" });
+        body = await fetchJsonWithTimeout(CURRENT_URL, { timeoutMs: FETCH_TIMEOUT_MS });
+      } catch (e) {
+        body = { ok: false, reason: e?.message === "TIMEOUT" ? "TIMEOUT" : "BACKEND_UNREACHABLE" };
+      } finally {
+        currentInFlightRef.current = false;
       }
+      if (alive && seq === currentSeqRef.current) setCurrent(body);
     };
     load();
     const id = setInterval(load, REFRESH_MS);
@@ -137,33 +156,25 @@ function ActiveOverlay({ chart, priceSeries, bars }) {
     };
   }, [chart]);
 
-  // Past visible days: history route, each date fetched once, bounded.
+  // Past visible days: history route through the module-level day cache (bounded per view).
+  const pastDates = useMemo(() => (range ? historyDatesToFetch(range.from, range.to) : []), [range]);
   useEffect(() => {
-    if (!range) return;
-    const dates = historyDatesToFetch(range.from, range.to).filter((d) => !historyRef.current.has(d));
-    dates.forEach((d) => {
-      historyRef.current.set(d, { status: "pending", markers: [] });
-      fetch(HISTORY_URL(d), { cache: "no-store" })
-        .then((r) => r.json())
-        .then((j) => {
-          const ok = j && j.ok !== false && Array.isArray(j.markers);
-          historyRef.current.set(d, { status: ok ? "ok" : "unknown", markers: ok ? j.markers : [] });
-        })
-        .catch(() => historyRef.current.set(d, { status: "unknown", markers: [] }))
-        .finally(() => { if (mountedRef.current) setHistoryVersion((v) => v + 1); });
+    pastDates.forEach((d) => {
+      loadDay(d, (date) => fetchJsonWithTimeout(HISTORY_URL(date), { timeoutMs: FETCH_TIMEOUT_MS }))
+        .then((changed) => { if (changed && mountedRef.current) setHistoryVersion((v) => v + 1); })
+        .catch(() => {});
     });
-  }, [range]);
+  }, [pastDates]);
 
   const markers = useMemo(() => {
-    const hist = [...historyRef.current.values()].map((h) => h.markers);
+    const hist = pastDates.map((d) => cachedDay(d)).filter((c) => c && c.known).map((c) => c.markers);
     return mergeMarkers(Array.isArray(current?.markers) ? current.markers : [], ...hist);
-  }, [current, historyVersion]); // eslint-disable-line react-hooks/exhaustive-deps -- historyRef is read on each history update
+  }, [current, pastDates, historyVersion]); // eslint-disable-line react-hooks/exhaustive-deps -- day cache is read on each update
 
-  const unknownDays = useMemo(() => {
-    if (!range) return 0;
-    return historyDatesToFetch(range.from, range.to)
-      .filter((d) => historyRef.current.get(d)?.status === "unknown").length;
-  }, [range, historyVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const unknownDays = useMemo(
+    () => unknownDaysIn(pastDates),
+    [pastDates, historyVersion] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   // Bars identity changes on every tick; markers only need re-placing when the candle set changes.
   const lastBarTime = bars?.length ? bars[bars.length - 1]?.time : null;
@@ -234,7 +245,7 @@ export default function Engine25VolumeTurnOverlay({
 }) {
   if (!visible) return null;
   if (timeframe !== "10m") {
-    return <Legend note="Volume Turn markers show on the 10m chart only." status={{ known: false, text: "" }} count={0} unknownDays={0} />;
+    return <Legend note="Volume Turn markers show on the 10m chart only." status={{ known: false, text: "" }} count={0} />;
   }
   if (!chartReady || !chart || !priceSeries) return null;
   return <ActiveOverlay chart={chart} priceSeries={priceSeries} bars={bars} />;

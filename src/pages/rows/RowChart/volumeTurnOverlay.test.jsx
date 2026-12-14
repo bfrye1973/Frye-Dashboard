@@ -18,6 +18,18 @@ import {
   overlayMarkerLines,
   overlayStatus,
   volumeTurnOverlayEnabled,
+  VOLUME_TURN_STORAGE_KEY,
+  FETCH_TIMEOUT_MS,
+  UNKNOWN_DAY_RETRY_MS,
+  cachedDay,
+  clearDayCache,
+  clearVolumeTurnSetting,
+  dayNeedsFetch,
+  fetchJsonWithTimeout,
+  historyDayStatus,
+  loadDay,
+  storeDay,
+  unknownDaysIn,
 } from "./volumeTurnOverlayModel";
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
 import IndicatorsToolbar from "./IndicatorsToolbar";
@@ -204,4 +216,141 @@ test("no buy / sell / long / short / GO words in the new UI text", () => {
     const strings = src.match(/"[^"\n]*"|`[^`\n]*`/g) || [];
     for (const s of strings) expect(s).not.toMatch(FORBIDDEN_WORDS);
   }
+});
+
+// ------------------------------------------------------------------ review fixes (#329)
+
+const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
+// Shape of GET /history?date= (synthetic).
+const hist = (extra = {}) => ({ ok: true, shadowOnly: true, evidenceOnly: true, date: "2026-12-11", sequenceStatus: null, markers: [], readings: [{ candleStartUtc: "x" }], reason: null, ...extra });
+
+describe("1. past day known only when the reply is clean", () => {
+  test.each([
+    ["READ_FAILED", hist({ reason: "READ_FAILED" }), "READ_FAILED"],
+    ["FILE_TOO_LARGE", hist({ reason: "FILE_TOO_LARGE" }), "FILE_TOO_LARGE"],
+    ["NO_READINGS_FOR_DATE", hist({ reason: "NO_READINGS_FOR_DATE", readings: [] }), "NO_READINGS_FOR_DATE"],
+    ["sequence UNAVAILABLE", hist({ sequenceStatus: { status: "UNAVAILABLE", reason: "ES_BARS_MISSING" } }), "SEQUENCE_UNAVAILABLE"],
+    ["empty, no readings (markers file can't be told apart)", hist({ readings: [] }), "NO_READINGS"],
+    ["readings field missing", hist({ readings: undefined }), "NO_READINGS"],
+    ["markers file missing (future backend field)", hist({ markersFile: "NOT_FOUND" }), "MARKERS_FILE_MISSING"],
+    ["markers reason (future backend field)", hist({ markersReason: "READ_FAILED" }), "READ_FAILED"],
+    ["ok:false", { ok: false, reason: "BAD_DATE" }, "BAD_DATE"],
+    ["markers not an array", hist({ markers: null }), "NOT_OK"],
+    ["no body", null, "FETCH_FAILED"],
+  ])("%s -> unknown", (_n, body, why) => {
+    expect(historyDayStatus(body)).toEqual({ known: false, markers: [], why });
+  });
+  test("clean reply -> known (zero markers with readings is a real 'nothing')", () => {
+    expect(historyDayStatus(hist())).toEqual({ known: true, markers: [], why: null });
+    expect(historyDayStatus(hist({ markers: MARKERS, markersFile: "OK" })).known).toBe(true);
+  });
+});
+
+describe("2. timeouts, in-flight guard, newest reply wins", () => {
+  afterEach(() => { jest.useRealTimers(); clearDayCache(); });
+
+  test("hung request -> TIMEOUT after 15 s -> day unknown", async () => {
+    jest.useFakeTimers();
+    expect(FETCH_TIMEOUT_MS).toBe(15000);
+    const hang = jest.fn(() => new Promise(() => {}));
+    const p = fetchJsonWithTimeout("u", { fetchImpl: hang });
+    const caught = p.catch((e) => e.message);
+    jest.advanceTimersByTime(15000);
+    expect(await caught).toBe("TIMEOUT");
+    const now = () => NOW;
+    const done = loadDay("2026-12-11", () => fetchJsonWithTimeout("u", { fetchImpl: hang }), now);
+    await flush(); // request started
+    jest.advanceTimersByTime(14999);
+    await flush();
+    expect(cachedDay("2026-12-11")).toBeNull(); // still loading (counted as unknown, not "nothing")
+    expect(unknownDaysIn(["2026-12-11"])).toEqual([{ date: "2026-12-11", why: "LOADING" }]);
+    jest.advanceTimersByTime(1);
+    await done;
+    expect(cachedDay("2026-12-11")).toMatchObject({ known: false, why: "TIMEOUT" });
+  });
+
+  test("an older reply never overwrites a newer one", () => {
+    expect(storeDay("2026-12-11", { known: true, markers: [MARKERS[0]], why: null }, 200, NOW)).toBe(true);
+    expect(storeDay("2026-12-11", { known: false, markers: [], why: "READ_FAILED" }, 100, NOW)).toBe(false);
+    expect(cachedDay("2026-12-11").known).toBe(true);
+  });
+
+  test("1-min refresh skips while the current request is open", async () => {
+    jest.useFakeTimers();
+    jest.spyOn(Date, "now").mockReturnValue(NOW);
+    global.fetch = jest.fn(() => new Promise(() => {})); // never answers
+    const series = { setMarkers: jest.fn() };
+    const ts = { getVisibleRange: () => ({ from: BARS[0].time, to: BARS[4].time }), subscribeVisibleTimeRangeChange() {}, unsubscribeVisibleTimeRangeChange() {} };
+    const chart = { timeScale: () => ts, subscribeCrosshairMove() {}, unsubscribeCrosshairMove() {} };
+    const el = document.createElement("div");
+    const root = createRoot(el);
+    await act(async () => { root.render(<Engine25VolumeTurnOverlay visible chart={chart} priceSeries={series} chartReady bars={BARS} />); });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    await act(async () => { jest.advanceTimersByTime(10_000); }); // still open, refresh not due
+    await act(async () => { jest.advanceTimersByTime(50_000); }); // refresh due, request still open -> skipped
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    await act(async () => { jest.advanceTimersByTime(FETCH_TIMEOUT_MS); await flush(); }); // timed out (at 15 s)
+    expect(el.textContent).toMatch(/Today: unknown \(timeout\)/);
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(global.fetch).toHaveBeenCalledTimes(2); // next refresh runs once the old one is closed
+    act(() => root.unmount());
+    Date.now.mockRestore();
+  });
+});
+
+describe("3. day cache survives remounts; today never cached", () => {
+  afterEach(() => clearDayCache());
+
+  test("remount (e.g. timeframe change) does not refetch a known day", async () => {
+    jest.spyOn(Date, "now").mockReturnValue(NOW);
+    const current = { ok: true, status: "OK", state: { status: { read: "NONE", sourceTimestamp: "2026-12-14T18:00:00Z", freshness: "FRESH" } }, markers: [] };
+    global.fetch = jest.fn((url) => Promise.resolve({
+      json: () => Promise.resolve(/history/.test(url)
+        ? (/2026-12-11/.test(url) ? hist({ reason: "READ_FAILED" }) : hist())
+        : current),
+    }));
+    const ts = { getVisibleRange: () => ({ from: sec("2026-12-11T16:00:00Z"), to: BARS[4].time }), subscribeVisibleTimeRangeChange() {}, unsubscribeVisibleTimeRangeChange() {} };
+    const chart = { timeScale: () => ts, subscribeCrosshairMove() {}, unsubscribeCrosshairMove() {} };
+    const series = { setMarkers: jest.fn() };
+    const mount = async () => {
+      const el = document.createElement("div");
+      const root = createRoot(el);
+      await act(async () => { root.render(<Engine25VolumeTurnOverlay visible chart={chart} priceSeries={series} chartReady bars={BARS} />); });
+      await act(async () => { await flush(); });
+      return { el, root };
+    };
+    const a = await mount();
+    const histUrls = () => global.fetch.mock.calls.map((c) => c[0]).filter((u) => /history/.test(u));
+    // Dec 11 (Fri) and Dec 13 (Sun); Dec 12 is a Saturday; Dec 14 is today (current route).
+    expect(histUrls().map((u) => u.slice(-10)).sort()).toEqual(["2026-12-11", "2026-12-13"]);
+    expect(a.el.textContent).toMatch(/Unknown \(not "no turn"\): 2026-12-11 read failed/);
+    act(() => a.root.unmount());
+    const b = await mount();
+    expect(histUrls()).toHaveLength(2); // known Dec 13 cached; failed Dec 11 waits for the retry window
+    act(() => b.root.unmount());
+    expect(cachedDay("2026-12-14")).toBeNull();
+    expect(storeDay("2026-12-14", { known: true, markers: [], why: null }, NOW, NOW)).toBe(false);
+    expect(dayNeedsFetch("2026-12-14", NOW)).toBe(false);
+    expect(dayNeedsFetch("2026-12-11", NOW + UNKNOWN_DAY_RETRY_MS)).toBe(true);
+    expect(dayNeedsFetch("2026-12-13", NOW + UNKNOWN_DAY_RETRY_MS)).toBe(false);
+    expect(unknownDaysIn(["2026-12-13", "2026-12-11", "2026-12-10"]).map((u) => u.why)).toEqual(["READ_FAILED", "LOADING"]);
+    Date.now.mockRestore();
+  });
+});
+
+describe("4. chart reset clears the saved toggle", () => {
+  test("clearVolumeTurnSetting removes the stored value", () => {
+    const store = new Map([[VOLUME_TURN_STORAGE_KEY, "on"], ["other", "x"]]);
+    const storage = { removeItem: (k) => store.delete(k) };
+    expect(clearVolumeTurnSetting(storage)).toBe(true);
+    expect(store.has(VOLUME_TURN_STORAGE_KEY)).toBe(false);
+    expect(store.get("other")).toBe("x");
+    window.localStorage.setItem(VOLUME_TURN_STORAGE_KEY, "on");
+    clearVolumeTurnSetting();
+    expect(window.localStorage.getItem(VOLUME_TURN_STORAGE_KEY)).toBeNull();
+  });
+  test("RowChart reset calls it", () => {
+    const src = fs.readFileSync(path.join(__dirname, "index.jsx"), "utf8");
+    expect(src).toMatch(/const resetIndicators = \(\) => \{\s*clearVolumeTurnSetting\(\);/);
+  });
 });

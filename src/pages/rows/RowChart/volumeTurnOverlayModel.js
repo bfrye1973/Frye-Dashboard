@@ -162,3 +162,142 @@ export function overlayStatus(body, nowMs = Date.now()) {
     : null;
   return { known: true, text: when ? `Today: updated to the 10M candle ending ${when} AZ` : "Today: updating" };
 }
+
+// ---------------------------------------------------------------------------
+// Review fixes (Engine 25 Reviewer on #329): past-day status, timeouts, day cache, reset.
+
+export const FETCH_TIMEOUT_MS = 15_000;
+export const UNKNOWN_DAY_RETRY_MS = 5 * 60_000;
+
+const DAY_REASON_TEXT = {
+  NO_READINGS_FOR_DATE: "closed / no data",
+  READ_FAILED: "read failed",
+  FILE_TOO_LARGE: "file too large",
+  NO_READINGS: "no readings logged",
+  MARKERS_FILE_MISSING: "markers file missing",
+  TIMEOUT: "timed out",
+  FETCH_FAILED: "could not load",
+  SEQUENCE_UNAVAILABLE: "sequence unavailable",
+  NOT_OK: "not available",
+  LOADING: "loading",
+};
+export function dayReasonText(code) {
+  return DAY_REASON_TEXT[code] || String(code || "unknown").replace(/_/g, " ").toLowerCase();
+}
+
+/**
+ * One /history?date= reply -> { known, markers, why }.
+ * Known ONLY when ok:true, no reason, markers is an array, sequenceStatus is not UNAVAILABLE,
+ * at least one reading was logged, and (when the backend says so) the markers file was read.
+ * Everything else is unknown (never "no turn").
+ * Note: today's backend returns markers:[] silently when the markers file is missing; the
+ * optional `markersFile` / `markersReason` fields are honoured if the backend adds them.
+ */
+export function historyDayStatus(body) {
+  const unknown = (why) => ({ known: false, markers: [], why });
+  if (!body || typeof body !== "object") return unknown("FETCH_FAILED");
+  if (body.ok !== true) return unknown(body.reason ? String(body.reason) : "NOT_OK");
+  if (body.reason) return unknown(String(body.reason));
+  if (!Array.isArray(body.markers)) return unknown("NOT_OK");
+  if (body.sequenceStatus && body.sequenceStatus.status === "UNAVAILABLE") return unknown("SEQUENCE_UNAVAILABLE");
+  if (body.markersReason) return unknown(String(body.markersReason));
+  if (body.markersFile && body.markersFile !== "OK") {
+    return unknown(body.markersFile === "NOT_FOUND" ? "MARKERS_FILE_MISSING" : String(body.markersFile));
+  }
+  if (!Array.isArray(body.readings) || body.readings.length === 0) return unknown("NO_READINGS");
+  return { known: true, markers: body.markers, why: null };
+}
+
+/** fetch + JSON with a timeout (rejects with Error("TIMEOUT")). */
+export function fetchJsonWithTimeout(url, { timeoutMs = FETCH_TIMEOUT_MS, fetchImpl } = {}) {
+  const f = fetchImpl || (typeof fetch !== "undefined" ? fetch : null);
+  if (!f) return Promise.reject(new Error("FETCH_FAILED"));
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { ctrl?.abort(); } catch {}
+      reject(new Error("TIMEOUT"));
+    }, timeoutMs);
+  });
+  const req = Promise.resolve()
+    .then(() => f(url, { cache: "no-store", signal: ctrl?.signal }))
+    .then((r) => r.json());
+  return Promise.race([req, timeout]).finally(() => clearTimeout(timer));
+}
+
+// Module-level day cache: survives overlay remounts (timeframe change, fullscreen, chart rebuild).
+// Today is never cached. Known days are kept; unknown days are retried after UNKNOWN_DAY_RETRY_MS.
+const DAY_CACHE = new Map(); // date -> { known, markers, why, requestedAt, storedAt }
+const DAY_PENDING = new Map(); // date -> requestedAt
+
+export function clearDayCache() {
+  DAY_CACHE.clear();
+  DAY_PENDING.clear();
+}
+
+export function cachedDay(date) {
+  return DAY_CACHE.get(date) || null;
+}
+
+export function isDayPending(date) {
+  return DAY_PENDING.has(date);
+}
+
+/** Should this past date be fetched now? */
+export function dayNeedsFetch(date, nowMs = Date.now()) {
+  if (date >= azToday(nowMs)) return false;
+  if (DAY_PENDING.has(date)) return false;
+  const c = DAY_CACHE.get(date);
+  if (!c) return true;
+  return !c.known && nowMs - c.storedAt >= UNKNOWN_DAY_RETRY_MS;
+}
+
+/** Store a day's result; an older request never overwrites a newer one; today never stored. */
+export function storeDay(date, status, requestedAt, nowMs = Date.now()) {
+  if (DAY_PENDING.get(date) === requestedAt) DAY_PENDING.delete(date);
+  if (date >= azToday(nowMs)) return false;
+  const prev = DAY_CACHE.get(date);
+  if (prev && prev.requestedAt > requestedAt) return false;
+  DAY_CACHE.set(date, { ...status, requestedAt, storedAt: nowMs });
+  return true;
+}
+
+/**
+ * Fetch one past day through the cache. Resolves to true when the cache changed.
+ * fetcher(date) -> Promise<body>.
+ */
+export function loadDay(date, fetcher, nowFn = Date.now) {
+  if (!dayNeedsFetch(date, nowFn())) return Promise.resolve(false);
+  const requestedAt = nowFn();
+  DAY_PENDING.set(date, requestedAt);
+  return Promise.resolve()
+    .then(() => fetcher(date))
+    .then(
+      (body) => historyDayStatus(body),
+      (e) => ({ known: false, markers: [], why: e?.message === "TIMEOUT" ? "TIMEOUT" : "FETCH_FAILED" })
+    )
+    .then((status) => storeDay(date, status, requestedAt, nowFn()));
+}
+
+/** Past dates in range that are not known yet (loading, failed, or no data) -> reason codes. */
+export function unknownDaysIn(dates = []) {
+  return dates
+    .map((d) => {
+      const c = DAY_CACHE.get(d);
+      if (c && c.known) return null;
+      return { date: d, why: c ? c.why : "LOADING" };
+    })
+    .filter(Boolean);
+}
+
+/** Chart reset: forget the saved toggle setting too. */
+export function clearVolumeTurnSetting(storage) {
+  try {
+    const s = storage || (typeof window !== "undefined" ? window.localStorage : null);
+    s?.removeItem(VOLUME_TURN_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
