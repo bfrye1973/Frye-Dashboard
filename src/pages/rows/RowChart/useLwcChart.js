@@ -8,7 +8,7 @@ import { createChart } from "lightweight-charts";
  * - Sizes from the parent (prevents tiny-start)
  * - Observes ONLY the parent (no feedback loops)
  * - Locks timezone to America/Phoenix
- * Returns { containerRef, chart, setData }.
+ * Returns { containerRef, chart, setData, setMarkers }.
  */
 export default function useLwcChart({ theme }) {
   const containerRef = useRef(null);   // div.tv-lightweight-charts
@@ -98,5 +98,11 @@ export default function useLwcChart({ theme }) {
     }
   };
 
-  return { containerRef, chart, setData };
+  // Added for the Engine 25 Volume Turn preview (markers on the candles).
+  const setMarkers = (markers) => {
+    if (!seriesRef.current) return;
+    try { seriesRef.current.setMarkers(markers || []); } catch {}
+  };
+
+  return { containerRef, chart, setData, setMarkers };
 }

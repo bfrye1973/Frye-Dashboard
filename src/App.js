@@ -45,6 +45,11 @@ const SectorParticipationV2Preview = React.lazy(() =>
   import("./pages/engine25/SectorParticipationV2Preview")
 );
 
+// PREVIEW ONLY: Engine 25 Volume Turn add-on (shadow). Live page and live chart unchanged.
+const VolumeTurnPreview = React.lazy(() =>
+  import("./pages/engine25/VolumeTurnPreview")
+);
+
 const Engine25EodStructureDetail = React.lazy(() =>
   import("./pages/engine25/Engine25EodStructureDetail")
 );
@@ -365,6 +370,15 @@ export default function App() {
               element={
                 <RedlineAppShell>
                   <SectorParticipationV2Preview />
+                </RedlineAppShell>
+              }
+            />
+
+            <Route
+              path="/engine25-volume-turn-preview"
+              element={
+                <RedlineAppShell>
+                  <VolumeTurnPreview />
                 </RedlineAppShell>
               }
             />
