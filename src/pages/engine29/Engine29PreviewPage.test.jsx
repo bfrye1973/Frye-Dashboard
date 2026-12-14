@@ -29,6 +29,27 @@ test("a new card renders headline, sentence, warning, stale label and notes", ()
   expect(html).toContain("Recent events");
 });
 
+test("a weak trap (against the move) renders tagged and muted; a trap with the move keeps its color", () => {
+  const v = selectEngine29PreviewView({
+    timestamp: "2026-12-14T16:38:00.000Z",
+    marketCharacter: { vnext: { cards: {
+      levelsTraps: {
+        available: true, stale: false, contract: "ESH7", sources: {}, currentLevels: [],
+        warnings: { LONG_RISK: false, SHORT_RISK: false, active: [] },
+        recentEvents: [
+          { id: "w", type: "SELLERS_TRAPPED", barTime: "2026-12-14T16:35:00.000Z", level: 7138, levelSources: [], pastLevelPts: 1, relationToMove: "AGAINST_MOVE", strength: "WEAK" },
+          { id: "n", type: "BUYERS_TRAPPED", barTime: "2026-12-14T16:20:00.000Z", level: 7150, levelSources: [], pastLevelPts: 1, relationToMove: "WITH_MOVE", strength: "NORMAL" },
+        ],
+      },
+    } } },
+  }, { now: NOW });
+  const html = renderToStaticMarkup(<NewCard card={v.cards[4]} />);
+  expect(html).toContain("SELLERS TRAPPED at 7,138 (against the move — weak)");
+  expect(html).toMatch(/data-weak="true"[^>]*>Sellers trapped at 7,138 \(against the move — weak\)/);
+  expect(html).toContain("Buyers trapped at 7,150 (with the move)");
+  expect(html).not.toMatch(/data-weak="true"[^>]*>Buyers trapped/);
+});
+
 test("the compare page renders the new side and the old side before data arrives", () => {
   const html = renderToStaticMarkup(<Engine29PreviewPage />);
   expect(html).toContain("ENGINE 29 — NEW VS OLD CARDS");
