@@ -32,7 +32,7 @@ export default function Engine29PreviewPage() {
         <div style={{ display: "grid", gridTemplateColumns: "minmax(440px, 0.8fr) minmax(0, 1.2fr)", gap: 16, alignItems: "start" }}>
           <div style={{ display: "grid", gap: 12, minWidth: 0 }}>
             <div style={{ fontSize: 15, fontWeight: 900, color: C.purple, letterSpacing: "0.04em" }}>NEW CARDS (LIVE)</div>
-            <Engine29NewCardsBody data={data} error={error} view={view} compact />
+            <Engine29NewCardsBody data={data} error={error} view={view} />
           </div>
 
           <div style={{ display: "grid", gap: 12, minWidth: 0, overflowX: "auto" }}>

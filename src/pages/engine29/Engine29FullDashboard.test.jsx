@@ -45,3 +45,28 @@ test("the 5 new cards, the status strip and a header that names the stale card",
   expect(head).not.toContain("DEGRADED");
   OLD_CARD_TEXT.forEach((t) => expect(body + head).not.toContain(t));
 });
+
+test("readability: 3 + 2 card grid, both warning lines, levels hidden behind a toggle", () => {
+  const withTraps = { ...data, marketCharacter: { vnext: { ...data.marketCharacter.vnext, cards: {
+    ...data.marketCharacter.vnext.cards,
+    levelsTraps: {
+      available: true, stale: false, contract: "ESH7", sources: {},
+      currentLevels: [{ price: 7169.75, sources: ["ENGINE22_SUBMICRO"] }, { price: 7167, sources: ["ENGINE22_SUBMICRO"] }],
+      warnings: { LONG_RISK: true, SHORT_RISK: true, active: [
+        { warning: "SHORT_RISK", eventType: "SELLERS_TRAPPED", level: 7169.25, barsSince: 3, expiresAfterBars: 6 },
+        { warning: "LONG_RISK", eventType: "BUYERS_TRAPPED", level: 7169.75, barsSince: 1, expiresAfterBars: 6 },
+      ] },
+      newEvents: [], recentEvents: [],
+    },
+  } } } };
+  const view = selectEngine29PreviewView(withTraps, { now: NOW });
+  const html = renderToStaticMarkup(<Engine29NewCardsBody data={withTraps} error={null} view={view} />);
+  expect(html).toContain('data-testid="engine29-cards-grid"');
+  expect((html.match(/class="e29-top"/g) || []).length).toBe(3);
+  expect((html.match(/class="e29-bottom"/g) || []).length).toBe(2);
+  expect(html).toContain("In zone: long risk — buyers trapped at 7,169.75 (1 candle ago)");
+  expect(html).toContain("In zone: short risk — sellers trapped at 7,169.25 (3 candles ago)");
+  expect(html.indexOf("buyers trapped at 7,169.75")).toBeLessThan(html.indexOf("sellers trapped at 7,169.25"));
+  expect(html).toContain("Show levels (2)");
+  expect(html).not.toContain('data-testid="engine29-levels-levelsTraps"'); // collapsed by default
+});
