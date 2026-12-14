@@ -1,0 +1,23 @@
+name: Engine 25 Volume Turn preview (frontend)
+# Preview page /engine25-volume-turn-preview (shadow, evidence only). Synthetic data only.
+on:
+  pull_request:
+    paths:
+      - "src/pages/engine25/VolumeTurnPreview.jsx"
+      - "src/pages/engine25/volumeTurnPreviewModel.js"
+      - "src/pages/engine25/volumeTurnPreview.test.jsx"
+      - "src/pages/rows/RowChart/useLwcChart.js"
+      - "src/App.js"
+      - ".github/workflows/engine25-volume-turn-preview.yml"
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine25/volumeTurnPreview
+      - run: npm run build
