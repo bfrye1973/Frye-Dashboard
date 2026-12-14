@@ -831,7 +831,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
       <div style={{border:"1px solid #344156",borderRadius:8,padding:7,background:"#0b1420",display:"grid",gap:5}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:4,flexWrap:"wrap"}}>
           <strong style={{fontSize:10,color:"#e2e8f0"}}>INVALIDATION ZONES - WAVE RISK / PROTECTION</strong>
-          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>W2 DOWN DEVELOPING</span>
+          <span style={{fontSize:9,color:"#94a3b8",fontWeight:900}}>{protectionTag(nov29)}</span>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:5}}>
           <div style={{padding:6,borderRadius:6,background:"#19150b",border:"1px solid rgba(245,158,11,.45)",minWidth:0}}>
@@ -845,7 +845,7 @@ function Engine22WaveRiskStrip({degree,wavelength,protection,invalidations}) {
             <div style={{fontSize:9,color:"#cbd5e1"}}>{nov29.structuralReferenceLabel || "W1 origin"}</div>
           </div>
         </div>
-        <div style={{fontSize:9,color:"#94a3b8"}}>Below W1 origin breaks the W2 count • review only, not a trade stop</div>
+        <div style={{fontSize:9,color:"#94a3b8"}}>{typeof nov29.hardLimit?.label==="string"&&nov29.hardLimit.label?nov29.hardLimit.label+" • review only, not a trade stop":"Below W1 origin breaks the W2 count • review only, not a trade stop"}</div>
         <div style={{fontSize:9,color:"#64748b"}}>Read only • Not a trade stop or permission</div>
       </div>
     );
@@ -1237,6 +1237,14 @@ function Engine22DegreeCard({
   );
 }
 
+// Owner 12/14: the protection box names the card's own active wave (e.g. "(B) DOWN DEVELOPING", "C DOWN DEVELOPING") and uses the
+// card's hard-limit text from the backend; cards without them keep the old W2 wording.
+export function protectionTag(card){
+  const w=card?.activeWave,d=card?.direction;
+  if(!w||(d!=="UP"&&d!=="DOWN"))return "W2 DOWN DEVELOPING";
+  const mark=w==="A"||w==="B"||w==="C"?"("+w+")":String(w);
+  return (card?.degree==="submicro"&&w==="C"?"c":mark)+" "+d+" DEVELOPING";
+}
 export default function Engine22MarketStructureCard({
   engine22V3Projection = null,
   engine22Display,
