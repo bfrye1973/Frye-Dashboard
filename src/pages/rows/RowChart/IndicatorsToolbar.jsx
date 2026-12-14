@@ -4,6 +4,7 @@
 import React from "react";
 import { e1ReplayMonths } from "../../engine1/engine1ZonesModel";
 import {WAVE_NODE_DEGREES,waveNodeDisplayStyle} from "./waveNodePresentation";
+import { VOLUME_TURN_STORAGE_KEY } from "./volumeTurnOverlayModel";
 
 // Ironbeam Level 2 test overlay is retired; keep the code, hide the menu item.
 export const SHOW_IRONBEAM_LEVEL2_TEST=false;
@@ -239,6 +240,8 @@ export default function IndicatorsToolbar({
 
   engine25CompositeOverlay = true,
   engine25Timeline = false,
+  engine25VolumeTurn = false,
+  volumeTurnOverlayFlag = false,
   esMasterLine = false,
 
   engine29CrossMarketPanel = false,
@@ -765,6 +768,21 @@ export default function IndicatorsToolbar({
                     />{" "}
                     Market Health Timeline
                   </label>
+
+                  {volumeTurnOverlayFlag ? (
+                    <label title="PREVIEW. Engine 25 Volume Turn markers on the ES 10m candles: gray dot = 1H weakening start, arrow = 10M burst, gold square = sequence complete. Evidence only (shadow); Engine 4 does not use it.">
+                      <input
+                        type="checkbox"
+                        checked={!!engine25VolumeTurn}
+                        onChange={(e) => {
+                          const on = e.target.checked;
+                          try{window.localStorage?.setItem(VOLUME_TURN_STORAGE_KEY,on?"on":"off");}catch{}
+                          onChange?.({ engine25VolumeTurn: on });
+                        }}
+                      />{" "}
+                      Volume Turn (shadow)
+                    </label>
+                  ) : null}
                 </div>
 
                 {divider}

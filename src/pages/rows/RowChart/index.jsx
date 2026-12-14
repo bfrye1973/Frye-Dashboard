@@ -65,6 +65,9 @@ import TraderViewChartPanel from "./overlays/TraderViewChartPanel";
 import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
 import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
+// PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
+import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
+import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY } from "./volumeTurnOverlayModel";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
 import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
 import OwnerWaveAnchorsOverlay from "./overlays/OwnerWaveAnchorsOverlay";
@@ -1115,6 +1118,8 @@ export default function RowChart({
 
     engine25CompositeOverlay: false,
     engine25Timeline: false,
+    // Engine 25 Volume Turn (shadow preview): OFF by default; drawn only when the flag is on.
+    engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     engine29CrossMarketPanel: false,
     traderViewPanel: true,
@@ -2821,6 +2826,7 @@ export default function RowChart({
 
       engine25CompositeOverlay: false,
       engine25Timeline: false,
+      engine25VolumeTurn: false,
       esMasterLine: false,
       engine29CrossMarketPanel: false,
       traderViewPanel: true,
@@ -2828,6 +2834,9 @@ export default function RowChart({
       showPremarketFibs: false,
     }));
   };
+
+  // Preview flag for the Volume Turn toggle (URL ?volumeTurnOverlay=1 / env); off in production.
+  const volumeTurnOverlayFlag = volumeTurnOverlayEnabled();
 
   const toolbarProps = {
     showEma: state.showEma,
@@ -2877,6 +2886,8 @@ export default function RowChart({
     engine25CompositeOverlay: state.engine25CompositeOverlay,
     esMasterLine: state.esMasterLine,
     engine25Timeline: state.engine25Timeline,
+    engine25VolumeTurn: state.engine25VolumeTurn,
+    volumeTurnOverlayFlag,
     engine29CrossMarketPanel: state.engine29CrossMarketPanel,
     traderViewPanel: state.traderViewPanel,
     engine18LiquidityZones: state.engine18LiquidityZones,
@@ -3255,6 +3266,19 @@ export default function RowChart({
             visible={state.esMasterLine && normalizeSymbol(state.symbol) === "ES"}
             symbol={state.symbol}
             chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+          />
+
+          <Engine25VolumeTurnOverlay
+            visible={
+              volumeTurnOverlayFlag &&
+              !!state.engine25VolumeTurn &&
+              normalizeSymbol(state.symbol) === "ES"
+            }
+            timeframe={state.timeframe}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
             chartReady={chartReady}
             bars={bars}
           />
