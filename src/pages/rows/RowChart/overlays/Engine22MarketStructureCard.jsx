@@ -1601,6 +1601,7 @@ export default function Engine22MarketStructureCard({
         ...(w.innerDegree?.label?[{label:"Inside",value:String(w.innerDegree.label).toUpperCase()}]:[]),
         ...(w.endNote?[{label:"Ends",value:String(w.endNote).toUpperCase()}]:[]),
         ...(w.note?[{label:"Next",value:String(w.note).toUpperCase()}]:[]),
+        ...(w.stopLineOff?.removedLabel?[{label:"Stop line",value:String(w.stopLineOff.removedLabel).toUpperCase()}]:[]),
         {label:"Targets",value:nextRowLevels(w).length?String(w.next?.rows?.[0]?.mark||"NEXT")+" — NOT STARTED (OWNER CONFIRMS; DISPLAY ONLY)":"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
         {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
       ],levels:nextRowLevels(w),
@@ -2292,8 +2293,12 @@ export default function Engine22MarketStructureCard({
           ...(w.w1&&typeof w.w1==="object"?[{label:"Origin",value:"W1 "+at(w.w1.low)+" → "+at(w.w1.high)}]:[]),
           ...(w.waveEnd?.label?[{label:"Status",value:String(w.waveEnd.label).toUpperCase()}]:[]),
           ...(w.next?.label?[{label:"Next",value:String(w.next.label).toUpperCase()}]:[]),
+          ...(w.stopLineOff?.removedLabel?[{label:"Stop line",value:String(w.stopLineOff.removedLabel).toUpperCase()}]:[]),
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:lv,
+        // Owner 12/14: a NEXT row with numbers (e.g. Micro (C) up, not started) is drawn as a second box group, display only.
+        ...(nextRowLevels(w).length?{fibGroups:[...(lv.length?[{key:"current",title:String(w.levelsLabel||(degree.toUpperCase()+" OWNER LEVELS")).toUpperCase(),levels:lv}]:[]),
+          {key:"next",title:String(w.next?.rows?.[0]?.label||"NEXT").toUpperCase(),levels:nextRowLevels(w)}]}:{}),
         rules:["Owner count shown as sent by the backend; nothing auto-confirms."]
       };
     }
