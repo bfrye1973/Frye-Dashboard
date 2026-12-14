@@ -1239,6 +1239,12 @@ function Engine22DegreeCard({
 
 // Owner 12/14: the protection box names the card's own active wave (e.g. "(B) DOWN DEVELOPING", "C DOWN DEVELOPING") and uses the
 // card's hard-limit text from the backend; cards without them keep the old W2 wording.
+// Owner 12/14: a NEXT row published with numbers (e.g. Minute (iii) "not started") is drawn as boxes; display only.
+export function nextRowLevels(card){
+  const row=Array.isArray(card?.next?.rows)?card.next.rows[0]:null;
+  if(!row||row.numbersPublished!==true||!Array.isArray(row.levels))return [];
+  return row.levels.filter(l=>typeof l?.price==="number"&&Number.isFinite(l.price)).map(l=>({...l,status:l.status==="NOT_STARTED"?"NOT STARTED":l.status}));
+}
 export function protectionTag(card){
   const w=card?.activeWave,d=card?.direction;
   if(!w||(d!=="UP"&&d!=="DOWN"))return "W2 DOWN DEVELOPING";
@@ -1595,9 +1601,10 @@ export default function Engine22MarketStructureCard({
         ...(w.innerDegree?.label?[{label:"Inside",value:String(w.innerDegree.label).toUpperCase()}]:[]),
         ...(w.endNote?[{label:"Ends",value:String(w.endNote).toUpperCase()}]:[]),
         ...(w.note?[{label:"Next",value:String(w.note).toUpperCase()}]:[]),
-        {label:"Targets",value:"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
+        {label:"Targets",value:nextRowLevels(w).length?String(w.next?.rows?.[0]?.mark||"NEXT")+" — NOT STARTED (OWNER CONFIRMS; DISPLAY ONLY)":"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
         {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
-      ],levels:[],
+      ],levels:nextRowLevels(w),
+      ...(nextRowLevels(w).length?{fibTitle:String(w.next?.rows?.[0]?.label||w.next?.label||"NEXT").toUpperCase()}:{}),
       rules:["Owner degree recount 12/03: Primary > Intermediate > Minor > Minute > Micro > Submicro; five waves make one wave of the next degree."]
     };
   };
