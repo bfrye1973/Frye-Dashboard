@@ -1,5 +1,5 @@
 name: Engine 25 Volume Turn preview (frontend)
-# Preview page /engine25-volume-turn-preview (shadow, evidence only). Synthetic data only.
+# Preview page /engine25-volume-turn-preview + flagged main-chart toggle (shadow, evidence only). Synthetic data only.
 on:
   pull_request:
     paths:
@@ -7,6 +7,11 @@ on:
       - "src/pages/engine25/volumeTurnPreviewModel.js"
       - "src/pages/engine25/volumeTurnPreview.test.jsx"
       - "src/pages/rows/RowChart/useLwcChart.js"
+      - "src/pages/rows/RowChart/index.jsx"
+      - "src/pages/rows/RowChart/IndicatorsToolbar.jsx"
+      - "src/pages/rows/RowChart/volumeTurnOverlayModel.js"
+      - "src/pages/rows/RowChart/volumeTurnOverlay.test.jsx"
+      - "src/pages/rows/RowChart/overlays/Engine25VolumeTurnOverlay.jsx"
       - "src/App.js"
       - ".github/workflows/engine25-volume-turn-preview.yml"
 jobs:
@@ -19,5 +24,5 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine25/volumeTurnPreview
+      - run: CI=true npx react-scripts test --watchAll=false src/pages/engine25/volumeTurnPreview src/pages/rows/RowChart/volumeTurnOverlay
       - run: npm run build
