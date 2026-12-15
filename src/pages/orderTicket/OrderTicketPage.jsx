@@ -133,7 +133,11 @@ export default function OrderTicketPage() {
     setBusy(true); setMsg(null);
     const out = await call("/move-stop", { method: "POST", body: JSON.stringify({ account, stopPrice: Number(newStop) }) });
     setBusy(false);
-    setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` } : { ok: false, text: `Stop NOT moved: ${out?.error || "see results"}` });
+    // Show the real reason per stop (owner Dec 15: "see results" hid what happened).
+    const why = out?.error || (out?.results || []).filter((x) => !x.ok).map((x) => `${x.from ?? "?"}: ${x.error || "?"}`).join(", ") || "unknown";
+    const okN = (out?.results || []).filter((x) => x.ok).length, allN = (out?.results || []).length;
+    setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` }
+      : { ok: false, text: `Stop NOT confirmed${allN ? ` (${okN} of ${allN} moved)` : ""}: ${why}. Check the order row below — it shows what Ironbeam has now.` });
     refresh();
   }
   async function closePosition() {
