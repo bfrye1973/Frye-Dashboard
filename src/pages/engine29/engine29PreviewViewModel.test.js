@@ -1,5 +1,5 @@
 import {
-  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines,
+  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines, oneHourCard,
 } from "./engine29PreviewViewModel";
 
 // Synthetic fixtures copying only the SHAPE of the live vnext cards. No market data.
@@ -391,4 +391,13 @@ test("wording rules: no trade words or internal labels anywhere on the page", ()
   const text = strings.join("\n").replace(/In zone: (long|short) risk/g, "");
   expect(text).not.toMatch(/\b(buy|sell|long|short|go|authority|canonical|diagnostic|vote)\b/i);
   expect(text).not.toMatch(/[A-Z]+_[A-Z_]+/); // no raw codes like BUYERS_TRAPPED
+});
+
+test("1H Bigger Picture: headline uses the #888 control verdict and summary when present", () => {
+  const base = { available: true, structure: "BUYERS", highs: "HIGHER_HIGH", lows: "HIGHER_LOW", agreement: "NO_FLOW" };
+  const withControl = oneHourCard({ ...base, control: "MIXED", controlBasis: "STRUCTURE_ONLY", summary: "Mixed: bounce in a downtrend" }, Date.now());
+  expect(withControl.headline).toBe("MIXED");
+  expect(withControl.sentence).toBe("Mixed: bounce in a downtrend");
+  const old = oneHourCard(base, Date.now());
+  expect(old.headline).toBe("BUYERS IN CONTROL");
 });
