@@ -186,8 +186,10 @@ export function oneHourCard(c, now) {
   if (!c) return noData(key, title, "Waiting for the first build (runs while ES is trading).");
   if (c.available === false) return noData(key, title, reasonText(c.reason || c.unavailableReason));
 
-  const headline = STRUCTURE_HEADLINE[c.structure] || "MIXED";
-  const tone = c.structure === "BUYERS" ? "good" : c.structure === "SELLERS" ? "bad" : c.structure === "MIXED" ? "warn" : "muted";
+  // #888: the card verdict is `control` (2 of the available checks agree); older builds only have `structure`.
+  const verdict = c.control && c.control !== "UNKNOWN" ? c.control : c.structure;
+  const headline = STRUCTURE_HEADLINE[verdict] || "MIXED";
+  const tone = verdict === "BUYERS" ? "good" : verdict === "SELLERS" ? "bad" : verdict === "MIXED" ? "warn" : "muted";
   const highs = SWING_WORDS[c.highs];
   const lows = SWING_WORDS[c.lows];
   const shape = highs && lows
@@ -196,6 +198,7 @@ export function oneHourCard(c, now) {
   const orders = AGREEMENT_TEXT[c.agreement] || "no order data yet";
 
   const lines = [];
+  if (c.controlBasis === "STRUCTURE_ONLY") lines.push("Price structure only (stock data not available)");
   if (c.lastSwingHigh && finite(c.lastSwingHigh.price)) lines.push(`Last swing high ${fmtPrice(c.lastSwingHigh.price)} (${fmtTime(c.lastSwingHigh.at, now)})`);
   if (c.lastSwingLow && finite(c.lastSwingLow.price)) lines.push(`Last swing low ${fmtPrice(c.lastSwingLow.price)} (${fmtTime(c.lastSwingLow.at, now)})`);
   if (c.freshness?.lastFinishedBarTime) lines.push(`Last finished 1-hour candle ${fmtTime(c.freshness.lastFinishedBarTime, now)}`);
@@ -203,7 +206,7 @@ export function oneHourCard(c, now) {
   const stale = c.freshness?.stale === true || c.stale === true;
   return card(key, title, {
     headline, tone,
-    sentence: `${shape} · ${orders}`,
+    sentence: typeof c.summary === "string" && c.summary && c.control ? c.summary : `${shape} · ${orders}`,
     stale, staleText: stale ? `Data stale — no new finished 1-hour candle since ${fmtTime(c.freshness?.lastFinishedBarTime, now)}` : null,
     lines,
   });
