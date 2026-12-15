@@ -56,7 +56,11 @@ export function expectedLiveContract(historyFull, nowMs = Date.now()) {
 // Roll gaps (next contract − this contract), measured on the last shared 5m bar
 // before the switch, owner-approved. Display only.
 //   ESZ2026 → ESH2027: +63.75 (Fri Dec 11 2026 21:55Z, ESZ6 7082.75 / ESH7 7146.50; owner Dec 13 2026)
-export const ES_ROLL_GAP_POINTS = Object.freeze({ ESZ2026: 63.75 });
+// Owner Dec 15 2026 (rule 15): owner zones are fixed TradingView numbers and are never
+// shifted on a roll, so the chart shows every candle at its real traded price
+// (no display shift). Table left empty on purpose; the measured gap stays on record:
+// ESZ2026 -> ESH2027 = +63.75 (Fri Dec 11 2026 close).
+export const ES_ROLL_GAP_POINTS = Object.freeze({});
 
 // Option A (owner Dec 13 2026): after a roll, show the just-expired contract's history
 // candles on the new contract's prices (+gap), so they line up with the zones and the
