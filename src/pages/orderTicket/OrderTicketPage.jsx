@@ -94,7 +94,7 @@ export default function OrderTicketPage() {
     return { p, pSide, open, waiting: waiting + unconf.reduce((n, u) => n + (Number(u.qty) || 0), 0), covered, unprotected: p ? Math.max(0, open - covered) : 0 };
   }, [status]);
 
-  const maxQty = account === "LIVE" ? 2 : 3;
+  const maxQty = 3; // owner Dec 15 2026: max 3 MES on LIVE and DEMO
   const risk = useMemo(() => {
     const e = Number(limitPrice), s = Number(stopPrice);
     if (entryType !== "LIMIT" || !onTick(limitPrice) || !onTick(stopPrice)) return null;
