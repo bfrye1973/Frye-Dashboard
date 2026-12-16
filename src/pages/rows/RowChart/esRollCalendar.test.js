@@ -42,3 +42,19 @@ describe("roll display adjustment (option A)", () => {
     expect(adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T22:59:00Z"))).toBe(page);
   });
 });
+
+describe("latest roll for the chart roll line", () => {
+  const { latestEsRoll } = require("./esRollCalendar");
+  test("after Dec 13 2026 23:00Z: ESZ6 → ESH7 with the +63.75 record", () => {
+    const r = latestEsRoll(Date.parse("2026-12-16T13:00:00Z"));
+    expect(r.from).toBe("ESZ6"); expect(r.to).toBe("ESH7"); expect(r.gap).toBe(63.75);
+    expect(r.switchSec).toBe(Date.parse("2026-12-13T23:00:00Z") / 1000);
+  });
+  test("just before it: the Sept roll ESU6 → ESZ6 (no gap on record)", () => {
+    const r = latestEsRoll(Date.parse("2026-12-13T22:59:00Z"));
+    expect(r.from).toBe("ESU6"); expect(r.to).toBe("ESZ6"); expect(r.gap).toBe(null);
+  });
+  test("after Mar 14 2027 22:00Z: ESH7 → ESM7", () => {
+    expect(latestEsRoll(Date.parse("2027-03-15T00:00:00Z")).to).toBe("ESM7");
+  });
+});

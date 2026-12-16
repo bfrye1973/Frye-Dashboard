@@ -84,3 +84,21 @@ export function adjustHistoryPageForRoll(result, rowToBar, nowMs = Date.now()) {
   });
   return { ...result, bars, rollDisplayAdjustedBars: gapByTime.size };
 }
+
+// Roll gap record for LABELS only (owner Dec 15 2026: candles and zones are never shifted).
+export const ES_ROLL_GAP_RECORD = Object.freeze({ ESZ2026: 63.75 });
+
+// The most recent roll at or before nowMs: { from, to, switchSec, gap }.
+export function latestEsRoll(nowMs = Date.now()) {
+  let latest = null;
+  for (let year = 2020; year <= new Date(nowMs).getUTCFullYear() + 1; year += 1) {
+    for (const letter of ["H", "M", "U", "Z"]) {
+      const info = esRollInfo(`ES${letter}${year}`);
+      if (info && info.switchOutMs <= nowMs) {
+        latest = { from: info.code, to: info.nextCode, fromFull: info.full,
+          switchSec: Math.floor(info.switchOutMs / 1000), gap: ES_ROLL_GAP_RECORD[info.full] ?? null };
+      }
+    }
+  }
+  return latest;
+}
