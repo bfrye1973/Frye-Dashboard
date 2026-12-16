@@ -184,7 +184,32 @@ export function activeMoveCard(c, now) {
     const when = e.endedBarTime || e.endedAt;
     sentence = `Last move: ${e.direction}${pts}, ended ${fmtTime(when, now)} (${END_TEXT[e.endReason] || "ended"}).`;
   }
+  // Backend #931 (owner Dec 16 2026): no move while ES trades = NEGOTIATING,
+  // yellow ("sit on your hands"). Gray only for no data or a closed market.
+  const neg = c.phase === "NEGOTIATING" ? c.negotiation : null;
+  if (neg && fmtBox(neg)) {
+    return card(key, title, {
+      headline: negotiatingHeadline(neg, now),
+      sentence,
+      tone: "warn",
+      stale: Boolean(stale), staleText: stale,
+    });
+  }
   return card(key, title, { headline: "NO ACTIVE MOVE", sentence, tone: "muted", stale: Boolean(stale), staleText: stale });
+}
+
+// Same "near" distance as the backend's round-number rule (15 pts).
+const ROUND_NUMBER_NEAR_PTS = 15;
+
+// "NEGOTIATING — 6,981–7,015 since 9:30 AM · price at 7,000 round number"
+export function negotiatingHeadline(neg, now) {
+  const parts = [`NEGOTIATING — ${fmtBox(neg)}${neg.since ? ` since ${fmtTime(neg.since, now)}` : ""}`];
+  if (finite(neg.roundNumber)) {
+    const d = neg.roundNumberDetail?.distFromClose;
+    const near = !finite(d) || Math.abs(d) <= ROUND_NUMBER_NEAR_PTS;
+    parts.push(near ? `price at ${fmtPrice(neg.roundNumber)} round number` : `${fmtPrice(neg.roundNumber)} round number in the box`);
+  }
+  return parts.join(" · ");
 }
 
 // ---------- 2. 1H Bigger Picture ----------
