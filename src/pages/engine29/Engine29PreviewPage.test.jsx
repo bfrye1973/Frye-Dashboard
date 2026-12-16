@@ -57,3 +57,11 @@ test("the compare page renders the new side and the old side before data arrives
   expect(html).toContain("OLD CARDS");
   expect(html).toContain("Loading");
 });
+
+test("the v3 (shadow) card renders on its own next to the current card", () => {
+  const { activeMoveV3Card } = require("./engine29ActiveMoveV3View");
+  const html = renderToStaticMarkup(<NewCard card={activeMoveV3Card({ available: true, state: "NEGOTIATING", colour: "yellow", box: { low: 6990, high: 7018, formedAt: "2026-12-16T17:00:00.000Z", heldMinutes: 100, rejections: { high: 1, low: 0 }, roundNumbers: [] } }, NOW)} />);
+  expect(html).toContain("ES Active Move v3 (shadow)");
+  expect(html).toContain("NEGOTIATING — 6,990–7,018");
+  expect(html).toContain('data-testid="engine29-card-activeMoveV3"');
+});
