@@ -214,7 +214,7 @@ export default function OrderTicketPage() {
   const live = account === "LIVE";
   return (
     // Owner Dec 16: Ironbeam dashboard on the left, the ticket on the right, one screen.
-    <div style={{ display: "flex", flexWrap: "wrap-reverse", gap: 20, alignItems: "flex-start", maxWidth: 1900, margin: "20px auto", padding: "0 12px", color: "#e8eefc" }}>
+    <div style={{ display: "flex", flexWrap: "wrap-reverse", gap: 20, alignItems: "flex-end" /* with wrap-reverse, flex-end = top of the row */, maxWidth: 1900, margin: "20px auto", padding: "0 12px", color: "#e8eefc" }}>
     <div style={{ flex: "1 1 640px", minWidth: 0 }}>
       <IronbeamDashboardPanel call={call} account={account} />
     </div>
