@@ -2,7 +2,7 @@
 // move the stop, cancel orders. Talks only to the backend /api/trading/ironbeam/owner/*.
 // The owner key is typed once per browser tab (kept in sessionStorage, never in the code).
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import TodaysTradesPanel from "./TodaysTradesPanel";
+import { IronbeamDashboardPanel } from "../ironbeam/IronbeamPage";
 
 const API =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -213,7 +213,12 @@ export default function OrderTicketPage() {
 
   const live = account === "LIVE";
   return (
-    <div style={{ maxWidth: 760, margin: "20px auto", color: "#e8eefc", padding: "0 12px" }}>
+    // Owner Dec 16: Ironbeam dashboard on the left, the ticket on the right, one screen.
+    <div style={{ display: "flex", flexWrap: "wrap-reverse", gap: 20, alignItems: "flex-start", maxWidth: 1900, margin: "20px auto", padding: "0 12px", color: "#e8eefc" }}>
+    <div style={{ flex: "1 1 640px", minWidth: 0 }}>
+      <IronbeamDashboardPanel call={call} account={account} />
+    </div>
+    <div style={{ flex: "0 1 560px", minWidth: 0 }}>
       <h2 style={{ margin: "8px 0 14px" }}>Order Ticket <span style={{ fontSize: 13, color: "#8aa0c8" }}>Ironbeam · your own orders</span></h2>
 
       <div style={{ ...box, borderColor: live ? "#b91c1c" : "#1f2a44" }}>
@@ -351,8 +356,7 @@ export default function OrderTicketPage() {
         <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
       </div>
 
-      {/* Read-only: the day's Ironbeam trades (#921). No order buttons in this panel. */}
-      <TodaysTradesPanel call={call} />
+    </div>
     </div>
   );
 }

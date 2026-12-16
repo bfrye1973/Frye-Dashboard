@@ -227,6 +227,37 @@ export function IronbeamDashboardView({ data, account, onSaveDeposits = async ()
   );
 }
 
+// Embedded on the Order Ticket page, left of the ticket (owner Dec 16: "put this in this section").
+// Uses the ticket's key-aware `call` and the ticket's DEMO/LIVE choice.
+export function IronbeamDashboardPanel({ call, account }) {
+  const [data, setData] = useState(null);
+  const [gotAt, setGotAt] = useState(null);
+  const [nowMs, setNowMs] = useState(Date.now());
+  const load = useCallback(async () => {
+    const out = await call(`/dashboard?account=${account}`).catch(() => ({ ok: false, error: "NETWORK" }));
+    setData(out);
+    if (out?.ok) setGotAt(Date.now());
+  }, [call, account]);
+  useEffect(() => { setData(null); load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { const t = setInterval(() => setNowMs(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const saveDeposits = async (v) => {
+    const out = await call("/deposits", { method: "POST", body: JSON.stringify({ account, total: Number(v) }) });
+    if (out?.ok) { load(); return true; }
+    window.alert(`Not saved: ${out?.error || "unknown"}`);
+    return false;
+  };
+  const age = gotAt ? Math.round((nowMs - gotAt) / 1000) : null;
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "baseline", margin: "8px 0 14px" }}>
+        <h2 style={{ margin: 0 }}>Ironbeam {account} <span style={{ fontSize: 13, color: "#8aa0c8", fontWeight: 400 }}>account · trades · journal (view only)</span></h2>
+        <span style={{ marginLeft: "auto", fontSize: 12, color: age != null && age <= 25 ? "#86efac" : "#fca5a5" }}>{age == null ? "loading…" : `● updated ${age} s ago`}</span>
+      </div>
+      <IronbeamDashboardView data={data} account={account} onSaveDeposits={saveDeposits} />
+    </div>
+  );
+}
+
 export default function IronbeamPage() {
   const [key, setKey] = useState(readKey());
   const [draft, setDraft] = useState("");

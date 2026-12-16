@@ -173,7 +173,6 @@ export function RedlineNavRail() {
     { icon: "chart", short: "Chart", label: "Chart", href: "/chart" },
     { icon: "journal", short: "Journal", label: "Journal", href: "/journal-full" },
     { icon: "controls", short: "Order", label: "Order Ticket", href: "/order-ticket" },
-    { icon: "journal", short: "Ironbeam", label: "Ironbeam (account, trades, journal)", href: "/ironbeam" },
     { icon: "journal", short: "Review", label: "Daily Trade Review", href: "/daily-trade-review" },
     { icon: "learning", short: "Learning", label: "Engine Learning", href: "/engine-learning", prefixMatch: true },
     { icon: "journal", short: "PAPER", label: "Manual PAPER Accounts", href: "/manual-paper-accounts" },
