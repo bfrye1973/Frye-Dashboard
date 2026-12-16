@@ -1339,8 +1339,9 @@ export default function Engine22MarketStructureCard({
     headline:"PRIMARY W4 COMPLETE (OWNER MARK) → W5 UP PROPOSED / UNCONFIRMED",
     fibTitle:"PRIMARY W5 UP — W4 LOW + ORIGINAL W1 LENGTH (RESEARCH WATCH)",
     rows:[
-      {label:"W3 high",value:wavePrice(roadmap.primary?.priorW3High?.price)+" — 2026-10-07 — AZ TIME PENDING"},
-      {label:"W4 low",value:wavePrice(roadmap.primary?.ownerMarkedW4Low?.price)+" — 2026-11-20 — OWNER-MARKED"},
+      {label:"W3 high",value:wavePrice(roadmap.primary?.priorW3High?.price)+" — "+String(roadmap.primary?.priorW3High?.dateAz||"2026-10-07")+" — AZ TIME PENDING"},
+      {label:"W4 low",value:wavePrice(roadmap.primary?.ownerMarkedW4Low?.price)+" — "+String(roadmap.primary?.ownerMarkedW4Low?.dateAz||"2026-11-20")+(roadmap.primary?.ownerMarkedW4Low?.status==="END_CANDIDATE"?" — END CANDIDATE":" — OWNER-MARKED")},
+      ...(roadmap.primary?.ownerMarkedW4Low?.label?[{label:"W4 note",value:String(roadmap.primary.ownerMarkedW4Low.label).toUpperCase()}]:[]),
       {label:"W1 length",value:wavePrice(roadmap.primary?.w1?.length)+" ES POINTS"},
       {label:"Current",value:"W5 UP OWNER WORKING COUNT; INTERNAL UP IMPULSE NOT CONFIRMED"},
       {label:"History",value:"OLDER PRIMARY W3 6157 / W4 4825 PRESERVED"},
@@ -1355,8 +1356,8 @@ export default function Engine22MarketStructureCard({
     fibTitle:"FIRST INTERMEDIATE W1 UP — RETRACEMENT RESISTANCE (NOT W1 END)",
     rows:[
       {label:"Parent",value:"PRIMARY W5 UP WORKING RESEARCH"},
-      {label:"Origin",value:wavePrice(roadmap.intermediate?.originLowCandidate?.price)+" — OWNER RESEARCH 2026-11-20"},
-      {label:"Method",value:"RETRACE PRIOR 7885→6899 CORRECTION; NOT A HISTORICAL W1 EXTENSION"},
+      {label:"Origin",value:wavePrice(roadmap.intermediate?.originLowCandidate?.price)+" — OWNER RESEARCH "+String(roadmap.intermediate?.originLowCandidate?.dateAz||"2026-11-20")},
+      {label:"Method",value:"RETRACE PRIOR "+wavePrice(roadmap.intermediate?.priorCorrectionHigh?.price)+"→"+wavePrice(roadmap.intermediate?.originLowCandidate?.price)+" CORRECTION; NOT A HISTORICAL W1 EXTENSION"},
       {label:"Current",value:"UPWARD SWING DEVELOPING — END HIGH UNCONFIRMED"},
       {label:"Next",value:"VERIFY FIVE SMALLER SUBDIVISIONS AND CONFIRM ENDING PIVOT"},
       {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
