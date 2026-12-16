@@ -7,6 +7,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { selectEngine29PreviewView } from "./engine29PreviewViewModel";
+import { chartReaderLine } from "./engine29ChartReaderLine";
 
 const API_BASE =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -38,7 +39,7 @@ const TYPE = {
   title: 12, headline: 24, sentence: 14, warning: 13.5, detail: 13, small: 12,
 };
 
-export function NewCard({ card, className }) {
+export function NewCard({ card, className, aiLine = null }) {
   const [showLevels, setShowLevels] = useState(false);
   const color = C[card.tone] || C.muted;
   const warnings = card.warnings && card.warnings.length ? card.warnings : card.warning ? [card.warning] : [];
@@ -111,6 +112,10 @@ export function NewCard({ card, className }) {
             </div>
           ) : null}
         </div>
+      ) : null}
+
+      {aiLine ? (
+        <div data-testid={`engine29-ai-line-${card.key}`} style={{ marginTop: 9, color: C[aiLine.tone] || C.muted, fontSize: TYPE.detail, fontStyle: "italic" }}>{aiLine.text}</div>
       ) : null}
 
       {card.staleText ? <div style={{ marginTop: 9, color: C.warn, fontSize: TYPE.detail }}>{card.staleText}</div> : null}
@@ -208,7 +213,7 @@ export function Engine29NewCardsBody({ data, error, view }) {
       {data ? (
         <div className="e29-cards-wrap">
           <div className="e29-cards" data-testid="engine29-cards-grid">
-            {view.cards.map((c, i) => <NewCard key={c.key} card={c} className={i < 3 ? "e29-top" : "e29-bottom"} />)}
+            {view.cards.map((c, i) => <NewCard key={c.key} card={c} className={i < 3 ? "e29-top" : "e29-bottom"} aiLine={chartReaderLine(data?.marketCharacter?.vnext, c.key)} />)}
           </div>
         </div>
       ) : null}

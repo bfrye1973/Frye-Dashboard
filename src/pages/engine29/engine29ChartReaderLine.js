@@ -1,0 +1,39 @@
+// Engine 29 Chart Reader AI line (backend #914, shadow). One short line under the ES Active Move and Live 10m cards:
+// the AI's read of the chart (trend, box, move phase) and whether it agrees with that card. Read only, evidence only,
+// no trade words. Shown only when the backend publishes vnext.chartReader (its switch ENGINE29_CHART_READER_ENABLED is on).
+
+const TREND = { TRENDING_UP: "trending up", TRENDING_DOWN: "trending down", RANGING: "ranging", UNCLEAR: "unclear" };
+const MOVE = { FRESH: "fresh", RUNNING: "running", TIRING: "tiring", FADING: "fading", NONE: "no move" };
+// backend per-card agreement lives on vnext.cards.<card>.chartReaderAgrees
+export const CHART_READER_CARDS = ["activeMove", "liveTenMinute"];
+
+const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+const fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+const azTime = (iso) => {
+  const ms = Date.parse(String(iso || ""));
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toLocaleTimeString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit" });
+};
+
+/** {text, tone} for one card, or null when there is no AI read to show. */
+export function chartReaderLine(vnext, cardKey) {
+  const cr = vnext?.chartReader;
+  if (!cr || !CHART_READER_CARDS.includes(cardKey)) return null;
+  const at = azTime(cr.freshness?.readAt);
+  const when = at ? ` (${at} AZ)` : "";
+  if (cr.available !== true) {
+    if (cr.freshness?.status === "NONE" || !at) return null;
+    return { text: `AI chart read: no valid read${when}`, tone: "muted" };
+  }
+  const box = cr.range && num(cr.range.low) !== null && num(cr.range.high) !== null ? ` ${fmt(cr.range.low)}–${fmt(cr.range.high)}` : "";
+  const read = `${TREND[cr.trend] || "unclear"}${box} · move ${MOVE[cr.move] || "unknown"}`;
+  const a = vnext?.cards?.[cardKey]?.chartReaderAgrees;
+  const agree = a?.value === "YES" ? " · agrees" : a?.value === "NO" ? ` · disagrees${a.why ? `: ${a.why}` : ""}` : "";
+  const stale = cr.freshness?.status === "STALE";
+  return {
+    text: `AI chart read${stale ? " (STALE)" : ""}: ${read}${agree}${when}`,
+    tone: stale ? "muted" : a?.value === "NO" ? "warn" : "info",
+  };
+}
+
+export default chartReaderLine;
