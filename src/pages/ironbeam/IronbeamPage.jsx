@@ -48,6 +48,18 @@ export function currentTrade(status) {
   const stop = stops.length ? Number(stops[0].stopPrice) : null;
   const target = targets.length ? Number(targets[0].limitPrice) : null;
   const sign = side === "LONG" ? 1 : -1;
+  // The backend's own count wins (it skips a waiting entry's stop, stops being cancelled and other
+  // contracts) — review Dec 16: never show "all protected" from a looser count.
+  const pr = status.protection;
+  if (pr && pr.quantity === qty) {
+    const st = pr.stopPrice, tg = pr.targetPrice;
+    return {
+      side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, pointsEach: p?.pointsEach ?? null,
+      openPnl: p?.openPnlUsd ?? null, stop: st, target: tg, stopQty: pr.covered, protectedAll: pr.protectedAll,
+      risk: st != null && avg != null ? (st - avg) * sign * qty * USD_PER_POINT : null,
+      reward: tg != null && avg != null ? (tg - avg) * sign * qty * USD_PER_POINT : null,
+    };
+  }
   return {
     side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, pointsEach: p?.pointsEach ?? null,
     openPnl: p?.openPnlUsd ?? null, stop, target, stopQty, protectedAll: stopQty >= qty,
@@ -108,7 +120,7 @@ function AccountBar({ info, onSaveDeposits }) {
   if (!info?.ok) return <div style={{ ...card, color: "#fbbf24" }}>Account numbers unavailable right now ({info?.error || "unknown"}).</div>;
   const items = [
     ["Account value", money(info.value), null],
-    ["Today's P/L (after fees)", fmtUsd(info.todayPnl), info.todayPnl],
+    ["Today's P/L (after fees)", info.todayPnl == null ? "— (start-of-day value not available)" : fmtUsd(info.todayPnl), info.todayPnl],
     ["Open P/L", fmtUsd(info.openPnl), info.openPnl],
     ["Since start", info.sinceStart == null ? "set deposits →" : fmtUsd(info.sinceStart), info.sinceStart],
     ["Margin used", money(info.marginUsed), null],
@@ -127,7 +139,10 @@ function AccountBar({ info, onSaveDeposits }) {
           <>
             <input value={val} onChange={(e) => setVal(e.target.value)} placeholder="total deposited" inputMode="decimal"
               style={{ width: 120, marginLeft: 8, padding: "4px 6px", background: "#060b16", color: "#e8eefc", border: "1px solid #2a3a5e", borderRadius: 6 }} />
-            <button style={{ ...btn("#2563eb"), padding: "4px 10px", fontSize: 12, marginLeft: 6 }} onClick={async () => { if (await onSaveDeposits(val)) setEditing(false); }}>Save</button>
+            <button style={{ ...btn("#2563eb"), padding: "4px 10px", fontSize: 12, marginLeft: 6 }} onClick={async () => {
+              if (String(val).trim() === "" || !Number.isFinite(Number(val)) || Number(val) <= 0) { window.alert("Type the total you deposited, e.g. 10999"); return; }
+              if (await onSaveDeposits(val)) setEditing(false);
+            }}>Save</button>
             <button style={{ ...btn("#374151"), padding: "4px 10px", fontSize: 12, marginLeft: 4 }} onClick={() => setEditing(false)}>Cancel</button>
           </>
         ) : (
@@ -157,7 +172,7 @@ function CurrentTradeCard({ status }) {
   );
 }
 
-export function JournalView({ journal, deposits }) {
+export function JournalView({ journal, deposits, account = "LIVE" }) {
   if (!journal?.ok) return <div style={{ color: "#fbbf24" }}>Journal unavailable ({journal?.error || "unknown"}).</div>;
   const s = journal.summary || {};
   const trades = [...(journal.trades || [])].reverse(); // newest first
@@ -168,7 +183,7 @@ export function JournalView({ journal, deposits }) {
         {s.openQty ? ` · ${s.openQty} open` : ""}
       </div>
       <div style={{ fontSize: 12, color: "#8aa0c8", marginBottom: 10 }}>
-        Every LIVE trade since {dateTimeAz(journal.firstFillAz)} from saved Ironbeam fills (kept on our server, backed up daily). Fees and commissions show in "Today's P/L" and "Since start", not here.
+        Every {account} trade since {dateTimeAz(journal.firstFillAz)} from saved Ironbeam fills (kept on our server, backed up daily). Fees and commissions show in "Today's P/L" and "Since start", not here.
         {deposits != null ? ` Deposits ${money(deposits)}.` : ""}
       </div>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
@@ -202,6 +217,11 @@ export function IronbeamDashboardView({ data, account, onSaveDeposits = async ()
   if (!data.ok) return <div style={{ color: "#fca5a5" }}>Can't load: {data.error || "unknown"}</div>;
   return (
     <div data-page="ironbeam" data-account={account}>
+      {(data.warnings || []).length > 0 && (
+        <div style={{ ...card, borderColor: "#f59e0b", color: "#fde68a" }}>
+          ⚠ The journal and Ironbeam don't agree — a fill may be missing, so the journal below may be off. Trust Ironbeam's position. ({data.warnings.join("; ")})
+        </div>
+      )}
       <StatusBanner data={data} />
       <AccountBar info={data.accountInfo} onSaveDeposits={onSaveDeposits} />
       <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 14 }}>
@@ -209,7 +229,7 @@ export function IronbeamDashboardView({ data, account, onSaveDeposits = async ()
         <div style={card}>
           <h3 style={h3}>Phone alerts</h3>
           <div style={{ fontSize: 14, color: "#cbd5e1", lineHeight: 1.6 }}>
-            Every LIVE fill goes to your phone within about 2 minutes:<br />
+            Every LIVE fill goes to your phone (within seconds while this page is open, about 2 minutes otherwise):<br />
             <b>FILLED</b> (you got in) · <b style={{ color: red }}>STOPPED OUT</b> · <b style={{ color: green }}>TARGET HIT</b> · <b>CLOSED</b><br />
             <span style={{ color: "#8aa0c8", fontSize: 12 }}>Works with this page closed.</span>
           </div>
@@ -221,7 +241,7 @@ export function IronbeamDashboardView({ data, account, onSaveDeposits = async ()
       </div>
       <div style={card}>
         <h3 style={h3}>Journal — every trade</h3>
-        <JournalView journal={data.journal} deposits={data.accountInfo?.deposits ?? null} />
+        <JournalView journal={data.journal} deposits={data.accountInfo?.deposits ?? null} account={account} />
       </div>
     </div>
   );
