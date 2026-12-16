@@ -2,6 +2,7 @@
 // move the stop, cancel orders. Talks only to the backend /api/trading/ironbeam/owner/*.
 // The owner key is typed once per browser tab (kept in sessionStorage, never in the code).
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import TodaysTradesPanel from "./TodaysTradesPanel";
 
 const API =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -349,6 +350,9 @@ export default function OrderTicketPage() {
         </div>
         <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
       </div>
+
+      {/* Read-only: the day's Ironbeam trades (#921). No order buttons in this panel. */}
+      <TodaysTradesPanel call={call} />
     </div>
   );
 }
