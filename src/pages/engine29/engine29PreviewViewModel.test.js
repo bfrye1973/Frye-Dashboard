@@ -196,6 +196,28 @@ test("ES Active Move: phase (backend #913) — yellow when stalled in range / in
   expect(under.headline).toBe("UP — fading · -3 now (best +20)");
 });
 
+test("ES Active Move: NEGOTIATING (backend #931) — yellow box with since and the round number; gray only when closed / no data", () => {
+  const none = { ...activeMove, state: "NONE", move: null,
+    lastEnded: { direction: "DOWN", points: { startToBest: 42 }, endedBarTime: "2026-12-14T16:30:00.000Z", endReason: "GIVE_BACK" } };
+  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...none, ...fields } }), { now: NOW })).activeMove;
+
+  const neg = at({ phase: "NEGOTIATING", negotiation: { high: 7015, low: 6981, since: "2026-12-14T16:30:00.000Z", source: "SINCE_LAST_MOVE_ENDED", roundNumber: 7000, roundNumberDetail: { level: 7000, inBox: true, distFromClose: 4 } } });
+  expect(neg.headline).toBe("NEGOTIATING — 6,981–7,015 since 9:30 AM · price at 7,000 round number");
+  expect(neg.tone).toBe("warn");
+  expect(neg.sentence).toBe("Last move: DOWN 42 pts, ended 9:30 AM (gave back too much).");
+
+  const far = at({ phase: "NEGOTIATING", negotiation: { high: 7015, low: 6960, since: null, roundNumber: 7000, roundNumberDetail: { inBox: true, distFromClose: -38 } } });
+  expect(far.headline).toBe("NEGOTIATING — 6,960–7,015 · 7,000 round number in the box");
+
+  const noRound = at({ phase: "NEGOTIATING", negotiation: { high: 7060, low: 7020, since: "2026-12-14T16:30:00.000Z", roundNumber: null } });
+  expect(noRound.headline).toBe("NEGOTIATING — 7,020–7,060 since 9:30 AM");
+
+  // market closed / no bars: the backend sends no phase -> gray NO ACTIVE MOVE
+  const closed = at({ phase: null, negotiation: null });
+  expect(closed.headline).toBe("NO ACTIVE MOVE");
+  expect(closed.tone).toBe("muted");
+});
+
 test("1H Bigger Picture: two-sided structure and order agreement", () => {
   const c = byKey(selectEngine29PreviewView(full, { now: NOW })).oneHour;
   expect(c.headline).toBe("SELLERS IN CONTROL");
