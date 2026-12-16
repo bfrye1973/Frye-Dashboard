@@ -61,3 +61,19 @@ describe("latest roll for the chart roll line", () => {
     expect(latestEsRoll(Date.parse("2027-03-15T00:00:00Z")).to).toBe("ESM7");
   });
 });
+
+describe("wave nodes follow the back-adjusted candles (owner Dec 16 2026)", () => {
+  const { esContractAt, nodeDisplayPrice } = require("./esRollCalendar");
+  const now = Date.parse("2026-12-16T15:00:00Z");
+  test("contract at a time follows the roll calendar", () => {
+    expect(esContractAt(Date.parse("2026-11-20T15:00:00Z") / 1000)).toBe("ESZ2026");
+    expect(esContractAt(Date.parse("2026-12-13T22:59:00Z") / 1000)).toBe("ESZ2026");
+    expect(esContractAt(Date.parse("2026-12-13T23:00:00Z") / 1000)).toBe("ESH2027");
+    expect(esContractAt(Date.parse("2026-09-01T15:00:00Z") / 1000)).toBe("ESU2026");
+  });
+  test("node on a December candle +63.75; September +131.50; March unchanged", () => {
+    expect(nodeDisplayPrice(6898, Date.parse("2026-11-20T15:00:00Z") / 1000, now)).toBe(6961.75);
+    expect(nodeDisplayPrice(7700, Date.parse("2026-09-01T15:00:00Z") / 1000, now)).toBe(7831.5);
+    expect(nodeDisplayPrice(6922.25, Date.parse("2026-12-16T01:40:00Z") / 1000, now)).toBe(6922.25);
+  });
+});

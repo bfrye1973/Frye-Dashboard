@@ -110,3 +110,36 @@ export function latestEsRoll(nowMs = Date.now()) {
   }
   return latest;
 }
+
+// Contract the roll calendar selects at a moment (e.g. "ESZ2026").
+export function esContractAt(timeSec) {
+  const ms = Number(timeSec) * 1000;
+  if (!Number.isFinite(ms)) return null;
+  const year = new Date(ms).getUTCFullYear();
+  for (let y = year - 1; y <= year + 1; y += 1) {
+    for (const letter of ["H", "M", "U", "Z"]) {
+      const info = esRollInfo(`ES${letter}${y}`);
+      if (!info) continue;
+      const prev = esRollInfo(previousOf(info.full));
+      const inMs = prev ? prev.switchOutMs : -Infinity;
+      if (ms >= inMs && ms < info.switchOutMs) return info.full;
+    }
+  }
+  return null;
+}
+function previousOf(full) {
+  const m = /^ES([HMUZ])(\d{4})$/.exec(full);
+  const order = ["H", "M", "U", "Z"], i = order.indexOf(m[1]);
+  return i === 0 ? `ESZ${Number(m[2]) - 1}` : `ES${order[i - 1]}${m[2]}`;
+}
+
+// Owner Dec 16 2026: wave nodes are drawn on the back-adjusted candles, so each node
+// moves on screen by the same amount as the candle at its time. The saved node
+// price never changes (display only). Nodes on the live contract do not move.
+export function nodeDisplayPrice(price, timeSec, nowMs = Date.now()) {
+  const p = Number(price);
+  if (!Number.isFinite(p)) return price;
+  const c = esContractAt(timeSec);
+  const a = c ? cumulativeRollAdjustment(c, nowMs) : null;
+  return Number.isFinite(a) ? p + a : p;
+}
