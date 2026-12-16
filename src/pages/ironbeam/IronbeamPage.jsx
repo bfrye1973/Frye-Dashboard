@@ -212,6 +212,11 @@ export function IronbeamDashboardView({ data, account, onSaveDeposits = async ()
           ⚠ The journal and Ironbeam don't agree — a fill may be missing, so the journal below may be off. Trust Ironbeam's position. ({data.warnings.join("; ")})
         </div>
       )}
+      {(data.status?.stale || data.accountInfo?.stale) && (
+        <div style={{ ...card, borderColor: "#f59e0b", color: "#fde68a" }}>
+          Ironbeam is busy — showing its last answer from {data.status?.staleSec ?? data.accountInfo?.staleSec} s ago. Updates again in a few seconds.
+        </div>
+      )}
       <StatusBanner data={data} />
       <AccountBar info={data.accountInfo} onSaveDeposits={onSaveDeposits} />
       <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 14 }}>
@@ -260,7 +265,7 @@ export function IronbeamDashboardPanel({ call, account }) {
   return (
     <div>
       <div style={{ display: "flex", alignItems: "baseline", margin: "8px 0 14px" }}>
-        <h2 style={{ margin: 0 }}>Ironbeam {account} <span style={{ fontSize: 13, color: "#8aa0c8", fontWeight: 400 }}>account · trades · journal (view only)</span></h2>
+        <h2 style={{ margin: 0 }}>Ironbeam {account}{data?.accountInfo?.accountNumber ? <span data-testid="ib-acct-no" style={{ fontSize: 15, color: "#e8eefc", fontWeight: 600 }}> · account {data.accountInfo.accountNumber}</span> : null} <span style={{ fontSize: 13, color: "#8aa0c8", fontWeight: 400 }}>account · trades · journal (view only)</span></h2>
         <span style={{ marginLeft: "auto", fontSize: 12, color: age != null && age <= 25 ? "#86efac" : "#fca5a5" }}>{age == null ? "loading…" : `● updated ${age} s ago`}</span>
       </div>
       <IronbeamDashboardView data={data} account={account} onSaveDeposits={saveDeposits} />
