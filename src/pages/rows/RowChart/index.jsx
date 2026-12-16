@@ -67,6 +67,9 @@ import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
 // PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
+// PREVIEW (owner 12/16): TradingView ABC Model alerts on the candles. Off unless ?abcOverlay=1.
+import TvAbcSignalsOverlay from "./overlays/TvAbcSignalsOverlay";
+import { tvAbcOverlayEnabled } from "./tvAbcSignalsModel";
 import EsRollLineOverlay from "./overlays/EsRollLineOverlay";
 import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY, clearVolumeTurnSetting } from "./volumeTurnOverlayModel";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
@@ -3273,6 +3276,13 @@ export default function RowChart({
           <EsMasterLineOverlay
             visible={state.esMasterLine && normalizeSymbol(state.symbol) === "ES"}
             symbol={state.symbol}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+          />
+
+          <TvAbcSignalsOverlay
+            visible={tvAbcOverlayEnabled() && normalizeSymbol(state.symbol) === "ES"}
             chart={chartRef.current}
             chartReady={chartReady}
             bars={bars}
