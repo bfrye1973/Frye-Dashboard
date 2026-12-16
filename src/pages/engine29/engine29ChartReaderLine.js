@@ -15,6 +15,21 @@ const azTime = (iso) => {
   return new Date(ms).toLocaleTimeString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit" });
 };
 
+// The card's value now, in the same words the AI was given (the Engine 4 feed values): Active Move UP / DOWN / NONE;
+// Live 10m IMPULSE / HOLDING / PULLBACK / STALL.
+export function cardValueNow(card, cardKey) {
+  const st = typeof card?.state === "string" ? card.state.toUpperCase() : null;
+  if (!st) return null;
+  if (cardKey === "activeMove") return ["UP", "DOWN", "NONE"].includes(st) ? st : null;
+  if (cardKey === "liveTenMinute") {
+    if (st.includes("IMPULSE")) return "IMPULSE";
+    if (st.includes("HOLDING")) return "HOLDING";
+    if (st.includes("PULLBACK")) return "PULLBACK";
+    return "STALL";
+  }
+  return null;
+}
+
 /** {text, tone} for one card, or null when there is no AI read to show. */
 export function chartReaderLine(vnext, cardKey) {
   const cr = vnext?.chartReader;
@@ -28,11 +43,17 @@ export function chartReaderLine(vnext, cardKey) {
   const box = cr.range && num(cr.range.low) !== null && num(cr.range.high) !== null ? ` ${fmt(cr.range.low)}–${fmt(cr.range.high)}` : "";
   const read = `${TREND[cr.trend] || "unclear"}${box} · move ${MOVE[cr.move] || "unknown"}`;
   const a = vnext?.cards?.[cardKey]?.chartReaderAgrees;
-  const agree = a?.value === "YES" ? " · agrees" : a?.value === "NO" ? ` · disagrees${a.why ? `: ${a.why}` : ""}` : "";
+  // Owner Dec 16: the AI judged the card as it was at its read. If the card has changed since, say so instead of
+  // showing an old agree / disagree against the new card.
+  const nowVal = cardValueNow(vnext?.cards?.[cardKey], cardKey);
+  const changed = a && a.cardAtRead && nowVal && a.cardAtRead !== nowVal;
+  const agree = changed
+    ? ` · ${a.value === "NO" ? "disagreed" : "agreed"} with the earlier ${String(a.cardAtRead).toLowerCase()} card; card has since changed to ${nowVal.toLowerCase()}`
+    : a?.value === "YES" ? " · agrees" : a?.value === "NO" ? ` · disagrees${a.why ? `: ${a.why}` : ""}` : "";
   const stale = cr.freshness?.status === "STALE";
   return {
     text: `AI chart read${stale ? " (STALE)" : ""}: ${read}${agree}${when}`,
-    tone: stale ? "muted" : a?.value === "NO" ? "warn" : "info",
+    tone: stale || changed ? "muted" : a?.value === "NO" ? "warn" : "info",
   };
 }
 
