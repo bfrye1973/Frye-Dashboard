@@ -29,6 +29,10 @@ const rowColor = (t) => (t.result === "WIN" ? "#0f2e1b" : t.result === "LOSS" ? 
 const pnlColor = (v) => (v == null ? "#94a3b8" : v > 0 ? "#22c55e" : v < 0 ? "#ef4444" : "#e8eefc");
 
 // The panel's content, given one /fills answer (kept separate so it can be tested on its own).
+// Numbers never wrap at the ticket's width (owner Dec 16 preview); time sits small under the price.
+const NOWRAP = { whiteSpace: "nowrap", padding: "6px 6px" };
+const TIME = { fontSize: 11, color: "#8aa0c8" };
+
 export function TodaysTradesView({ data, account, error }) {
   const [showFills, setShowFills] = useState(false);
   if (error) return <div style={{ color: "#fca5a5" }}>Can't load trades: {error}</div>;
@@ -59,11 +63,11 @@ export function TodaysTradesView({ data, account, error }) {
               <tr key={i} data-trade={t.result} style={{ background: rowColor(t), borderTop: "1px solid #1f2a44" }}>
                 <td style={{ padding: "6px 4px", fontWeight: 700 }}>{t.side}</td>
                 <td>{t.qty}</td>
-                <td>{hhmm(t.entryTimeAz)} @ {fmtPrice(t.entryPrice)}</td>
-                <td>{t.open ? "—" : `${hhmm(t.exitTimeAz)} @ ${fmtPrice(t.exitPrice)}`}</td>
+                <td style={NOWRAP}>{fmtPrice(t.entryPrice)}<div style={TIME}>{hhmm(t.entryTimeAz)}</div></td>
+                <td style={NOWRAP}>{t.open ? "—" : <>{fmtPrice(t.exitPrice)}<div style={TIME}>{hhmm(t.exitTimeAz)}</div></>}</td>
                 <td data-closed={t.closedBy || "OPEN"}>{closedText(t)}</td>
-                <td style={{ textAlign: "right" }}>{fmtPts(t.points)}</td>
-                <td style={{ textAlign: "right", fontWeight: 700, color: pnlColor(t.pnlUsd) }}>{fmtUsd(t.pnlUsd)}</td>
+                <td style={{ ...NOWRAP, textAlign: "right" }}>{fmtPts(t.points)}</td>
+                <td style={{ ...NOWRAP, textAlign: "right", fontWeight: 700, color: pnlColor(t.pnlUsd) }}>{fmtUsd(t.pnlUsd)}</td>
               </tr>
             ))}
           </tbody>
