@@ -67,6 +67,7 @@ import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
 // PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
+import EsRollLineOverlay from "./overlays/EsRollLineOverlay";
 import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY, clearVolumeTurnSetting } from "./volumeTurnOverlayModel";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
 import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
@@ -2110,6 +2111,12 @@ export default function RowChart({
     const isES = normalizeSymbol(state.symbol) === "ES";
 
     if (isES) {
+      // Engine 11 (owner Dec 16 2026): mark where the chart joins two contracts.
+      reg(attachOverlay(EsRollLineOverlay, {
+        chart: chartRef.current,
+        priceSeries: seriesRef.current,
+        chartContainer: containerRef.current,
+      }));
       const packet = normalizeEngine22FibPacket({
         authorizedWorkingStructure: engine22AuthorizedWorkingStructure,
         currentWavelength: engine22CurrentWavelength,
