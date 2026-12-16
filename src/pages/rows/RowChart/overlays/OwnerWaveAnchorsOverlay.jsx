@@ -1,3 +1,4 @@
+import { nodeDisplayPrice } from "../esRollCalendar";
 import { useEffect, useRef } from "react";
 import { validatedEngine22WorkingNodeAnchors, currentEngine22DegreeAnchors } from "../engine22WorkingNodeReader";
 import {waveNodeDisplayStyle,shortWaveLabels} from "../waveNodePresentation";
@@ -50,7 +51,8 @@ export default function OwnerWaveAnchorsOverlay({
   const candleAlignment=activeNodes.reduce((out,a)=>{
     const mapped=candleOpenForNode(a);
     if(!Number.isFinite(mapped))return out;
-    const check=assessOwnerNodeAgainstLoadedCandle(a,timeframe,priceBars,mapped);
+    // Candles are back-adjusted (owner Dec 16 2026): compare the node at the same basis.
+    const check=assessOwnerNodeAgainstLoadedCandle({...a,price:nodeDisplayPrice(a.price,a.timeSec)},timeframe,priceBars,mapped);
     if(check==="PRICE_WITHIN_CANDLE")out.priceWithin++;
     else if(check==="PRICE_OUTSIDE_CANDLE")out.priceOutside++;
     else out.priceUnavailable++;
@@ -109,7 +111,7 @@ export default function OwnerWaveAnchorsOverlay({
         const mapped=candleOpenForNode(a);
         if(!Number.isFinite(mapped))continue;
         const x=chart.timeScale().timeToCoordinate(mapped);
-        const priceY=priceSeries.priceToCoordinate(a.price);
+        const priceY=priceSeries.priceToCoordinate(nodeDisplayPrice(a.price,a.timeSec));
         if(!Number.isFinite(x)||x<0||x>rect.width)continue;
         // The five owner prices do not match the original 5m ES source.
         // If the exact owner price is outside the chart's visible scale,
@@ -197,7 +199,7 @@ export default function OwnerWaveAnchorsOverlay({
               checkedDisplayCandleOpen(a,timeframe,sourceBars));
           if(!Number.isFinite(mapped))continue;
           const x=chart.timeScale().timeToCoordinate(mapped);
-          const priceY=priceSeries.priceToCoordinate(a.price);
+          const priceY=priceSeries.priceToCoordinate(nodeDisplayPrice(a.price,a.timeSec));
           if(!Number.isFinite(x)||x<0||x>rect.width)continue;
           const off=!Number.isFinite(priceY)||priceY<14||priceY>rect.height-20;
           const y=off?18:priceY;
