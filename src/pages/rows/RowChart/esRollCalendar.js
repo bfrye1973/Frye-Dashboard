@@ -53,40 +53,48 @@ export function expectedLiveContract(historyFull, nowMs = Date.now()) {
   return { code: info.code, rolled: false, switchSec: null };
 }
 
-// Roll gaps (next contract − this contract), measured on the last shared 5m bar
-// before the switch, owner-approved. Display only.
-//   ESZ2026 → ESH2027: +63.75 (Fri Dec 11 2026 21:55Z, ESZ6 7082.75 / ESH7 7146.50; owner Dec 13 2026)
-// Owner Dec 15 2026 (rule 15): owner zones are fixed TradingView numbers and are never
-// shifted on a roll, so the chart shows every candle at its real traded price
-// (no display shift). Table left empty on purpose; the measured gap stays on record:
-// ESZ2026 -> ESH2027 = +63.75 (Fri Dec 11 2026 close).
-export const ES_ROLL_GAP_POINTS = Object.freeze({});
+// Roll gaps (next contract − this contract), measured by Engine 11 on the last shared
+// 5m bar before each switch (same ledger as backend logic/engine11/esRollLedger.js).
+// Owner Dec 16 2026: the chart shows history BACK-ADJUSTED to the live contract,
+// like TradingView "B-ADJ". Owner zones are never moved (rule 15).
+export const ES_ROLL_GAP_POINTS = Object.freeze({ ESH2020: -12.0, ESM2020: -11.25, ESU2020: -10.25, ESZ2020: -7.5, ESH2021: -8.75, ESM2021: -9, ESU2021: -9, ESZ2021: -7.5, ESH2022: -9.0, ESM2022: 1.25, ESU2022: 17.75, ESZ2022: 32.75, ESH2023: 34.5, ESM2023: 43.75, ESU2023: 49.25, ESZ2023: 52.75, ESH2024: 64, ESM2024: 64.5, ESU2024: 60.75, ESZ2024: 70.25, ESH2025: 52.25, ESM2025: 51.75, ESU2025: 56.75, ESZ2025: 59.75, ESH2026: 49.75, ESM2026: 62.25, ESU2026: 67.75, ESZ2026: 63.75 });
 
-// Option A (owner Dec 13 2026): after a roll, show the just-expired contract's history
-// candles on the new contract's prices (+gap), so they line up with the zones and the
-// bars feed (which serves the new contract for the whole window). Older contracts are
-// unchanged. Saved data is never changed; only the copy drawn on the chart.
+// Points to add to a bar of `contract` (e.g. "ESZ2026") to put it on the contract that is
+// live at nowMs. null if a gap in the chain is missing (then the bar is not adjusted).
+export function cumulativeRollAdjustment(contract, nowMs = Date.now()) {
+  let sum = 0, c = contract, guard = 0;
+  for (;;) {
+    const info = esRollInfo(c);
+    if (!info) return null;
+    if (nowMs < info.switchOutMs) return Math.round(sum * 100) / 100;
+    const gap = ES_ROLL_GAP_POINTS[c];
+    if (!Number.isFinite(gap)) return null;
+    sum += gap; c = info.next;
+    if (++guard > 400) return null;
+  }
+}
+
 export function adjustHistoryPageForRoll(result, rowToBar, nowMs = Date.now()) {
   const rows = result?.page?.rows;
   if (!Array.isArray(rows) || !Array.isArray(result?.bars) || typeof rowToBar !== "function") return result;
-  const gapByTime = new Map();
+  const adjByContract = new Map();
+  const adjByTime = new Map();
   for (const row of rows) {
-    const contract = row?.sourceContract;
-    const gap = ES_ROLL_GAP_POINTS[contract];
-    const info = esRollInfo(contract);
-    if (!info || !Number.isFinite(gap) || nowMs < info.switchOutMs) continue;
-    gapByTime.set(rowToBar(row).time, gap);
+    const c = row?.sourceContract;
+    if (!adjByContract.has(c)) adjByContract.set(c, cumulativeRollAdjustment(c, nowMs));
+    const a = adjByContract.get(c);
+    if (a) adjByTime.set(rowToBar(row).time, a);
   }
-  if (!gapByTime.size) return result;
+  if (!adjByTime.size) return result;
   const bars = result.bars.map((b) => {
-    const g = gapByTime.get(b.time);
+    const g = adjByTime.get(b.time);
     return g === undefined ? b : { ...b, open: b.open + g, high: b.high + g, low: b.low + g, close: b.close + g };
   });
-  return { ...result, bars, rollDisplayAdjustedBars: gapByTime.size };
+  return { ...result, bars, rollDisplayAdjustedBars: adjByTime.size };
 }
 
 // Roll gap record for LABELS only (owner Dec 15 2026: candles and zones are never shifted).
-export const ES_ROLL_GAP_RECORD = Object.freeze({ ESZ2026: 63.75 });
+export const ES_ROLL_GAP_RECORD = ES_ROLL_GAP_POINTS;
 
 // The most recent roll at or before nowMs: { from, to, switchSec, gap }.
 export function latestEsRoll(nowMs = Date.now()) {

@@ -35,8 +35,8 @@ export default function EsRollLineOverlay({ chart, priceSeries, chartContainer, 
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, rect.height); ctx.stroke();
     const MONTH = { H: "March", M: "June", U: "September", Z: "December" };
     const fromMonth = MONTH[roll.from[2]] || roll.from, toMonth = MONTH[roll.to[2]] || roll.to;
-    const text = `ROLL ${roll.from} → ${roll.to} · ${fromMonth} prices left of this line, ${toMonth} prices right` +
-      (roll.gap != null ? ` · ${toMonth} ${roll.gap >= 0 ? "+" : ""}${roll.gap} at switch` : "");
+    const text = `ROLL ${roll.from} → ${roll.to} · all candles shown at ${toMonth} prices (back-adjusted)` +
+      (roll.gap != null ? ` · ${fromMonth} +${roll.gap} at switch` : "");
     ctx.font = "700 12px system-ui"; ctx.textBaseline = "middle";
     const w = ctx.measureText(text).width + 14, lx = Math.min(Math.max(4, x + 6), rect.width - w - 4);
     ctx.fillStyle = "rgba(0,0,0,.8)"; ctx.fillRect(lx, 8, w, 22);
