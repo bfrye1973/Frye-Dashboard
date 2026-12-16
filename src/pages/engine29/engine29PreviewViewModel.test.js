@@ -168,6 +168,34 @@ test("ES Active Move: NONE, last ended move, contract roll and stale label", () 
     .toBe("Waiting for a new move on the March contract.");
 });
 
+test("ES Active Move: phase (backend #913) — yellow when stalled in range / inside range / fading, points now + best", () => {
+  const up = {
+    ...activeMove, state: "UP",
+    move: { ...activeMove.move, direction: "UP", startPrice: 6935, bestPrice: 7017.75, latestClose: 7000, points: { startToBest: 82.75, startToLatest: 65, giveBackFromBest: 17.75 } },
+    headline: { direction: "UP", pointsNow: 65, best: 82.75, bestPrice: 7017.75 },
+  };
+  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...up, ...fields } }), { now: NOW })).activeMove;
+
+  const stalled = at({ phase: "STALLED_IN_RANGE", phaseDetail: { range: { low: 6990, high: 7015 } } });
+  expect(stalled.headline).toBe("UP — stalled in range 6,990–7,015 · +65 now (best +82.75)");
+  expect(stalled.tone).toBe("warn");
+
+  const inside = at({ phase: "INSIDE_RANGE", phaseDetail: { startRange: { low: 7080, high: 7125.5 } } });
+  expect(inside.headline).toBe("UP — inside range 7,080–7,125.50 · +65 now (best +82.75)");
+  expect(inside.tone).toBe("warn");
+
+  const fading = at({ phase: "FADING", headline: { pointsNow: 12.25, best: 33.5 } });
+  expect(fading.headline).toBe("UP — fading · +12.25 now (best +33.5)");
+  expect(fading.tone).toBe("warn");
+
+  const running = at({ phase: "RUNNING" });
+  expect(running.headline).toBe("UP MOVE — +65 now (best +82.75)");
+  expect(running.tone).toBe("good");
+
+  const under = at({ phase: "FADING", headline: { pointsNow: -3, best: 20 } });
+  expect(under.headline).toBe("UP — fading · -3 now (best +20)");
+});
+
 test("1H Bigger Picture: two-sided structure and order agreement", () => {
   const c = byKey(selectEngine29PreviewView(full, { now: NOW })).oneHour;
   expect(c.headline).toBe("SELLERS IN CONTROL");
@@ -194,6 +222,11 @@ test("Live 10m Read: state with / against the move and the last finished candle"
 
   const none = { ...liveTenMinute, state: "NO_MOVE", direction: null, relationToActiveMove: "NO_LIVE_DIRECTION" };
   expect(byKey(selectEngine29PreviewView(build({ liveTenMinute: none }), { now: NOW })).liveTenMinute.headline).toBe("NO MOVE");
+
+  const range = { ...liveTenMinute, state: "RANGE", relationToActiveMove: "WITH_ACTIVE_MOVE", range: { low: 6990, high: 7015, text: "RANGE — chopping 6,990–7,015" } };
+  const r = byKey(selectEngine29PreviewView(build({ liveTenMinute: range }), { now: NOW })).liveTenMinute;
+  expect(r.headline).toBe("RANGE — chopping 6,990–7,015");
+  expect(r.tone).toBe("warn");
 
   const unavailable = { ...liveTenMinute, state: "UNAVAILABLE", unavailableReason: "LANE_BUILD_ERROR" };
   const u = byKey(selectEngine29PreviewView(build({ liveTenMinute: unavailable }), { now: NOW })).liveTenMinute;
