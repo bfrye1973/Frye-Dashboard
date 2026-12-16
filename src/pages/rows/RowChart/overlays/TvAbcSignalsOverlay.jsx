@@ -82,7 +82,7 @@ function Active({ chart, bars }) {
   return (
     <>
       <div data-testid="abc-legend" style={{ ...BOX, left: 70, bottom: 34 }}>
-        <div style={{ color: "#2dd4bf", fontWeight: 900 }}>ABC MODEL (TradingView) — PREVIEW, evidence only</div>
+        <div style={{ color: "#2dd4bf", fontWeight: 900 }}>ABC MODEL (TradingView) — evidence only</div>
         <div><span style={{ color: "#2dd4bf" }}>▲</span> bullish · <span style={{ color: "#f87171" }}>▼</span> bearish · <span style={{ color: "#fbbf24" }}>●</span> other · {statusText}</div>
       </div>
       {hover.length ? (
