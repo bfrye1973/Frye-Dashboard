@@ -64,6 +64,8 @@ import Engine26ImbalanceWatchCard from "./overlays/Engine26ImbalanceWatchCard";
 import TraderViewChartPanel from "./overlays/TraderViewChartPanel";
 import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
 import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
+import Engine29ChartIndicatorOverlay from "./overlays/Engine29ChartIndicatorOverlay";
+import { isEngine29ChartPreviewEnabled, ENGINE29_CHART_TIMEFRAMES } from "./engine29ChartIndicator";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
 // PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
@@ -1000,6 +1002,8 @@ export default function RowChart({
   const userInteractedRef = useRef(false);
 
   const [chartReady, setChartReady] = useState(false);
+  // Engine 29 chart indicator PREVIEW (#861): read once; nothing shows without ?e29chart=1.
+  const [engine29ChartPreview] = useState(() => typeof window !== "undefined" && isEngine29ChartPreviewEnabled(window.location.search));
   const [seedToken, setSeedToken] = useState(0);
 
   const streamUnsubRef = useRef(null);
@@ -1122,6 +1126,8 @@ export default function RowChart({
     engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     engine29CrossMarketPanel: false,
+    // Engine 29 chart indicator PREVIEW (#861): only with ?e29chart=1 (on by default there).
+    engine29ChartIndicator: typeof window !== "undefined" && isEngine29ChartPreviewEnabled(window.location.search),
     traderViewPanel: true,
 
     showPremarketFibs: false,
@@ -3049,6 +3055,16 @@ export default function RowChart({
             Engine 16 ABC · SUBMICRO 10M (RESEARCH)
           </label>
         ):null}
+        {engine29ChartPreview && normalizeSymbol(state.symbol)==="ES" ? (
+          <label style={{display:"flex",alignItems:"center",gap:7,
+            padding:"5px 10px",border:"1px solid #22c55e",borderRadius:7,
+            color:"#86efac",fontSize:12,fontWeight:800,cursor:"pointer"}}
+            title="Engine 29 chart indicator — preview only (?e29chart=1). Evidence only.">
+            <input type="checkbox" checked={!!state.engine29ChartIndicator}
+              onChange={e=>{const enabled=e.target.checked;setState(s=>({...s,engine29ChartIndicator:enabled}));}}/>
+            Engine 29 (PREVIEW)
+          </label>
+        ):null}
       </div>
 
       <IndicatorsToolbar {...toolbarProps} />
@@ -3261,6 +3277,15 @@ export default function RowChart({
             visible={showAdvancedPanels && state.engine17Badges && state.engine17Overlay}
             showConfidenceStack={showDebug || state.engine17DebugPanel}
             showReplaySyncedState={false}
+          />
+
+          <Engine29ChartIndicatorOverlay
+            visible={engine29ChartPreview && !!state.engine29ChartIndicator &&
+              normalizeSymbol(state.symbol) === "ES" &&
+              ENGINE29_CHART_TIMEFRAMES.includes(state.timeframe)}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            bars={bars}
           />
 
           <EsMasterLineOverlay
