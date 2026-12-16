@@ -41,7 +41,9 @@ export function chartReaderLine(vnext, cardKey) {
     return { text: `AI chart read: no valid read${when}`, tone: "muted" };
   }
   const box = cr.range && num(cr.range.low) !== null && num(cr.range.high) !== null ? ` ${fmt(cr.range.low)}–${fmt(cr.range.high)}` : "";
-  const read = `${TREND[cr.trend] || "unclear"}${box} · move ${MOVE[cr.move] || "unknown"}`;
+  const RN = { HOLDING_ABOVE: "holding above", HOLDING_BELOW: "holding below", TESTING: "testing", REJECTED: "rejected", BROKE_THROUGH: "broke through" };
+  const rn = cr.roundNumber && num(cr.roundNumber.level) !== null && RN[cr.roundNumber.read] ? ` · ${fmt(cr.roundNumber.level)}: ${RN[cr.roundNumber.read]}` : "";
+  const read = `${TREND[cr.trend] || "unclear"}${box}${rn} · move ${MOVE[cr.move] || "unknown"}`;
   const a = vnext?.cards?.[cardKey]?.chartReaderAgrees;
   // Owner Dec 16: the AI judged the card as it was at its read. If the card has changed since, say so instead of
   // showing an old agree / disagree against the new card.

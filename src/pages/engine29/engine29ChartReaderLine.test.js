@@ -42,3 +42,8 @@ test("owner Dec 16: card changed since the AI read -> says so instead of an old 
   vnext.cards.activeMove.state = "UP";
   expect(chartReaderLine(vnext, "activeMove").text).toContain("disagrees: card still says UP");
 });
+
+test("owner Dec 16: round number shown when the AI fills it", () => {
+  const v = { chartReader: { available: true, trend: "RANGING", range: { high: 7011, low: 6988 }, roundNumber: { level: 7000, read: "HOLDING_ABOVE" }, move: "TIRING", freshness: { status: "FRESH", readAt: "2026-12-16T17:20:00.000Z" } }, cards: { activeMove: {} } };
+  expect(chartReaderLine(v, "activeMove").text).toContain("ranging 6,988–7,011 · 7,000: holding above · move tiring");
+});
