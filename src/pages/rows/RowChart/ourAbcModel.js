@@ -63,9 +63,10 @@ export function ourAbcBadges(setups, bars) {
       const time = snapToBar(sec(p.barStartUtc), barTimes);
       if (time == null) continue;
       const base = key === "zero" ? "0" : key.toUpperCase();
-      const letter = key === "c" ? (p.provisional ? "C?" : `C ${p.price}`) : base;
+      const forming = p.provisional && !done; // an older ABC's C is over: a newer ABC has started from it
+      const letter = key === "c" ? (forming ? "C?" : `C ${p.price}`) : base;
       const tag = { key: `${s.id}:${key}`, time, price: Number(p.price), letter, above: isHigh(s.side, key), color, big, done,
-        hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${base} ${p.price}${key === "c" && p.provisional ? " (still forming)" : ""}`, isC: key === "c" };
+        hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${base} ${p.price}${key === "c" && forming ? " (still forming)" : ""}`, isC: key === "c" };
       const place = `${big}|${time}|${tag.price}`;
       const prev = byPlace.get(place);
       if (!prev || (tag.isC && !prev.isC)) byPlace.set(place, tag);
