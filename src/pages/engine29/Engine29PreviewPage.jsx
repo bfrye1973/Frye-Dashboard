@@ -5,11 +5,14 @@
 //
 // Left: the 5 new cards (same components as the live page).
 // Right: the old cards (Engine29OldDashboard, also at /engine29-old).
+// Top (Dec 16 2026, backend #937): ES Active Move v3 (shadow) next to the
+// current ES Active Move card. This page only; the live pages are unchanged.
 // Read only. Evidence only: no trade words.
 
 import React from "react";
 import Engine29OldDashboard from "./Engine29OldDashboard";
 import { C, FONT, Badge, NewCard, Engine29NewCardsBody, HeaderBadges, useEngine29NewCards } from "./Engine29NewCards";
+import { activeMoveV3Card } from "./engine29ActiveMoveV3View";
 
 export { NewCard, Badge };
 
@@ -28,6 +31,16 @@ export default function Engine29PreviewPage() {
           </div>
           <HeaderBadges view={view} error={error} />
         </div>
+
+        {data ? (
+          <div data-testid="engine29-active-move-v3-compare" style={{ display: "grid", gap: 8 }}>
+            <div style={{ fontSize: 15, fontWeight: 900, color: C.purple, letterSpacing: "0.04em" }}>ES ACTIVE MOVE — CURRENT VS V3 (SHADOW)</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+              {view.cards[0] ? <NewCard card={view.cards[0]} /> : null}
+              <NewCard card={activeMoveV3Card(data?.marketCharacter?.vnext?.cards?.activeMoveV3)} />
+            </div>
+          </div>
+        ) : null}
 
         <div style={{ display: "grid", gridTemplateColumns: "minmax(440px, 0.8fr) minmax(0, 1.2fr)", gap: 16, alignItems: "start" }}>
           <div style={{ display: "grid", gap: 12, minWidth: 0 }}>
