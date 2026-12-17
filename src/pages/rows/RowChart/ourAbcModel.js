@@ -1,8 +1,10 @@
-// Our ABC detector on the ES chart (owner 12/17: "put the abc indicator on chart so i can see it").
-// Backend: GET /api/v1/strategies/abc-detector?tf=10m|5m. Evidence only — never a trade signal.
-// Big swings (18 pt) get capital letters 0 A B C; small swings (5 pt) get lower case 0 a b c.
+// Our ABC detector on the ES chart (owner 12/17). Backend: GET /api/v1/strategies/abc-detector?tf=10m|5m.
+// Look (owner 12/17 15:34: "make it look like trading view, just abc, looks professional"): one clean ABC per swing size —
+// small letter tags 0 A B C on the candles (no prices on the chart; price on hover), and short "50% of C" / "Inv of C (price)"
+// lines from C to the right edge. Big swings (18 pt) are full size; small swings (5 pt) are smaller and lighter.
+// Evidence only — never a trade signal.
 
-export const OUR_ABC_COLORS = { BULLISH: "#22d3ee", BEARISH: "#fb923c" };
+export const OUR_ABC_COLORS = { BULLISH: "#26a69a", BEARISH: "#ef5350" };
 const OPEN = new Set(["BUILDING", "SETUP_ACTIVE", "TRIGGERED", "TARGET_HIT"]);
 
 export function ourAbcTf(chartTf) {
@@ -10,6 +12,7 @@ export function ourAbcTf(chartTf) {
 }
 
 const sec = (iso) => Math.floor(Date.parse(iso) / 1000);
+const bTime = (s) => Date.parse(s?.points?.b?.barStartUtc);
 
 // Snap a time to the chart candle that contains it (the last candle starting at or before it).
 export function snapToBar(tSec, barTimes) {
@@ -19,49 +22,59 @@ export function snapToBar(tSec, barTimes) {
   return barTimes[lo];
 }
 
-// Which points are highs: an up ABC (BEARISH setup) has 0 low, A high, B low, C high; a down ABC is the mirror.
+// The newest setup of each swing size (big first), like TradingView shows only the current ABC.
+export function latestPerSize(setups) {
+  const latest = new Map();
+  for (const s of Array.isArray(setups) ? setups : []) {
+    if (!s?.points?.b) continue;
+    const prev = latest.get(s.swingPts);
+    if (!prev || bTime(s) > bTime(prev)) latest.set(s.swingPts, s);
+  }
+  return [...latest.values()].sort((a, b) => Number(b.swingPts) - Number(a.swingPts));
+}
+
+// Up ABC (BEARISH setup): 0 low, A high, B low, C high. Down ABC is the mirror.
 function isHigh(side, key) {
   const upAbc = side === "BEARISH";
   return (key === "a" || key === "c") ? upAbc : !upAbc;
 }
 
-export function ourAbcMarkers(setups, bars) {
-  const barTimes = (Array.isArray(bars) ? bars : [])
-    .map((b) => { const t = Number(b?.time); return t > 1e12 ? Math.floor(t / 1000) : t; })
-    .filter(Number.isFinite).sort((a, b) => a - b);
+const barTimesOf = (bars) => (Array.isArray(bars) ? bars : [])
+  .map((b) => { const t = Number(b?.time); return t > 1e12 ? Math.floor(t / 1000) : t; })
+  .filter(Number.isFinite).sort((a, b) => a - b);
+
+// Letter tags: {key, time, price, letter, above, color, big, hint}.
+export function ourAbcBadges(setups, bars) {
+  const barTimes = barTimesOf(bars);
   const out = [];
-  for (const s of Array.isArray(setups) ? setups : []) {
-    const big = Number(s?.swingPts) >= 10;
-    const color = OUR_ABC_COLORS[s?.side] || "#fbbf24";
+  for (const s of latestPerSize(setups)) {
+    const big = Number(s.swingPts) >= 10;
+    const color = OUR_ABC_COLORS[s.side] || "#fbbf24";
     for (const key of ["zero", "a", "b", "c"]) {
-      const p = s?.points?.[key];
+      const p = s.points?.[key];
       if (!p || !Number.isFinite(Number(p.price))) continue;
       const time = snapToBar(sec(p.barStartUtc), barTimes);
       if (time == null) continue;
-      const letter = key === "zero" ? "0" : big ? key.toUpperCase() : key;
-      const high = isHigh(s.side, key);
-      out.push({ time, position: high ? "aboveBar" : "belowBar", color, shape: "circle",
-        text: `${letter}${key === "c" && p.provisional ? "?" : ""} ${p.price}`, _setup: s });
+      const letter = key === "zero" ? "0" : key.toUpperCase();
+      out.push({ key: `${s.id}:${key}`, time, price: Number(p.price), letter: key === "c" && p.provisional ? "C?" : letter,
+        above: isHigh(s.side, key), color, big, hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${letter} ${p.price}` });
     }
   }
-  return out.sort((a, b) => a.time - b.time);
+  return out;
 }
 
-// Price lines (50% of C and Inv) only for the latest still-open setup of each swing size.
-export function ourAbcLines(setups) {
-  const latest = new Map();
-  for (const s of Array.isArray(setups) ? setups : []) {
-    if (!OPEN.has(s?.status) || !s?.points?.b) continue;
-    const prev = latest.get(s.swingPts);
-    if (!prev || Date.parse(s.points.b.barStartUtc) > Date.parse(prev.points.b.barStartUtc)) latest.set(s.swingPts, s);
-  }
+// Level lines from C to the right edge, only while the setup is open: 50% of C and Inv of C.
+export function ourAbcLines(setups, bars) {
+  const barTimes = barTimesOf(bars);
   const lines = [];
-  for (const s of latest.values()) {
+  for (const s of latestPerSize(setups)) {
+    if (!OPEN.has(s.status) || !s.points?.c) continue;
+    const from = snapToBar(sec(s.points.c.barStartUtc), barTimes);
+    if (from == null) continue;
     const big = Number(s.swingPts) >= 10;
     const color = OUR_ABC_COLORS[s.side] || "#fbbf24";
-    const tag = big ? "ABC" : "abc";
-    if (Number.isFinite(Number(s.mid50C))) lines.push({ price: Number(s.mid50C), color, lineStyle: 2, title: `${tag} 50% C` });
-    if (Number.isFinite(Number(s.inv))) lines.push({ price: Number(s.inv), color: "#f87171", lineStyle: 1, title: `${tag} Inv` });
+    if (Number.isFinite(Number(s.mid50C))) lines.push({ key: `${s.id}:mid`, from, price: Number(s.mid50C), color, dash: true, big, label: `50% of C (${s.mid50C})` });
+    if (Number.isFinite(Number(s.inv))) lines.push({ key: `${s.id}:inv`, from, price: Number(s.inv), color: "#f59e0b", dash: false, big, label: `Inv of C (${s.inv})` });
   }
   return lines;
 }
@@ -69,5 +82,5 @@ export function ourAbcLines(setups) {
 export function ourAbcStatusText(s) {
   if (!s) return "";
   const trig = s.trigger ? ` · triggered ${(s.trigger.kinds || []).join("+")}` : "";
-  return `${s.swingPts}pt ${s.side === "BEARISH" ? "up ABC (bearish setup)" : "down ABC (bullish setup)"} · ${s.status}${trig}`;
+  return `${s.swingPts >= 10 ? "ABC" : "abc"} ${s.side === "BEARISH" ? "up (bearish setup)" : "down (bullish setup)"} · ${s.status}${trig}`;
 }
