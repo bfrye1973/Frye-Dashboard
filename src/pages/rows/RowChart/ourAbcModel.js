@@ -1,5 +1,5 @@
 // Our ABC detector on the ES chart (owner 12/17). Backend: GET /api/v1/strategies/abc-detector?tf=10m|5m.
-// Look (owner 12/17 15:34: "make it look like trading view, just abc, looks professional"): one clean ABC per swing size —
+// Look (owner 12/17 16:02: bigger letters, history since 12/16, finished C shows its price; 12/17 15:34: "make it look like trading view, just abc, looks professional"): one clean ABC per swing size —
 // small letter tags 0 A B C on the candles (no prices on the chart; price on hover), and short "50% of C" / "Inv of C (price)"
 // lines from C to the right edge. Big swings (18 pt) are full size; small swings (5 pt) are smaller and lighter.
 // Evidence only — never a trade signal.
@@ -43,24 +43,36 @@ const barTimesOf = (bars) => (Array.isArray(bars) ? bars : [])
   .map((b) => { const t = Number(b?.time); return t > 1e12 ? Math.floor(t / 1000) : t; })
   .filter(Number.isFinite).sort((a, b) => a - b);
 
-// Letter tags: {key, time, price, letter, above, color, big, hint}.
+// Letter tags: {key, time, price, letter, above, color, big, done, hint}.
+// Owner 12/17 16:02: history since 12/16 for the big (18-pt) ABCs; the small (5-pt) abc only for the newest one.
+// A finished C shows its price ("C 7262"); a C still forming shows "C?". Where one ABC's C is the next ABC's 0 (same candle and
+// price), only the "C price" tag is drawn.
 export function ourAbcBadges(setups, bars) {
   const barTimes = barTimesOf(bars);
-  const out = [];
-  for (const s of latestPerSize(setups)) {
+  const all = Array.isArray(setups) ? setups : [];
+  const newest = new Set(latestPerSize(all).map((s) => s.id));
+  const shown = all.filter((s) => s?.points?.b && (Number(s.swingPts) >= 10 || newest.has(s.id)));
+  const byPlace = new Map();
+  for (const s of shown) {
     const big = Number(s.swingPts) >= 10;
     const color = OUR_ABC_COLORS[s.side] || "#fbbf24";
+    const done = !newest.has(s.id); // older ABCs are drawn lighter
     for (const key of ["zero", "a", "b", "c"]) {
       const p = s.points?.[key];
       if (!p || !Number.isFinite(Number(p.price))) continue;
       const time = snapToBar(sec(p.barStartUtc), barTimes);
       if (time == null) continue;
-      const letter = key === "zero" ? "0" : key.toUpperCase();
-      out.push({ key: `${s.id}:${key}`, time, price: Number(p.price), letter: key === "c" && p.provisional ? "C?" : letter,
-        above: isHigh(s.side, key), color, big, hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${letter} ${p.price}` });
+      const base = key === "zero" ? "0" : key.toUpperCase();
+      const forming = p.provisional && !done; // an older ABC's C is over: a newer ABC has started from it
+      const letter = key === "c" ? (forming ? "C?" : `C ${p.price}`) : base;
+      const tag = { key: `${s.id}:${key}`, time, price: Number(p.price), letter, above: isHigh(s.side, key), color, big, done,
+        hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${base} ${p.price}${key === "c" && forming ? " (still forming)" : ""}`, isC: key === "c" };
+      const place = `${big}|${time}|${tag.price}`;
+      const prev = byPlace.get(place);
+      if (!prev || (tag.isC && !prev.isC)) byPlace.set(place, tag);
     }
   }
-  return out;
+  return [...byPlace.values()].sort((a, b) => a.time - b.time);
 }
 
 // Level lines from C to the right edge, only while the setup is open: 50% of C and Inv of C.

@@ -1,7 +1,7 @@
 // Engine 22 — TradingView ABC Model signals on the ES chart (owner 12/16 14:41 AZ: "lets get this up on chart so i can see it works
 // overlayed on candles"). PREVIEW behind ?abcOverlay=1 until the owner approves (no LIVE chart change before a preview). Evidence only.
 
-export const TV_ABC_OVERLAY_LIVE = true; // owner 12/16 14:53 AZ: "just put them on the chart live"
+export const TV_ABC_OVERLAY_LIVE = false; // owner 12/17 16:02 AZ: "remove old abc from tradinview" (was live since 12/16 14:53). ?abcOverlay=1 still shows it.
 
 export function tvAbcOverlayEnabled({
   search = typeof window !== "undefined" ? window.location?.search || "" : "",

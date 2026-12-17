@@ -25,15 +25,15 @@ function hexA(hex, a) {
 }
 
 function Tag({ b, x, y }) {
-  const size = b.big ? 18 : 15;
-  const gap = b.big ? 14 : 11;
+  const size = b.big ? 24 : 19; // owner 12/17 16:02: bigger letters
+  const gap = b.big ? 12 : 10;
   const top = b.above ? y - gap - size : y + gap;
-  const fill = hexA(b.color, b.big ? 0.85 : 0.55);
+  const fill = hexA(b.color, b.done ? 0.6 : b.big ? 0.9 : 0.65);
   return (
     <div title={b.hint} style={{
-      position: "absolute", left: x - size / 2 - (b.letter.length > 1 ? 3 : 0), top, minWidth: size, height: size, padding: "0 3px",
+      position: "absolute", left: x, transform: "translateX(-50%)", top, minWidth: size, height: size, padding: "0 5px", whiteSpace: "nowrap",
       boxSizing: "border-box", borderRadius: 4, background: fill, color: "#fff",
-      fontSize: b.big ? 11 : 9.5, fontWeight: 700, lineHeight: `${size}px`, textAlign: "center", fontFamily: "Inter, Arial, sans-serif",
+      fontSize: b.big ? 15 : 12.5, fontWeight: 800, lineHeight: `${size}px`, textAlign: "center", fontFamily: "Inter, Arial, sans-serif",
       boxShadow: "0 1px 2px rgba(0,0,0,.4)", pointerEvents: "auto", cursor: "default", zIndex: 117,
     }}>
       {b.letter}
@@ -50,8 +50,8 @@ function Level({ l, x, y, width }) {
     <>
       <div style={{ position: "absolute", left: x, top: y, width: w, height: 0, zIndex: 116, pointerEvents: "none",
         borderTop: `1px ${l.dash ? "dashed" : "dotted"} ${hexA(l.color, l.big ? 0.9 : 0.6)}` }} />
-      <div style={{ position: "absolute", left: Math.max(x, x + w - 130), top: y - 9, zIndex: 117, pointerEvents: "none",
-        background: hexA(l.color, l.big ? 0.85 : 0.6), color: "#fff", fontSize: 10, fontWeight: 600, padding: "1px 6px",
+      <div style={{ position: "absolute", left: Math.max(x, x + w - 160), top: y - 10, zIndex: 117, pointerEvents: "none",
+        background: hexA(l.color, l.big ? 0.85 : 0.6), color: "#fff", fontSize: 12, fontWeight: 700, padding: "1px 7px",
         borderRadius: 3, whiteSpace: "nowrap", fontFamily: "Inter, Arial, sans-serif" }}>{l.label}</div>
     </>
   );
@@ -69,7 +69,7 @@ function Active({ chart, bars, timeframe }) {
     const load = async () => {
       try {
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
-        const r = await fetch(`${API_ROOT}/api/v1/strategies/abc-detector?tf=${tf}&hours=24`, { signal: ctl.signal, cache: "no-store" });
+        const r = await fetch(`${API_ROOT}/api/v1/strategies/abc-detector?tf=${tf}&hours=48&per=20`, { signal: ctl.signal, cache: "no-store" });
         clearTimeout(to);
         const j = await r.json();
         if (!alive) return;
