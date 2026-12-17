@@ -69,6 +69,7 @@ import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimelin
 import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
 // PREVIEW (owner 12/16): TradingView ABC Model alerts on the candles. Off unless ?abcOverlay=1.
 import TvAbcSignalsOverlay from "./overlays/TvAbcSignalsOverlay";
+import OurAbcOverlay from "./overlays/OurAbcOverlay";
 import { tvAbcOverlayEnabled } from "./tvAbcSignalsModel";
 import EsRollLineOverlay from "./overlays/EsRollLineOverlay";
 import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY, clearVolumeTurnSetting } from "./volumeTurnOverlayModel";
@@ -3286,6 +3287,14 @@ export default function RowChart({
             chart={chartRef.current}
             chartReady={chartReady}
             bars={bars}
+          />
+
+          <OurAbcOverlay
+            visible={normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+            timeframe={state.timeframe}
           />
 
           <Engine25VolumeTurnOverlay
