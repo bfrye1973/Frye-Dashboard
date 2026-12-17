@@ -8,18 +8,28 @@ const upAbc = {
     b: { price: 5048.5, barStartUtc: "2026-01-05T15:20:00Z" }, c: { price: 5077.25, barStartUtc: "2026-01-05T15:30:00Z", provisional: true } },
 };
 
-test("letter tags only (no prices); highs above, lows below; provisional C shows C?", () => {
+test("letter tags; highs above, lows below; C still forming shows C?, a finished C shows its price", () => {
   const m = ourAbcBadges([upAbc], bars);
   expect(m.map((x) => x.letter)).toEqual(["0", "A", "B", "C?"]);
+  const done = { ...upAbc, status: "TRIGGERED", points: { ...upAbc.points, c: { ...upAbc.points.c, provisional: false } } };
+  expect(ourAbcBadges([done], bars).map((x) => x.letter)).toEqual(["0", "A", "B", "C 5077.25"]);
   expect(m.map((x) => x.above)).toEqual([false, true, false, true]);
   expect(m[1].hint).toContain("5069");
 });
 
-test("only the newest ABC of each swing size is drawn", () => {
-  const older = { ...upAbc, id: "u0", points: { ...upAbc.points, b: { ...upAbc.points.b, barStartUtc: "2026-01-05T15:10:00Z" } } };
-  const small = { ...upAbc, id: "s1", swingPts: 5 };
-  expect(latestPerSize([older, upAbc, small]).map((s) => s.id)).toEqual(["u1", "s1"]);
-  expect(ourAbcBadges([older, upAbc], bars).every((b) => b.key.startsWith("u1:"))).toBe(true);
+test("big ABCs keep their history (older ones lighter); small abc only the newest; a C that is the next 0 shows once as C", () => {
+  const older = { ...upAbc, id: "u0", status: "INVALID", points: { zero: { price: 4990, barStartUtc: "2026-01-05T15:00:00Z" },
+    a: { price: 5010, barStartUtc: "2026-01-05T15:00:00Z" }, b: { price: 4995, barStartUtc: "2026-01-05T15:00:00Z" },
+    c: { price: 5000, barStartUtc: "2026-01-05T15:00:00Z", provisional: false } } };
+  const newer = { ...upAbc, points: { ...upAbc.points, b: { ...upAbc.points.b } } };
+  const small0 = { ...upAbc, id: "s0", swingPts: 5, points: { ...upAbc.points, b: { ...upAbc.points.b, barStartUtc: "2026-01-05T15:10:00Z" } } };
+  const small1 = { ...upAbc, id: "s1", swingPts: 5 };
+  expect(latestPerSize([older, newer, small0, small1]).map((s) => s.id)).toEqual(["u1", "s1"]);
+  const tags = ourAbcBadges([older, newer, small0, small1], bars);
+  expect(tags.some((t) => t.key.startsWith("s0:"))).toBe(false);
+  expect(tags.filter((t) => t.key.startsWith("u0:")).every((t) => t.done)).toBe(true);
+  const at5000 = tags.filter((t) => t.big && t.price === 5000);
+  expect(at5000.map((t) => t.letter)).toEqual(["C 5000"]);
 });
 
 test("50% of C and Inv of C lines start at C, only while open", () => {
