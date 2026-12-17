@@ -1,4 +1,4 @@
-import { ourAbcBadges, ourAbcLines, ourAbcTf, snapToBar, latestPerSize } from "./ourAbcModel";
+import { ourAbcBadges, ourAbcLines, ourAbcTf, ourAbcRules, snapToBar, latestPerSize } from "./ourAbcModel";
 
 const t = (iso) => Math.floor(Date.parse(iso) / 1000);
 const bars = ["2026-01-05T15:00:00Z", "2026-01-05T15:10:00Z", "2026-01-05T15:20:00Z", "2026-01-05T15:30:00Z"].map((x) => ({ time: t(x), close: 5000 }));
@@ -10,9 +10,9 @@ const upAbc = {
 
 test("letter tags; highs above, lows below; C still forming shows C?, a finished C shows its price", () => {
   const m = ourAbcBadges([upAbc], bars);
-  expect(m.map((x) => x.letter)).toEqual(["0", "A", "B", "C?"]);
+  expect(m.map((x) => x.letter)).toEqual(["0 5000", "A", "B", "C?"]);
   const done = { ...upAbc, status: "TRIGGERED", points: { ...upAbc.points, c: { ...upAbc.points.c, provisional: false } } };
-  expect(ourAbcBadges([done], bars).map((x) => x.letter)).toEqual(["0", "A", "B", "C 5077.25"]);
+  expect(ourAbcBadges([done], bars).map((x) => x.letter)).toEqual(["0 5000", "A", "B", "C 5077.25"]);
   expect(m.map((x) => x.above)).toEqual([false, true, false, true]);
   expect(m[1].hint).toContain("5069");
 });
@@ -43,4 +43,11 @@ test("timeframe and snapping", () => {
   expect(ourAbcTf("5m")).toBe("5m");
   expect(ourAbcTf("1h")).toBe("10m");
   expect(snapToBar(t("2026-01-05T15:25:00Z"), bars.map((b) => b.time))).toBe(t("2026-01-05T15:20:00Z"));
+});
+
+test("v2 preview: a C that ended in an owner zone shows (zone); ?abcRules=v2 turns the preview on", () => {
+  const z = { ...upAbc, status: "TRIGGERED", zoneEnd: { ok: true, c: 5077.25 }, points: { ...upAbc.points, c: { ...upAbc.points.c, provisional: false } } };
+  expect(ourAbcBadges([z], bars).pop().letter).toBe("C 5077.25 (zone)");
+  expect(ourAbcRules("?abcRules=v2")).toBe("v2");
+  expect(ourAbcRules("")).toBe("v1");
 });
