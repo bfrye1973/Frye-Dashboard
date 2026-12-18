@@ -7,6 +7,11 @@
 export const OUR_ABC_COLORS = { BULLISH: "#26a69a", BEARISH: "#ef5350" };
 const OPEN = new Set(["BUILDING", "SETUP_ACTIVE", "TRIGGERED", "TARGET_HIT"]);
 
+// Preview of rule sheet section 11 step 1 (C keeps moving + zone check): ?abcRules=v2. Default v1 until the owner switches.
+export function ourAbcRules(search = typeof window !== "undefined" ? window.location?.search || "" : "") {
+  try { return new URLSearchParams(search).get("abcRules") === "v2" ? "v2" : "v1"; } catch { return "v1"; }
+}
+
 export function ourAbcTf(chartTf) {
   return chartTf === "5m" || chartTf === "1m" ? "5m" : "10m";
 }
@@ -64,7 +69,9 @@ export function ourAbcBadges(setups, bars) {
       if (time == null) continue;
       const base = key === "zero" ? "0" : key.toUpperCase();
       const forming = p.provisional && !done; // an older ABC's C is over: a newer ABC has started from it
-      const letter = key === "c" ? (forming ? "C?" : `C ${p.price}`) : base;
+      const zoneEnded = key === "c" && s.zoneEnd?.ok && Number(s.zoneEnd.c) === Number(p.price);
+      // owner 12/17 16:31: 0 shows its price too (where the last wave ended)
+      const letter = key === "c" ? (zoneEnded ? `C ${p.price} (zone)` : forming ? "C?" : `C ${p.price}`) : key === "zero" ? `0 ${p.price}` : base;
       const tag = { key: `${s.id}:${key}`, time, price: Number(p.price), letter, above: isHigh(s.side, key), color, big, done,
         hint: `${big ? "ABC" : "abc"} ${s.swingPts}pt · ${base} ${p.price}${key === "c" && forming ? " (still forming)" : ""}`, isC: key === "c" };
       const place = `${big}|${time}|${tag.price}`;

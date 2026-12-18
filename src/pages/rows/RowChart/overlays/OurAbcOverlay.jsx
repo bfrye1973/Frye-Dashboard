@@ -4,7 +4,7 @@
 // and short "50% of C" / "Inv of C (price)" lines from C to the right while the setup is open. Drawn as HTML on top of the chart
 // (positions from the chart's own coordinates); an invisible line series gives the price scale. Evidence only — never a trade signal.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ourAbcBadges, ourAbcLines, ourAbcTf, ourAbcStatusText, latestPerSize, OUR_ABC_COLORS } from "../ourAbcModel";
+import { ourAbcBadges, ourAbcLines, ourAbcTf, ourAbcRules, ourAbcStatusText, latestPerSize, OUR_ABC_COLORS } from "../ourAbcModel";
 
 const API_BASE =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -59,6 +59,7 @@ function Level({ l, x, y, width }) {
 
 function Active({ chart, bars, timeframe }) {
   const tf = ourAbcTf(timeframe);
+  const rules = ourAbcRules();
   const [setups, setSetups] = useState([]);
   const [status, setStatus] = useState("loading");
   const [layout, setLayout] = useState({ tags: [], levels: [], width: 0 });
@@ -69,7 +70,7 @@ function Active({ chart, bars, timeframe }) {
     const load = async () => {
       try {
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
-        const r = await fetch(`${API_ROOT}/api/v1/strategies/abc-detector?tf=${tf}&hours=48&per=20`, { signal: ctl.signal, cache: "no-store" });
+        const r = await fetch(`${API_ROOT}/api/v1/strategies/abc-detector?tf=${tf}&hours=48&per=20&rules=${rules}`, { signal: ctl.signal, cache: "no-store" });
         clearTimeout(to);
         const j = await r.json();
         if (!alive) return;
@@ -80,7 +81,7 @@ function Active({ chart, bars, timeframe }) {
     load();
     const id = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(id); };
-  }, [tf]);
+  }, [tf, rules]);
 
   const lastBarTime = bars?.length ? bars[bars.length - 1]?.time : null;
   const barsKey = `${bars?.length || 0}|${lastBarTime}`;
@@ -144,7 +145,7 @@ function Active({ chart, bars, timeframe }) {
   }, [chart, badges, lines]);
 
   const current = latestPerSize(setups);
-  const statusText = status === "unreachable" ? "backend unreachable" : status === "loading" ? "loading…" : `${tf} candles`;
+  const statusText = status === "unreachable" ? "backend unreachable" : status === "loading" ? "loading…" : `${tf} candles${rules === "v2" ? " · rules v2 preview" : ""}`;
   return (
     <>
       {layout.levels.map((v) => <Level key={v.l.key} l={v.l} x={v.x} y={v.y} width={layout.width} />)}
