@@ -1411,7 +1411,10 @@ export default function Engine22MarketStructureCard({
     // Owner 12/07 10:08 AZ: "Minute 2 is in motion right now. We should only see fibs for wave 2 down." Minute (ii) DOWN
     // candidate: ONLY the (ii) retracement of (i) (one list) + hard limit, kill and confirm. No W3 extensions, no (iv)/(v)
     // levels, no C ladder (the C fibs live on the Submicro card), no legacy fib list.
-    if(w.stage==="W2_DOWN_CANDIDATE"){
+    // Owner 12/18 12:04 AZ (Recorder #965): Minute (ii) DOWN after (i) end candidate — same one-list W2 layout for any
+    // backend card that sends activeWave W2 / direction DOWN with its own retracement levels (stage names like MINUTE_II_DOWN_AFTER_I_1218).
+    const w2DownCard=w.stage==="W2_DOWN_CANDIDATE"||(w.activeWave==="W2"&&w.direction==="DOWN"&&Array.isArray(w.levels)&&w.levels.length>0&&/^MINUTE_II_DOWN/.test(String(w.stage||"")));
+    if(w2DownCard){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const mk=n=>engine22WaveMark(waves,n);
       const cp=currentWavelength?.currentPrice;
@@ -1441,6 +1444,8 @@ export default function Engine22MarketStructureCard({
           {label:"Confirm",value:w.confirmRule&&fin(w.confirmRule.price)?(fiveUp?"5 WAVES UP + ":"")+"10M CLOSE ABOVE "+wavePrice(w.confirmRule.price):"NOT SET"},
           {label:"Kill",value:w.killRule&&fin(w.killRule.price)?"10M CLOSE BELOW "+wavePrice(w.killRule.price)+" → "+String(w.killRule.alternate||"OWNER RECOUNTS").toUpperCase():"NOT SET"},
           {label:"Hard limit",value:lim!==null?wavePrice(lim)+" — "+String(w.hardLimit?.label||"").toUpperCase():"NOT SET"},
+          ...(w.w1NotDone&&fin(w.w1NotDone.price)?[{label:"Wrong if",value:"10M CLOSE ABOVE "+wavePrice(w.w1NotDone.price)+" — "+mk(1)+" NOT DONE"}]:[]),
+          ...(w.lowSoFar&&fin(w.lowSoFar.price)?[{label:"Low so far",value:at(w.lowSoFar)}]:[]),
           {label:"Next",value:String(w.next?.label||"").toUpperCase()||"N/A"},
           {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
         ],levels:rLv,
