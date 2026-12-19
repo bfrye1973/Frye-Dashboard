@@ -104,10 +104,10 @@ export function isWideFact(f) {
 }
 
 /* ---------------- Engine 3 v8 cage: the hard locks, ✓ / ✗ and which side each one blocks ---------------- */
-export function TraderCage({ rows }) {
+export function TraderCage({ rows, title = "The cage (hard locks)" }) {
   return (
     <div className="tv-cage" data-testid="tv-cage">
-      <div className="tv-subhead">The cage (hard locks)</div>
+      <div className="tv-subhead">{title}</div>
       {rows.map((r, i) => (
         <div className="tv-cage-row" key={`${r.lock}-${i}`} data-mark={r.mark}>
           <span className={`tv-cage-mark tv-cage-mark--${r.mark === "\u2713" ? "ok" : r.mark === "\u2717" ? "bad" : "half"}`}>{r.mark}</span>
@@ -233,7 +233,7 @@ export function TraderCard({ title, question, section, forceOpen, children, deta
             </div>
           ) : null}
 
-          {Array.isArray(section.cage) && section.cage.length ? <TraderCage rows={section.cage} /> : null}
+          {Array.isArray(section.cage) && section.cage.length ? <TraderCage rows={section.cage} title={section.cageTitle || undefined} /> : null}
 
           {children}
 
