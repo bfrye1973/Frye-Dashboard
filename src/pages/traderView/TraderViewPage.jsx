@@ -252,7 +252,7 @@ function cardTitle(card, section) {
   if (card.key === "reaction" && section?.engine3Version === "next") return "Engine 3 (new, live) · Who is winning the midline";
   if (card.key === "reaction" && section?.engine3Version === "v7") return "Engine 3 v7 (live) · Price reaction";
   if (card.key === "participation" && section?.engine4Version === "v8") return "Engine 4 v8 (live) · Volume";
-  if (card.key === "permission" && section?.gate) return section?.sourceEngine === "Engine 6" ? "Engine 6 · Permission" : "Engine 6 · Permission (v7 gate)";
+  if (card.key === "permission" && section?.gate) return section?.sourceEngine === "Engine 6" ? "Engine 6 · Permission" : section?.sourceEngine === "Engine 6 v2" ? "Engine 6 v2 · Permission" : "Engine 6 · Permission (v7 gate)";
   return card.title;
 }
 
