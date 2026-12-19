@@ -21,7 +21,7 @@ function TraderViewChartPanelInner() {
         top: 52,
         left: "50%", // centered in the chart
         transform: "translateX(-50%)",
-        zIndex: 108, // below the Indicators dropdown (300)
+        zIndex: 120, // above the ABC tags (116-118) so they never draw over the panel; below the Indicators dropdown (300)
         width: "min(900px, 62%)",
         maxHeight: "calc(100vh - 110px)",
         overflowY: "auto",
