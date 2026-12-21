@@ -119,12 +119,23 @@ export default function Engine20BacktestView({ fullScreen }) {
       <div style={{ ...box, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <strong>STRATEGY 1 BACKTEST</strong>
         <select value={runId ?? ""} onChange={(e) => setRunId(e.target.value)} style={{ background: "#1e293b", color: "white", border: "1px solid #64748b", borderRadius: 6, padding: 4 }}>
-          {runs.map((r) => <option key={r.runId} value={r.runId}>{r.runId}{r.label ? ` · ${r.label}` : ""} ({r.window?.from} → {r.window?.to})</option>)}
+          {runs.map((r) => <option key={r.runId} value={r.runId}>{r.validity?.status && r.validity.status !== "VALID" ? `[${r.validity.status}] ` : ""}{r.runId}{r.label ? ` · ${r.label}` : ""} ({r.window?.from} → {r.window?.to})</option>)}
         </select>
         {["CODE", "AI", "BOTH"].map((k) => <button key={k} type="button" style={btn(rule === k)} onClick={() => { setRule(k); setSelected(null); }}>{RULE_LABEL[k]}</button>)}
         <span style={{ fontSize: 11, color: "#fbbf24" }}>{run ? `${run.window?.from} → ${run.window?.to} · ` : ""}Replay, not live · hindsight wave labels · read only</span>
       </div>
       {error && <div style={{ ...box, color: "#f87171" }}>Could not load {error}</div>}
+      {(() => { // Gate 0 (Dec 21): every run shows whether it passed the Engine 20 gates. Unknown = not verified.
+        const v = runs.find((r) => r.runId === runId)?.validity ?? { status: "NOT_VERIFIED", reason: "No validity status from the server." };
+        if (v.status === "VALID") return null;
+        const red = v.status === "INVALID";
+        return (
+          <div data-engine20-validity={v.status} style={{ ...box, border: `2px solid ${red ? "#ef4444" : "#f59e0b"}`, color: red ? "#fecaca" : "#fde68a", fontWeight: 600 }}>
+            {red ? "INVALID RUN — do not use these numbers." : "NOT VERIFIED — made before the Engine 20 checks passed. Do not use for decisions."}
+            <div style={{ fontWeight: 400, fontSize: 12, marginTop: 2 }}>{v.reason}</div>
+          </div>
+        );
+      })()}
       {summary && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           <Card label="Net $ (MES, gross)" value={`$${fmt(summary.dollars)}`} tone={tone(summary.dollars)} />
