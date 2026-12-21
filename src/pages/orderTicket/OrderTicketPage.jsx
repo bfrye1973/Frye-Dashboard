@@ -44,6 +44,7 @@ export default function OrderTicketPage() {
   const [status, setStatus] = useState(null);
   const [addAnyway, setAddAnyway] = useState(false);
   const [protectStop, setProtectStop] = useState("");
+  const [partQty, setPartQty] = useState("1");
 
   const call = useCallback(async (path, opts = {}) => {
     const res = await fetch(`${BASE}${path}`, {
@@ -155,6 +156,34 @@ export default function OrderTicketPage() {
             ? `Close not done: ${out.error} (nothing was changed — your stops are still there).`
             : `Close not done: ${out?.error || "unknown"}. Check your orders below before trying again.` });
     refresh();
+  }
+  // Close part / split stops (owner Dec 21, 2026). Rule sheet in the backend:
+  // docs/strategy1/OWNER_TICKET_CLOSE_PART_RULE_SHEET.md
+  async function closePart() {
+    const n = Number(partQty);
+    if (!(Number.isInteger(n) && n >= 1 && n < exp.open)) { setMsg({ ok: false, text: `Close how many: 1 to ${Math.max(1, exp.open - 1)} (to close all ${exp.open}, use CLOSE POSITION).` }); return; }
+    if (!window.confirm(`Close ${n} of your ${exp.pSide} ${exp.open} in ${account} at MARKET now?\n\nYour stop and target are cancelled, ${n} is ${exp.pSide === "SHORT" ? "bought back" : "sold"} at market, then a stop goes back on each contract left (same price). The target is NOT put back.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/close-part", { method: "POST", body: JSON.stringify({ account, quantity: n }) });
+    setBusy(false);
+    setMsg(partMsg(out, `Closed ${n}. Left ${out?.left}, stop ${(out?.stops || []).join(", ")} on each. Target removed.`));
+    refresh();
+  }
+  async function splitStops() {
+    if (!window.confirm(`Give each of your ${exp.open} contracts its own stop (same price), so you can move them one at a time?\n\nYour stop and target are cancelled for a few seconds, then 1 stop per contract goes back. The target is NOT put back.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/split-stops", { method: "POST", body: JSON.stringify({ account }) });
+    setBusy(false);
+    setMsg(partMsg(out, `Split: ${out?.left} contracts, each with its own stop (${(out?.stops || []).join(", ")}). Use each stop's Move. Target removed.`));
+    refresh();
+  }
+  function partMsg(out, okText) {
+    if (out?.ok) return { ok: true, text: okText };
+    const e = String(out?.error || "unknown");
+    if (e.includes("NOTHING_CHANGED") || e.startsWith("USE_CLOSE") || e.startsWith("QUANTITY") || e.startsWith("ONE_CONTRACT") || e === "NO_OPEN_POSITION") return { ok: false, text: `Not done: ${e} (nothing was changed).` };
+    if (e === "CLOSE_NOT_DONE_STOPS_ON_WHAT_IS_LEFT") return { ok: false, text: `Close NOT done. Ironbeam shows ${out?.left ?? "?"} left, each with a stop. Check the position below.` };
+    if (e === "SOME_CONTRACTS_HAVE_NO_STOP_USE_PROTECT") return { ok: false, text: `${out?.unprotected ?? "Some"} contract(s) have NO STOP — use Protect position now. (${out?.summary || ""})` };
+    return { ok: false, text: `${e} — CHECK YOUR POSITION AND STOP NOW (use Protect position or Ironbeam).` };
   }
   async function protect() {
     if (!onTick(protectStop)) { setMsg({ ok: false, text: "Protect stop must end in .00, .25, .50 or .75." }); return; }
@@ -346,10 +375,17 @@ export default function OrderTicketPage() {
           </>
         ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
         <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
-          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
+          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to (one price for every contract)</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
           <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move all stops</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel all</button>
         </div>
+        {exp.open >= 2 && (
+          <div style={{ display: "flex", gap: 10, alignItems: "end", marginTop: 12 }}>
+            <div style={{ width: 110 }}><span style={label}>Close how many</span><input style={input} inputMode="numeric" value={partQty} onChange={(e) => setPartQty(e.target.value)} /></div>
+            <button disabled={busy} onClick={closePart} style={btn("#b45309")}>Close {partQty || "?"} (market)</button>
+            <button disabled={busy} onClick={splitStops} style={btn("#374151")}>Split stop: 1 per contract</button>
+          </div>
+        )}
         <div style={{ marginTop: 12 }}>
           <button disabled={busy} onClick={closePosition} style={{ ...btn("#dc2626"), width: "100%", fontSize: 16 }}>CLOSE POSITION (market)</button>
         </div>
