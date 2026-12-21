@@ -1,89 +1,106 @@
-import React,{useEffect,useMemo,useState} from "react";
-import {getOHLC} from "../../../lib/ohlcClient";
+import React,{useEffect,useMemo,useRef,useState} from "react";
+import {createChart} from "lightweight-charts";
 import {computeDashboardSmi} from "../../../indicators/smi/dashboardSmi";
+import {rawContractBars,syncTimeRange} from "./dashboardSmiPaneModel";
 
-// A compact, independent 4h SMI chart pane for the existing Indicators menu.
-// Uses already-licensed OHLC via the dashboard's current getOHLC client.
-// Read-only; no alerts, order controls or trade permissions.
-const FRAME="4h";
+// 4h SMI pane under the main chart (owner Dec 20 2026: "fix the smi underneath so I can see it when I zoom in/out").
+// - Its own small lightweight-charts pane that follows the main chart's zoom and scroll (time range synced).
+// - Same settings as TradingView (K 50 / D 5 / EMA 5) on the CONTRACT's own prices (ES1!-style): the back-adjusted
+//   feed is turned back into each contract's price (price − adjustment), because the 63.75 roll gap inside the
+//   50-candle window changed the reading (Dec 20: back-adjusted read ~65 / 43 vs TradingView 79.5 / 69).
+// - The last 4h candle is still forming, like TradingView; it is labelled.
+// Read-only study: no alerts, order controls or trade permissions.
 const VALID_SYMBOLS=new Set(["ES","SPY","QQQ","NVDA","TLT"]);
-const clock=t=>new Date(t*1000).toLocaleString("en-US",{
-  timeZone:"America/Phoenix",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"
-});
+const API=(process.env.REACT_APP_API_BASE||"https://frye-market-backend-1.onrender.com").replace(/\/+$/,"");
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):"—";
+const HEIGHT=190;
 
-export default function DashboardSmiPane({
- visible=false,symbol="ES",kLength=50,dLength=5,emaLength=5
-}){
- const [result,setResult]=useState({status:"LOADING",bars:[],checkedAt:null});
- const source=String(symbol||"").toUpperCase();
- useEffect(()=>{
-  if(!visible)return undefined;
-  let alive=true;
-  const update=async()=>{
-   if(!VALID_SYMBOLS.has(source)){
-    if(alive)setResult({status:"UNSUPPORTED_SYMBOL",bars:[]});return;
-   }
-   try{
-    const raw=await getOHLC(source,FRAME,250);
-    if(!alive)return;
-    if(!Array.isArray(raw))throw Error("No OHLC array");
-    const ordered=raw.map(b=>({...b,time:Number(b.time)}))
-      .filter(b=>Number.isFinite(b.time)&&b.time>0)
-      .sort((a,b)=>a.time-b.time);
-    // Exclude final bar: it may still be forming. Do not label completed
-    // without actual exchange-session / TradingView bar finality verification.
-    const older=ordered.slice(0,-1);
-    if(older.length<55){setResult({status:"INSUFFICIENT_HISTORY",bars:[]});return;}
-    setResult({status:"PROVISIONAL",bars:older,checkedAt:Date.now()});
-   }catch{
-    if(alive)setResult({status:"FEED_UNAVAILABLE",bars:[]});
-   }
-  };
-  setResult({status:"LOADING",bars:[]});
-  update();
-  const timer=setInterval(update,5*60*1000);
-  return ()=>{alive=false;clearInterval(timer);};
- },[visible,source]);
- const indicator=useMemo(()=>{
-  if(!result.bars?.length)return [];
-  try{return computeDashboardSmi(result.bars,{kLength,dLength,emaLength})}
-  catch{return []}
- },[result.bars,kLength,dLength,emaLength]);
- if(!visible)return null;
- const points=indicator.filter(p=>Number.isFinite(p.main)&&Number.isFinite(p.signal)).slice(-100);
- const last=points.at(-1),prior=points.at(-2);
- const direction=!last||!prior?"UNAVAILABLE":
-   last.main>prior.main?"RISING":last.main<prior.main?"FALLING":"FLAT";
- const w=1000,h=105,top=8,bot=h-8;
- const x=i=>i/(Math.max(1,points.length-1))*w;
- const y=v=>top+(100-Math.max(-100,Math.min(100,v)))/200*(bot-top);
- const path=key=>points.map((p,i)=>(i?"L":"M")+x(i).toFixed(2)+","+y(p[key]).toFixed(2)).join(" ");
- return <div data-testid="dashboard-smi-4h" style={{
-   position:"absolute",bottom:0,left:0,right:0,height:154,zIndex:118,
-   background:"rgba(9,13,25,0.97)",borderTop:"1px solid #475569",
-   color:"#e5e7eb",padding:"7px 10px",fontSize:12,pointerEvents:"auto"
- }}>
-  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
-   <strong>SMI · {source} · 4H ({kLength}, {dLength}, {emaLength})</strong>
-   <span style={{color:direction==="RISING"?"#4ade80":direction==="FALLING"?"#fb7185":"#cbd5e1"}}>
-     SMI {fmt(last?.main)} · Signal {fmt(last?.signal)} · {direction}
-   </span>
-   <span style={{color:"#fbbf24"}}>{result.status==="PROVISIONAL"?"Provisional — latest candle excluded":result.status}</span>
-  </div>
-  <svg viewBox="0 0 1000 105" preserveAspectRatio="none"
-    aria-label="Stochastic Momentum Index and signal, values from minus 100 to plus 100"
-    style={{display:"block",width:"100%",height:104,marginTop:3}}>
-   {[-40,0,40].map(level=><line key={level} x1="0" x2="1000" y1={y(level)} y2={y(level)}
-      stroke={level===0?"#64748b":"#273347"} strokeDasharray={level===0?"4 4":"2 5"} strokeWidth="1"/>)}
-   {points.length>1&&<>
-     <path d={path("main")} fill="none" stroke="#60a5fa" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
-     <path d={path("signal")} fill="none" stroke="#f59e0b" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
-   </>}
-  </svg>
-  <div style={{display:"flex",gap:14,color:"#94a3b8",fontSize:10,justifyContent:"space-between"}}>
-    <span>Blue: SMI · Amber: signal</span>
-    <span>{last?.time?clock(last.time)+" AZ · source 4h candles, not TradingView-verified": "Awaiting 4-hour bars"}</span>
-  </div>
- </div>;
+async function load4h(symbol){
+  const url=symbol==="ES"
+    ?`${API}/api/v1/futures/ohlc?symbol=ES&timeframe=4h&continuous=back_adjusted&limit=600`
+    :`${API}/api/v1/ohlc?symbol=${encodeURIComponent(symbol)}&timeframe=4h&limit=600`;
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok)throw Error(`OHLC ${r.status}`);
+  const j=await r.json();
+  return rawContractBars(Array.isArray(j)?j:(j?.bars??[]));
+}
+
+export default function DashboardSmiPane({visible=false,symbol="ES",kLength=50,dLength=5,emaLength=5,chart=null,chartReady=false}){
+  const [bars,setBars]=useState([]);
+  const [status,setStatus]=useState("LOADING");
+  const el=useRef(null),own=useRef(null),mainS=useRef(null),sigS=useRef(null);
+  const source=String(symbol||"").toUpperCase();
+
+  useEffect(()=>{
+    if(!visible)return undefined;
+    let alive=true;
+    const update=async()=>{
+      if(!VALID_SYMBOLS.has(source)){if(alive)setStatus("UNSUPPORTED_SYMBOL");return;}
+      try{const b=await load4h(source);if(!alive)return;
+        if(b.length<55){setStatus("INSUFFICIENT_HISTORY");return;}
+        setBars(b);setStatus("OK");}
+      catch{if(alive)setStatus("FEED_UNAVAILABLE");}
+    };
+    update();
+    const t=setInterval(update,5*60*1000);
+    return()=>{alive=false;clearInterval(t);};
+  },[visible,source]);
+
+  const points=useMemo(()=>{
+    if(!bars.length)return [];
+    try{return computeDashboardSmi(bars,{kLength,dLength,emaLength}).filter(p=>Number.isFinite(p.main)&&Number.isFinite(p.signal));}
+    catch{return [];}
+  },[bars,kLength,dLength,emaLength]);
+
+  // the pane's own chart
+  useEffect(()=>{
+    if(!visible||!el.current)return undefined;
+    const c=createChart(el.current,{height:HEIGHT-34,width:el.current.clientWidth||800,
+      layout:{background:{color:"#090d19"},textColor:"#cbd5e1",fontSize:11},
+      grid:{vertLines:{color:"#141c2e"},horzLines:{color:"#141c2e"}},
+      rightPriceScale:{borderColor:"#334155",scaleMargins:{top:0.06,bottom:0.06}},
+      timeScale:{borderColor:"#334155",timeVisible:true,secondsVisible:false},
+      handleScroll:false,handleScale:false, // it follows the main chart
+      crosshair:{horzLine:{visible:true},vertLine:{visible:true}}});
+    const fixed={autoscaleInfoProvider:()=>({priceRange:{minValue:-100,maxValue:100}})};
+    mainS.current=c.addLineSeries({color:"#3b82f6",lineWidth:2,priceLineVisible:false,lastValueVisible:true,title:"SMI",...fixed});
+    sigS.current=c.addLineSeries({color:"#f59e0b",lineWidth:2,priceLineVisible:false,lastValueVisible:true,title:"Signal",...fixed});
+    for(const [p,col] of [[40,"#475569"],[0,"#64748b"],[-40,"#475569"]])
+      mainS.current.createPriceLine({price:p,color:col,lineWidth:1,lineStyle:2,axisLabelVisible:false});
+    own.current=c;
+    const ro=new ResizeObserver(()=>c.applyOptions({width:el.current?.clientWidth||800}));
+    ro.observe(el.current);
+    return()=>{ro.disconnect();c.remove();own.current=null;mainS.current=null;sigS.current=null;};
+  },[visible]);
+
+  useEffect(()=>{
+    if(!mainS.current||!sigS.current)return;
+    mainS.current.setData(points.map(p=>({time:p.time,value:p.main})));
+    sigS.current.setData(points.map(p=>({time:p.time,value:p.signal})));
+  },[points,visible]);
+
+  // follow the main chart's zoom / scroll, and line up the right price scale
+  useEffect(()=>{
+    if(!visible||!chart||!own.current)return undefined;
+    const follow=()=>syncTimeRange(chart,own.current);
+    follow();
+    chart.timeScale().subscribeVisibleTimeRangeChange(follow);
+    const t=setInterval(follow,2000); // price-scale width can change without a range change
+    return()=>{try{chart.timeScale().unsubscribeVisibleTimeRangeChange(follow);}catch{} clearInterval(t);};
+  },[visible,chart,chartReady,points]);
+
+  if(!visible)return null;
+  const last=points.at(-1),prior=points.at(-2);
+  const direction=!last||!prior?"UNAVAILABLE":last.main>last.signal?"BLUE ABOVE ORANGE":"BLUE BELOW ORANGE";
+  return <div data-testid="dashboard-smi-4h" style={{position:"absolute",bottom:0,left:0,right:0,height:HEIGHT,zIndex:118,
+    background:"#090d19",borderTop:"1px solid #475569",color:"#e5e7eb",fontSize:12,pointerEvents:"auto"}}>
+    <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap",padding:"6px 10px"}}>
+      <strong>SMI · {source} · 4H ({kLength}, {dLength}, {emaLength})</strong>
+      <span style={{color:"#60a5fa"}}>SMI {fmt(last?.main)}</span>
+      <span style={{color:"#f59e0b"}}>Signal {fmt(last?.signal)}</span>
+      <span style={{color:direction.startsWith("BLUE ABOVE")?"#4ade80":"#fb7185"}}>{direction}</span>
+      <span style={{color:"#94a3b8",fontSize:11}}>{status==="OK"?`${source==="ES"?"contract prices (TradingView ES1! style) · ":""}follows the chart zoom · last 4h candle still forming`:status}</span>
+    </div>
+    <div ref={el} style={{width:"100%",height:HEIGHT-34}}/>
+  </div>;
 }

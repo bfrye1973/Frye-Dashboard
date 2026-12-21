@@ -3340,6 +3340,8 @@ export default function RowChart({
             kLength={state.smiKLength}
             dLength={state.smiDLength}
             emaLength={state.smiEmaLength}
+            chart={chartRef.current}
+            chartReady={chartReady}
           />
         </div>
 
