@@ -62,3 +62,22 @@ export function tradeWindow(t) {
 const AZ = { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false };
 export const azTime = (iso) => (iso ? new Date(iso).toLocaleString("en-US", AZ) : "");
 export const fmt = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
+
+/**
+ * Owner zones to draw for a time span (seconds). versions: from GET /api/v1/engine20/backtest/zones
+ * ({fromMs, toMs|null, zones:[{low,high}]}, raw contract prices, the zones as they were each day).
+ * Returns one box per zone per version, cut to the span. Boxes of the selected trade's entry / target zone are tagged.
+ */
+export function zoneBoxes(versions = [], fromSec, toSec, trade = null) {
+  const out = [];
+  const same = (z, t) => t && Math.abs(z.low - t.low) < 0.01 && Math.abs(z.high - t.high) < 0.01;
+  for (const v of versions) {
+    const a = Math.max(fromSec, v.fromMs / 1000), b = Math.min(toSec, v.toMs == null ? Infinity : v.toMs / 1000);
+    if (!(b > a)) continue;
+    for (const z of v.zones ?? []) {
+      const kind = same(z, trade?.zone) ? "ENTRY" : same(z, trade?.targetZone) ? "TARGET" : "ZONE";
+      out.push({ from: a, to: b, low: z.low, high: z.high, kind });
+    }
+  }
+  return out;
+}

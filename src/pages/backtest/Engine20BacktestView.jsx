@@ -2,7 +2,7 @@
 // Read only: it shows saved runs from GET /api/v1/engine20/backtest/runs. Nothing here trades or changes a setting.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createChart } from "lightweight-charts";
-import { toRawBar, tradeMarkers, tradeLevels, tradeWindow, azTime, fmt } from "./engine20BacktestModel";
+import { toRawBar, tradeMarkers, tradeLevels, tradeWindow, zoneBoxes, azTime, fmt } from "./engine20BacktestModel";
 
 const API = (process.env.REACT_APP_API_BASE || "https://frye-market-backend-1.onrender.com").replace(/\/+$/, "");
 // Owner Dec 20: one set of results for the whole window (no test / hold-out split on screen).
@@ -27,6 +27,9 @@ export default function Engine20BacktestView({ fullScreen }) {
   const [bars, setBars] = useState(null);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState(null);
+  const [zoneVersions, setZoneVersions] = useState([]);
+  const [showZones, setShowZones] = useState(true);
+  const zonesCanvas = useRef(null);
   const chartEl = useRef(null), chartRef = useRef(null), seriesRef = useRef(null), linesRef = useRef([]);
 
   useEffect(() => {
@@ -35,6 +38,7 @@ export default function Engine20BacktestView({ fullScreen }) {
     }).catch((e) => setError(`runs: ${e.message}`));
     fetch(`${API}/api/v1/futures/ohlc?symbol=ES&timeframe=10m&continuous=back_adjusted&limit=10000`).then((r) => r.json())
       .then((a) => setBars((Array.isArray(a) ? a : []).map(toRawBar).sort((x, y) => x.time - y.time))).catch((e) => setError(`bars: ${e.message}`));
+    fetch(`${API}/api/v1/engine20/backtest/zones`).then((r) => r.json()).then((j) => setZoneVersions(j.versions ?? [])).catch(() => setZoneVersions([]));
   }, []);
   useEffect(() => {
     if (!runId) return;
@@ -68,6 +72,47 @@ export default function Engine20BacktestView({ fullScreen }) {
     if (sel) { const w = tradeWindow(sel); chartRef.current.timeScale().setVisibleRange({ from: w.from, to: w.to }); }
   }, [trades, selected, sel, bars]);
 
+  // ---- owner zones, as they were on each day (boxes drawn over the candles) ----
+  useEffect(() => {
+    const c = chartRef.current, s = seriesRef.current, cv = zonesCanvas.current;
+    if (!c || !s || !cv || !bars?.length) return undefined;
+    const times = bars.map((b) => b.time);
+    const xOf = (t) => { // time -> x, between bars too (binary search on bar times, then the bar's logical position)
+      let lo = 0, hi = times.length - 1;
+      if (t <= times[0]) return c.timeScale().logicalToCoordinate(0 - (times[0] - t) / 600);
+      if (t >= times[hi]) return c.timeScale().logicalToCoordinate(hi + (t - times[hi]) / 600);
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (times[m] <= t) lo = m; else hi = m; }
+      return c.timeScale().logicalToCoordinate(lo + (t - times[lo]) / Math.max(1, times[hi] - times[lo]));
+    };
+    const draw = () => {
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+      const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      if (!showZones) return;
+      const r = c.timeScale().getVisibleRange(); if (!r) return;
+      const paneW = w - (c.priceScale("right").width() || 0);
+      const paneH = h - (c.timeScale().height() || 0);
+      g.save(); g.beginPath(); g.rect(0, 0, paneW, paneH); g.clip(); // never over the price or time axis
+      const span = 86400 * 2;
+      for (const z of zoneBoxes(zoneVersions, r.from - span, r.to + span, sel)) {
+        let x1 = xOf(z.from), x2 = xOf(z.to);
+        const y1 = s.priceToCoordinate(z.high), y2 = s.priceToCoordinate(z.low);
+        if (x1 == null || x2 == null || y1 == null || y2 == null) continue;
+        x1 = Math.max(0, x1); x2 = Math.min(paneW, x2); if (x2 <= x1) continue;
+        const col = z.kind === "ENTRY" ? "20,184,166" : z.kind === "TARGET" ? "167,139,250" : "148,163,184";
+        g.fillStyle = `rgba(${col},${z.kind === "ZONE" ? 0.10 : 0.20})`; g.fillRect(x1, y1, x2 - x1, Math.max(1, y2 - y1));
+        g.strokeStyle = `rgba(${col},0.55)`; g.lineWidth = 1; g.strokeRect(x1 + 0.5, y1 + 0.5, x2 - x1 - 1, Math.max(1, y2 - y1 - 1));
+        g.setLineDash([4, 4]); g.beginPath(); const ym = (y1 + y2) / 2; g.moveTo(x1, ym); g.lineTo(x2, ym); g.stroke(); g.setLineDash([]);
+        if (x2 - x1 > 70) { g.fillStyle = `rgba(${col},0.9)`; g.font = "10px sans-serif"; g.fillText(`${z.low}–${z.high}`, x1 + 4, y1 + 11); }
+      }
+      g.restore();
+    };
+    draw();
+    c.timeScale().subscribeVisibleLogicalRangeChange(draw);
+    const t = setInterval(draw, 400); // price-axis zoom / resize do not fire a time-range event
+    return () => { try { c.timeScale().unsubscribeVisibleLogicalRangeChange(draw); } catch {} clearInterval(t); };
+  }, [bars, zoneVersions, showZones, sel]);
+
   const tone = (x) => (x > 0 ? "good" : x < 0 ? "bad" : undefined);
   return (
     <div data-engine20-backtest style={{ display: "flex", flexDirection: "column", gap: 8, color: "#e2e8f0", ...(fullScreen ? { height: "100%", minHeight: 0 } : {}) }}>
@@ -96,8 +141,13 @@ export default function Engine20BacktestView({ fullScreen }) {
       <div style={{ ...box, padding: 4 }}>
         <div style={{ fontSize: 11, color: "#94a3b8", padding: "2px 6px" }}>
           ES 10m at each contract's own prices (ESZ6 before Dec 13, ESH7 after). Arrows = entries, dots = exits (P1, P2, BE = breakeven, LOCK = 50% lock, STOP). Click a trade below to zoom in.
+          {" "}Gray boxes = your zones as they were that day (dashed = middle of the box); teal = the trade's entry zone, purple = its target zone.
+          <label style={{ marginLeft: 8, color: "#e2e8f0" }}><input type="checkbox" checked={showZones} onChange={(e) => setShowZones(e.target.checked)} /> Show zones</label>
         </div>
-        <div ref={chartEl} style={{ width: "100%", height: fullScreen ? "calc(100vh - 520px)" : 460, minHeight: 360 }} />
+        <div style={{ position: "relative" }}>
+          <div ref={chartEl} style={{ width: "100%", height: fullScreen ? "calc(100vh - 520px)" : 460, minHeight: 360 }} />
+          <canvas ref={zonesCanvas} data-engine20-zones style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 3 }} />
+        </div>
       </div>
       <div style={{ ...box, overflowX: "auto" }}>
         <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
