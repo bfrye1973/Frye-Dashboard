@@ -99,7 +99,7 @@ export default function DashboardSmiPane({visible=false,symbol="ES",kLength=50,d
       <span style={{color:"#60a5fa"}}>SMI {fmt(last?.main)}</span>
       <span style={{color:"#f59e0b"}}>Signal {fmt(last?.signal)}</span>
       <span style={{color:direction.startsWith("BLUE ABOVE")?"#4ade80":"#fb7185"}}>{direction}</span>
-      <span style={{color:"#94a3b8",fontSize:11}}>{status==="OK"?"contract prices (TradingView ES1! style) · last 4h candle still forming":status}</span>
+      <span style={{color:"#94a3b8",fontSize:11}}>{status==="OK"?`${source==="ES"?"contract prices (TradingView ES1! style) · ":""}follows the chart zoom · last 4h candle still forming`:status}</span>
     </div>
     <div ref={el} style={{width:"100%",height:HEIGHT-34}}/>
   </div>;
