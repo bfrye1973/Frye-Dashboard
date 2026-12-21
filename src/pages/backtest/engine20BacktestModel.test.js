@@ -1,4 +1,4 @@
-import { toRawBar, barTimeOf, tradeMarkers, tradeLevels, tradeWindow } from "./engine20BacktestModel";
+import { toRawBar, barTimeOf, tradeMarkers, tradeLevels, tradeWindow, zoneBoxes } from "./engine20BacktestModel";
 
 const trade = {
   tradeId: "T1", side: "LONG", contracts: 3, entryPrice: 7781, entryTimeUtc: "2026-10-20T14:50:00.000Z", stop: 7744.5, p1: 7820.75, p2: 7831,
@@ -30,4 +30,18 @@ test("levels and window for the selected trade", () => {
   expect(tradeLevels(null)).toEqual([]);
   const w = tradeWindow(trade);
   expect(w.to - w.from).toBeGreaterThan(8 * 3600);
+});
+
+test("zone boxes: each version only for the time it was in effect, cut to the view, trade zones tagged", () => {
+  const versions = [
+    { fromMs: 1000e3, toMs: 2000e3, zones: [{ low: 10, high: 20 }, { low: 30, high: 40 }] },
+    { fromMs: 2000e3, toMs: null, zones: [{ low: 10, high: 20 }] },
+  ];
+  const b = zoneBoxes(versions, 1500, 3000, { zone: { low: 10, high: 20 }, targetZone: { low: 30, high: 40 } });
+  expect(b).toEqual([
+    { from: 1500, to: 2000, low: 10, high: 20, kind: "ENTRY" },
+    { from: 1500, to: 2000, low: 30, high: 40, kind: "TARGET" },
+    { from: 2000, to: 3000, low: 10, high: 20, kind: "ENTRY" },
+  ]);
+  expect(zoneBoxes(versions, 0, 900)).toEqual([]);
 });
