@@ -181,7 +181,8 @@ export default function OrderTicketPage() {
     if (out?.ok) return { ok: true, text: okText };
     const e = String(out?.error || "unknown");
     if (e.includes("NOTHING_CHANGED") || e.startsWith("USE_CLOSE") || e.startsWith("QUANTITY") || e.startsWith("ONE_CONTRACT") || e === "NO_OPEN_POSITION") return { ok: false, text: `Not done: ${e} (nothing was changed).` };
-    if (e === "CLOSE_NOT_CONFIRMED_STOPS_PUT_BACK") return { ok: false, text: "Close NOT confirmed — your stops were put back on the full position. Check the position below." };
+    if (e === "CLOSE_NOT_DONE_STOPS_ON_WHAT_IS_LEFT") return { ok: false, text: `Close NOT done. Ironbeam shows ${out?.left ?? "?"} left, each with a stop. Check the position below.` };
+    if (e === "SOME_CONTRACTS_HAVE_NO_STOP_USE_PROTECT") return { ok: false, text: `${out?.unprotected ?? "Some"} contract(s) have NO STOP — use Protect position now. (${out?.summary || ""})` };
     return { ok: false, text: `${e} — CHECK YOUR POSITION AND STOP NOW (use Protect position or Ironbeam).` };
   }
   async function protect() {
@@ -374,7 +375,7 @@ export default function OrderTicketPage() {
           </>
         ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
         <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
-          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
+          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to (one price for every contract)</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
           <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move all stops</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel all</button>
         </div>
