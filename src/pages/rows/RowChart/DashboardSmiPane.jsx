@@ -1,31 +1,33 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {createChart} from "lightweight-charts";
 import {computeDashboardSmi} from "../../../indicators/smi/dashboardSmi";
-import {rawContractBars,syncTimeRange} from "./dashboardSmiPaneModel";
+import {cleanBars,sessionFourHourBars,smiOnMainBars,syncLogicalRange} from "./dashboardSmiPaneModel";
 
-// 4h SMI pane under the main chart (owner Dec 20 2026: "fix the smi underneath so I can see it when I zoom in/out").
-// - Its own small lightweight-charts pane that follows the main chart's zoom and scroll (time range synced).
-// - Same settings as TradingView (K 50 / D 5 / EMA 5) on the CONTRACT's own prices (ES1!-style): the back-adjusted
-//   feed is turned back into each contract's price (price − adjustment), because the 63.75 roll gap inside the
-//   50-candle window changed the reading (Dec 20: back-adjusted read ~65 / 43 vs TradingView 79.5 / 69).
-// - The last 4h candle is still forming, like TradingView; it is labelled.
+// 4h SMI pane under the main chart (owner Dec 20 2026).
+// - Matches TradingView ES1! 4h "Stoch MI" (48 / 3 / 3, B-ADJ, ETH): back-adjusted prices, 4h candles that start at the
+//   5 pm CT futures open (built from 1h bars). Checked Dec 20 19:33 AZ: 80.17 / 69.33 vs TradingView 80.35 / 69.57.
+// - Lines up candle for candle: the SMI is placed on the main chart's own candles and the pane copies the main
+//   chart's visible bar window (including the empty space on the right), so it follows zoom and scroll exactly.
+// - The last 4h candle is still forming, like TradingView.
 // Read-only study: no alerts, order controls or trade permissions.
 const VALID_SYMBOLS=new Set(["ES","SPY","QQQ","NVDA","TLT"]);
 const API=(process.env.REACT_APP_API_BASE||"https://frye-market-backend-1.onrender.com").replace(/\/+$/,"");
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):"—";
 const HEIGHT=190;
 
-async function load4h(symbol){
-  const url=symbol==="ES"
-    ?`${API}/api/v1/futures/ohlc?symbol=ES&timeframe=4h&continuous=back_adjusted&limit=600`
-    :`${API}/api/v1/ohlc?symbol=${encodeURIComponent(symbol)}&timeframe=4h&limit=600`;
+async function getJson(url){
   const r=await fetch(url,{cache:"no-store"});
   if(!r.ok)throw Error(`OHLC ${r.status}`);
   const j=await r.json();
-  return rawContractBars(Array.isArray(j)?j:(j?.bars??[]));
+  return Array.isArray(j)?j:(j?.bars??[]);
+}
+async function load4h(symbol){
+  if(symbol==="ES")
+    return sessionFourHourBars(await getJson(`${API}/api/v1/futures/ohlc?symbol=ES&timeframe=1h&continuous=back_adjusted&limit=2500`));
+  return cleanBars(await getJson(`${API}/api/v1/ohlc?symbol=${encodeURIComponent(symbol)}&timeframe=4h&limit=600`));
 }
 
-export default function DashboardSmiPane({visible=false,symbol="ES",kLength=50,dLength=5,emaLength=5,chart=null,chartReady=false}){
+export default function DashboardSmiPane({visible=false,symbol="ES",kLength=48,dLength=3,emaLength=3,chart=null,chartReady=false,mainBars=[]}){
   const [bars,setBars]=useState([]);
   const [status,setStatus]=useState("LOADING");
   const el=useRef(null),own=useRef(null),mainS=useRef(null),sigS=useRef(null);
@@ -73,21 +75,22 @@ export default function DashboardSmiPane({visible=false,symbol="ES",kLength=50,d
     return()=>{ro.disconnect();c.remove();own.current=null;mainS.current=null;sigS.current=null;};
   },[visible]);
 
+  const placed=useMemo(()=>smiOnMainBars(mainBars||[],points),[mainBars,points]);
   useEffect(()=>{
     if(!mainS.current||!sigS.current)return;
-    mainS.current.setData(points.map(p=>({time:p.time,value:p.main})));
-    sigS.current.setData(points.map(p=>({time:p.time,value:p.signal})));
-  },[points,visible]);
+    mainS.current.setData(placed.map(p=>Number.isFinite(p.main)?{time:p.time,value:p.main}:{time:p.time}));
+    sigS.current.setData(placed.map(p=>Number.isFinite(p.signal)?{time:p.time,value:p.signal}:{time:p.time}));
+  },[placed,visible]);
 
   // follow the main chart's zoom / scroll, and line up the right price scale
   useEffect(()=>{
     if(!visible||!chart||!own.current)return undefined;
-    const follow=()=>syncTimeRange(chart,own.current);
+    const follow=()=>syncLogicalRange(chart,own.current);
     follow();
-    chart.timeScale().subscribeVisibleTimeRangeChange(follow);
+    chart.timeScale().subscribeVisibleLogicalRangeChange(follow);
     const t=setInterval(follow,2000); // price-scale width can change without a range change
-    return()=>{try{chart.timeScale().unsubscribeVisibleTimeRangeChange(follow);}catch{} clearInterval(t);};
-  },[visible,chart,chartReady,points]);
+    return()=>{try{chart.timeScale().unsubscribeVisibleLogicalRangeChange(follow);}catch{} clearInterval(t);};
+  },[visible,chart,chartReady,placed]);
 
   if(!visible)return null;
   const last=points.at(-1),prior=points.at(-2);
@@ -99,7 +102,7 @@ export default function DashboardSmiPane({visible=false,symbol="ES",kLength=50,d
       <span style={{color:"#60a5fa"}}>SMI {fmt(last?.main)}</span>
       <span style={{color:"#f59e0b"}}>Signal {fmt(last?.signal)}</span>
       <span style={{color:direction.startsWith("BLUE ABOVE")?"#4ade80":"#fb7185"}}>{direction}</span>
-      <span style={{color:"#94a3b8",fontSize:11}}>{status==="OK"?`${source==="ES"?"contract prices (TradingView ES1! style) · ":""}follows the chart zoom · last 4h candle still forming`:status}</span>
+      <span style={{color:"#94a3b8",fontSize:11}}>{status==="OK"?`${source==="ES"?"TradingView ES1! style: back-adjusted, 4h from 5 pm CT · ":""}lined up under the candles · last 4h candle still forming`:status}</span>
     </div>
     <div ref={el} style={{width:"100%",height:HEIGHT-34}}/>
   </div>;

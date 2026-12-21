@@ -1080,9 +1080,9 @@ export default function RowChart({
 
     volume: true,
     showSmi: false,
-    smiKLength: 50,
-    smiDLength: 5,
-    smiEmaLength: 5,
+    smiKLength: 48,
+    smiDLength: 3,
+    smiEmaLength: 3,
 
     institutionalZonesAuto: false,
     smzShelvesAuto: false,
@@ -2797,9 +2797,9 @@ export default function RowChart({
 
       volume: true,
       showSmi: false,
-      smiKLength: 50,
-      smiDLength: 5,
-      smiEmaLength: 5,
+      smiKLength: 48,
+      smiDLength: 3,
+      smiEmaLength: 3,
       institutionalZonesAuto: false,
       smzShelvesAuto: false,
 
@@ -3342,6 +3342,7 @@ export default function RowChart({
             emaLength={state.smiEmaLength}
             chart={chartRef.current}
             chartReady={chartReady}
+            mainBars={bars}
           />
         </div>
 
