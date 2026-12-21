@@ -206,9 +206,9 @@ export default function IndicatorsToolbar({
   ema200 = true,
   volume = true,
   showSmi = false,
-  smiKLength = 50,
-  smiDLength = 5,
-  smiEmaLength = 5,
+  smiKLength = 48,
+  smiDLength = 3,
+  smiEmaLength = 3,
 
   institutionalZonesAuto = false,
   smzShelvesAuto = false,
@@ -625,8 +625,8 @@ export default function IndicatorsToolbar({
                   <button type="button" style={{background:"#1e293b",
                     color:"#fff",border:"1px solid #475569",borderRadius:5,padding:6,
                     cursor:"pointer",alignSelf:"end"}}
-                    onClick={()=>onChange?.({smiKLength:50,smiDLength:5,smiEmaLength:5})}>
-                    Reset 50/5/5
+                    onClick={()=>onChange?.({smiKLength:48,smiDLength:3,smiEmaLength:3})}>
+                    Reset 48/3/3 (TradingView)
                   </button>
                 </div>
               ):null}
