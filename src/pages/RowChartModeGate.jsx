@@ -4,6 +4,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useDashboardSnapshot } from "../hooks/useDashboardSnapshot";
 import LegacyRowChart from "./rows/RowChart/index.jsx";
+import Engine20BacktestView from "./backtest/Engine20BacktestView.jsx";
 import { currentEngine22ResearchPacket } from "./engine2dCurrentWorkingFibPacket";
 
 function initialMode() {
@@ -12,6 +13,7 @@ function initialMode() {
   const override = search.get("engine2cChart");
   if (override === "live") return "LIVE";
   if (override === "research") return "RESEARCH";
+  if (override === "backtest") return "BACKTEST";
   // Engine 2E acceptance: use the actual LIVE RowChart location for candle transplant testing.
   // The separate RESEARCH page remains selectable as a rollback/reference view.
   return "LIVE";
@@ -35,6 +37,7 @@ export default function RowChartModeGate(props) {
     return () => frame.removeEventListener("load", publish);
   }, [mode, currentChartAnchors]);
   const research = mode === "RESEARCH";
+  const backtest = mode === "BACKTEST";
   // Owner-only local test selection: the deployed dashboard stays on Render,
   // while historical prices are served exclusively from this computer.
   const localHistory = typeof window !== "undefined" &&
@@ -56,9 +59,9 @@ export default function RowChartModeGate(props) {
         border:"1px solid #334155", borderRadius:8, marginBottom:6
       }}>
         <strong style={{ marginRight:10 }}>ES CHART VIEW</strong>
-        <button type="button" aria-pressed={!research} onClick={() => select("LIVE")}
+        <button type="button" aria-pressed={mode === "LIVE"} onClick={() => select("LIVE")}
           data-engine2c-live
-          style={{ background:research?"#1e293b":"#166534", color:"white", border:"1px solid #64748b", borderRadius:6, padding:"7px 12px", cursor:"pointer" }}>
+          style={{ background:mode !== "LIVE"?"#1e293b":"#166534", color:"white", border:"1px solid #64748b", borderRadius:6, padding:"7px 12px", cursor:"pointer" }}>
           LIVE — original chart
         </button>
         <button type="button" aria-pressed={research} onClick={() => select("RESEARCH")}
@@ -66,11 +69,18 @@ export default function RowChartModeGate(props) {
           style={{ background:research?"#92400e":"#1e293b", color:"white", border:"1px solid #64748b", borderRadius:6, padding:"7px 12px", cursor:"pointer" }}>
           RESEARCH — seven-degree ES
         </button>
+        <button type="button" aria-pressed={backtest} onClick={() => select("BACKTEST")}
+          data-engine20-backtest-tab
+          style={{ background:backtest?"#1d4ed8":"#1e293b", color:"white", border:"1px solid #64748b", borderRadius:6, padding:"7px 12px", cursor:"pointer" }}>
+          BACKTEST — Strategy 1
+        </button>
         <span style={{ fontSize:12, color:"#fbbf24" }}>
-          {research ? (localHistory ? "LOCAL AUTHENTIC ES HISTORY / RESEARCH ONLY" : "ARCHIVED SAMPLE / NOT LIVE / NONOFFICIAL") : "LIVE feeds + existing engine overlays"}
+          {backtest ? "ENGINE 20 BACKTEST / REPLAY, NOT LIVE / READ ONLY" : research ? (localHistory ? "LOCAL AUTHENTIC ES HISTORY / RESEARCH ONLY" : "ARCHIVED SAMPLE / NOT LIVE / NONOFFICIAL") : "LIVE feeds + existing engine overlays"}
         </span>
       </nav>
-      {research ? (
+      {backtest ? (
+        <Engine20BacktestView fullScreen={props.fullScreen} />
+      ) : research ? (
         <div data-engine2c-research-panel style={{ position:"relative",minWidth:0,width:"100%",height:props.fullScreen?"calc(100vh - 220px)":"min(860px, 85vh)",minHeight:470 }}>
           <iframe
             ref={frameRef}
