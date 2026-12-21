@@ -5,6 +5,7 @@ import { createChart } from "lightweight-charts";
 import { toRawBar, tradeMarkers, tradeLevels, tradeWindow, azTime, fmt } from "./engine20BacktestModel";
 
 const API = (process.env.REACT_APP_API_BASE || "https://frye-market-backend-1.onrender.com").replace(/\/+$/, "");
+// Owner Dec 20: one set of results for the whole window (no test / hold-out split on screen).
 const RULE_LABEL = { CODE: "Code GO (live)", AI: "AI call", BOTH: "Both agree" };
 const box = { background: "#0b1220", border: "1px solid #334155", borderRadius: 8, padding: 10 };
 const btn = (on) => ({ background: on ? "#1d4ed8" : "#1e293b", color: "white", border: "1px solid #64748b", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12 });
@@ -23,7 +24,6 @@ export default function Engine20BacktestView({ fullScreen }) {
   const [runId, setRunId] = useState(null);
   const [run, setRun] = useState(null);
   const [rule, setRule] = useState("CODE");
-  const [period, setPeriod] = useState("all");
   const [bars, setBars] = useState(null);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState(null);
@@ -43,9 +43,8 @@ export default function Engine20BacktestView({ fullScreen }) {
   }, [runId]);
 
   const result = run?.rules?.[rule] ?? null;
-  const holdFrom = Date.parse(`${run?.window?.holdOutFrom ?? "2026-12-01"}T07:00:00Z`);
-  const trades = useMemo(() => (result?.trades ?? []).filter((t) => period === "all" || (period === "test" ? Date.parse(t.entryTimeUtc) < holdFrom : Date.parse(t.entryTimeUtc) >= holdFrom)), [result, period, holdFrom]);
-  const summary = result?.summary?.[period === "hold" ? "holdOut" : period] ?? null;
+  const trades = useMemo(() => result?.trades ?? [], [result]);
+  const summary = result?.summary?.all ?? null;
   const sel = trades.find((t) => t.tradeId === selected) ?? null;
 
   // ---- chart ----
@@ -78,9 +77,7 @@ export default function Engine20BacktestView({ fullScreen }) {
           {runs.map((r) => <option key={r.runId} value={r.runId}>{r.runId}{r.label ? ` · ${r.label}` : ""} ({r.window?.from} → {r.window?.to})</option>)}
         </select>
         {["CODE", "AI", "BOTH"].map((k) => <button key={k} type="button" style={btn(rule === k)} onClick={() => { setRule(k); setSelected(null); }}>{RULE_LABEL[k]}</button>)}
-        <span style={{ width: 10 }} />
-        {[["all", "Whole window"], ["test", "Test (Oct 20 – Nov 30)"], ["hold", "Hold-out (Dec 1 – 18)"]].map(([k, l]) => <button key={k} type="button" style={btn(period === k)} onClick={() => { setPeriod(k); setSelected(null); }}>{l}</button>)}
-        <span style={{ fontSize: 11, color: "#fbbf24" }}>Replay, not live · hindsight wave labels · read only</span>
+        <span style={{ fontSize: 11, color: "#fbbf24" }}>{run ? `${run.window?.from} → ${run.window?.to} · ` : ""}Replay, not live · hindsight wave labels · read only</span>
       </div>
       {error && <div style={{ ...box, color: "#f87171" }}>Could not load {error}</div>}
       {summary && (
