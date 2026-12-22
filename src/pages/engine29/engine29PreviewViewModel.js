@@ -6,6 +6,8 @@
 // Arizona times, no internal codes, never buy / sell / long / short / GO words
 // (the only exception is the owner's evidence label "long risk" / "short risk").
 
+import { activeMoveV3Card } from "./engine29ActiveMoveV3View";
+
 const AZ = "America/Phoenix";
 export const DATA_STALE_AFTER_MS = 10 * 60 * 1000; // the build runs every ~3 min
 const MAX_TRAP_EVENTS = 3; // owner Dec 13: last 3 events only
@@ -622,8 +624,12 @@ export function selectEngine29PreviewView(data, { now = Date.now() } = {}) {
   const ageMs = Number.isFinite(ts) ? Number(now) - ts : null;
   const dataStale = ageMs !== null && ageMs > DATA_STALE_AFTER_MS;
 
+  // Owner Dec 22 2026 10:10 AZ: the main ES Active Move card is v3 (locked box,
+  // rule sheet docs/engine29/rules/ES_ACTIVE_MOVE_V3.md). The old card stays on
+  // /engine29-preview for comparison until the owner retires it.
+  const v3 = activeMoveV3Card(cards?.activeMoveV3, now);
   const cardViews = [
-    activeMoveCard(cards?.activeMove, now),
+    { ...v3, key: "activeMove", title: "ES Active Move" },
     oneHourCard(cards?.oneHour, now),
     liveTenMinuteCard(cards?.liveTenMinute, now),
     squeezeCard(cards?.squeeze, now),

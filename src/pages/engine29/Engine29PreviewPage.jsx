@@ -13,6 +13,7 @@ import React from "react";
 import Engine29OldDashboard from "./Engine29OldDashboard";
 import { C, FONT, Badge, NewCard, Engine29NewCardsBody, HeaderBadges, useEngine29NewCards } from "./Engine29NewCards";
 import { activeMoveV3Card } from "./engine29ActiveMoveV3View";
+import { activeMoveCard } from "./engine29PreviewViewModel";
 
 export { NewCard, Badge };
 
@@ -34,9 +35,9 @@ export default function Engine29PreviewPage() {
 
         {data ? (
           <div data-testid="engine29-active-move-v3-compare" style={{ display: "grid", gap: 8 }}>
-            <div style={{ fontSize: 15, fontWeight: 900, color: C.purple, letterSpacing: "0.04em" }}>ES ACTIVE MOVE — CURRENT VS V3 (SHADOW)</div>
+            <div style={{ fontSize: 15, fontWeight: 900, color: C.purple, letterSpacing: "0.04em" }}>ES ACTIVE MOVE — OLD VS V3 (V3 IS THE MAIN CARD SINCE DEC 22)</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-              {view.cards[0] ? <NewCard card={view.cards[0]} /> : null}
+              <NewCard card={{ ...activeMoveCard(data?.marketCharacter?.vnext?.cards?.activeMove, Date.now()), title: "ES Active Move (old, retired from main page Dec 22)" }} />
               <NewCard card={activeMoveV3Card(data?.marketCharacter?.vnext?.cards?.activeMoveV3)} />
             </div>
           </div>
