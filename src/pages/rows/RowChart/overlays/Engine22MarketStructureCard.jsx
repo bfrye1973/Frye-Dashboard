@@ -1,5 +1,6 @@
 import {WAVE_DEGREE_COLOR} from "../waveNodePresentation";
 import React from "react";
+import Engine22BotLaneBlock, {botLaneOf} from "./Engine22BotLaneBlock";
 
 const FS = {
   title: 14,
@@ -1228,6 +1229,8 @@ function Engine22DegreeCard({
           {waveDegree.nextLevel ? <Engine22Line label="Next" value={`${waveDegree.nextLevel.label} @ ${waveDegree.nextLevel.price}`} /> : null}
         </div>
       ) : null}
+      {/* Owner 12/22: BOT — UNVERIFIED lane under the owner content (Micro / Submicro cards that carry `lanes`). */}
+      <Engine22BotLaneBlock lanes={botLaneOf(wavelength?.ownerNov29LowerDegree?.[degree])} />
       {!state?.ownerReviewZone ? (
         <Engine22WaveRiskStrip degree={degree} wavelength={wavelength}
           protection={higherDegreeBearishProtection} invalidations={sevenDegreeInvalidations} />

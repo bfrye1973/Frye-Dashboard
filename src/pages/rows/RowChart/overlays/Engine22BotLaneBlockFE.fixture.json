@@ -1,0 +1,926 @@
+{
+ "_note": "Synthetic 10m bars (no market data). Built by backend buildDegreeLanesV1 (engine22-two-lane-cards-20261222).",
+ "agree": {
+  "schema": "engine22.twoLaneCards.v1",
+  "degree": "submicro",
+  "label": "BOT — UNVERIFIED",
+  "rule": "docs/engine22/TWO_LANE_CARDS_RULE_SHEET.md",
+  "priceContract": "ESZ6",
+  "displayContract": "ESH7",
+  "displayPlus": 63.75,
+  "readOnly": true,
+  "displayOnly": true,
+  "evidenceOnly": true,
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "noOwnerLabelChange": true,
+  "noCountGateEffect": true,
+  "available": true,
+  "owner": {
+   "available": true,
+   "wave": "A",
+   "direction": "DOWN",
+   "status": "RUNNING",
+   "mark": "A",
+   "from": {
+    "price": 7370.75,
+    "atUtc": "2026-12-22T14:30:00.000Z",
+    "timeAz": "2026-12-22 07:30",
+    "displayPrice": 7434.5
+   },
+   "priorWave": {
+    "wave": "W5",
+    "start": 7283,
+    "end": 7370.75
+   },
+   "expectedNext": {
+    "wave": "B",
+    "direction": "UP",
+    "text": "B UP"
+   },
+   "wrongIf": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "10m close above 7370.75",
+    "displayRule": "10m close above 7434.50"
+   },
+   "boxes": [
+    {
+     "key": "r0.236",
+     "ratio": 0.236,
+     "price": 7350,
+     "label": "0.236",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7413.75
+    },
+    {
+     "key": "r0.382",
+     "ratio": 0.382,
+     "price": 7337.25,
+     "label": "0.382",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7401
+    },
+    {
+     "key": "r0.5",
+     "ratio": 0.5,
+     "price": 7327,
+     "label": "0.500",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7390.75
+    },
+    {
+     "key": "r0.618",
+     "ratio": 0.618,
+     "price": 7316.5,
+     "label": "0.618",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7380.25
+    },
+    {
+     "key": "r0.786",
+     "ratio": 0.786,
+     "price": 7301.75,
+     "label": "0.786",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7365.5
+    },
+    {
+     "key": "r1",
+     "ratio": 1,
+     "price": 7283,
+     "label": "1.000",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7346.75
+    }
+   ],
+   "stage": null,
+   "publishFromUtc": "2026-12-22T14:00:00.000Z",
+   "ageMin": 111
+  },
+  "bot": {
+   "available": true,
+   "status": "RUNNING",
+   "window": "FULL",
+   "endBasis": null,
+   "leading": {
+    "wave": "A",
+    "direction": "DOWN",
+    "status": "RUNNING",
+    "start": {
+     "price": 7370.75,
+     "displayPrice": 7434.5,
+     "atUtc": "2026-12-22T14:30:00.000Z",
+     "timeAz": "2026-12-22 07:30",
+     "owner": true
+    },
+    "extreme": {
+     "price": 7291.75,
+     "displayPrice": 7355.5,
+     "atUtc": "2026-12-22T15:40:00.000Z",
+     "timeAz": "2026-12-22 08:40"
+    },
+    "lengthPts": 79,
+    "text": "A DOWN from 7434.50, low so far 7355.50 (RUNNING)"
+   },
+   "expectedNext": {
+    "wave": "B",
+    "direction": "UP",
+    "text": "B UP",
+    "zone": {
+     "low": 7322,
+     "mid": 7331.25,
+     "high": 7340.5,
+     "basis": "0.382–0.618 retrace of A (provisional, from the running extreme)",
+     "lowDisplay": 7385.75,
+     "highDisplay": 7404.25,
+     "midDisplay": 7395
+    }
+   },
+   "boxes": [
+    {
+     "key": "r0.236",
+     "ratio": 0.236,
+     "price": 7350,
+     "label": "0.236",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7413.75
+    },
+    {
+     "key": "r0.382",
+     "ratio": 0.382,
+     "price": 7337.25,
+     "label": "0.382",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7401
+    },
+    {
+     "key": "r0.5",
+     "ratio": 0.5,
+     "price": 7327,
+     "label": "0.500",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7390.75
+    },
+    {
+     "key": "r0.618",
+     "ratio": 0.618,
+     "price": 7316.5,
+     "label": "0.618",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7380.25
+    },
+    {
+     "key": "r0.786",
+     "ratio": 0.786,
+     "price": 7301.75,
+     "label": "0.786",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7365.5
+    },
+    {
+     "key": "r1",
+     "ratio": 1,
+     "price": 7283,
+     "label": "1.000",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7346.75
+    }
+   ],
+   "boxesRuler": "OWNER_CARD_BOXES",
+   "boxesLabel": "owner card boxes (same ruler)",
+   "wrongIf": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "10m close above 7370.75 = A DOWN count wrong",
+    "displayRule": "10m close above 7434.50 = A DOWN count wrong"
+   },
+   "hardLimit": null,
+   "legs": [
+    {
+     "wave": "A",
+     "direction": "DOWN",
+     "start": {
+      "price": 7370.75,
+      "displayPrice": 7434.5,
+      "atUtc": "2026-12-22T14:30:00.000Z",
+      "timeAz": "2026-12-22 07:30",
+      "owner": true
+     },
+     "extreme": {
+      "price": 7291.75,
+      "displayPrice": 7355.5,
+      "atUtc": "2026-12-22T15:40:00.000Z",
+      "timeAz": "2026-12-22 08:40"
+     },
+     "lengthPts": 79,
+     "status": "RUNNING",
+     "confirmedAtUtc": null
+    }
+   ],
+   "innerSwingsOfOwnerWave": 7,
+   "ruleChecks": [],
+   "thresholds": {
+    "minPts": 6,
+    "candidateRatio": 0.236,
+    "newLegRatio": 0.382
+   }
+  },
+  "freshness": {
+   "lastBarCheckedUtc": "2026-12-22T15:40:00.000Z",
+   "lastBarCheckedAz": "2026-12-22 08:40",
+   "lastBarCloseUtc": "2026-12-22T15:50:00.000Z",
+   "ageMin": 1,
+   "globexOpen": true,
+   "stale": false,
+   "staleRule": "no closed 10m bar checked for 20 min in the Globex session = UNKNOWN for every reader (P10)"
+  },
+  "agreesWithOwner": "yes",
+  "disagreement": null,
+  "reader": {
+   "schema": "engine22.twoLaneReader.v1",
+   "evidenceOnly": true,
+   "noVeto": true,
+   "noPermissionCreated": true,
+   "owner": {
+    "expectedNext": "B UP",
+    "status": "RUNNING",
+    "wrongIf": {
+     "price": 7370.75,
+     "displayPrice": 7434.5,
+     "rule": "10m close above 7370.75",
+     "displayRule": "10m close above 7434.50"
+    },
+    "ageMin": 111,
+    "publishFromUtc": "2026-12-22T14:00:00.000Z"
+   },
+   "bot": {
+    "expectedNext": "B UP",
+    "status": "RUNNING",
+    "wrongIf": {
+     "price": 7370.75,
+     "displayPrice": 7434.5,
+     "rule": "10m close above 7370.75 = A DOWN count wrong",
+     "displayRule": "10m close above 7434.50 = A DOWN count wrong"
+    },
+    "ageMin": 1,
+    "label": "BOT — UNVERIFIED"
+   },
+   "agreesWithOwner": "yes",
+   "stale": false,
+   "readerStatus": "OK",
+   "lastBarCheckedAz": "2026-12-22 08:40",
+   "lastBarCloseUtc": "2026-12-22T15:50:00.000Z"
+  }
+ },
+ "disagree": {
+  "schema": "engine22.twoLaneCards.v1",
+  "degree": "submicro",
+  "label": "BOT — UNVERIFIED",
+  "rule": "docs/engine22/TWO_LANE_CARDS_RULE_SHEET.md",
+  "priceContract": "ESZ6",
+  "displayContract": "ESH7",
+  "displayPlus": 63.75,
+  "readOnly": true,
+  "displayOnly": true,
+  "evidenceOnly": true,
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "noOwnerLabelChange": true,
+  "noCountGateEffect": true,
+  "available": true,
+  "owner": {
+   "available": true,
+   "wave": "A",
+   "direction": "DOWN",
+   "status": "RUNNING",
+   "mark": "A",
+   "from": {
+    "price": 7370.75,
+    "atUtc": "2026-12-22T14:30:00.000Z",
+    "timeAz": "2026-12-22 07:30",
+    "displayPrice": 7434.5
+   },
+   "priorWave": {
+    "wave": "W5",
+    "start": 7283,
+    "end": 7370.75
+   },
+   "expectedNext": {
+    "wave": "B",
+    "direction": "UP",
+    "text": "B UP"
+   },
+   "wrongIf": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "10m close above 7370.75",
+    "displayRule": "10m close above 7434.50"
+   },
+   "boxes": [
+    {
+     "key": "r0.236",
+     "ratio": 0.236,
+     "price": 7350,
+     "label": "0.236",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7413.75
+    },
+    {
+     "key": "r0.382",
+     "ratio": 0.382,
+     "price": 7337.25,
+     "label": "0.382",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7401
+    },
+    {
+     "key": "r0.5",
+     "ratio": 0.5,
+     "price": 7327,
+     "label": "0.500",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7390.75
+    },
+    {
+     "key": "r0.618",
+     "ratio": 0.618,
+     "price": 7316.5,
+     "label": "0.618",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7380.25
+    },
+    {
+     "key": "r0.786",
+     "ratio": 0.786,
+     "price": 7301.75,
+     "label": "0.786",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7365.5
+    },
+    {
+     "key": "r1",
+     "ratio": 1,
+     "price": 7283,
+     "label": "1.000",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7346.75
+    }
+   ],
+   "stage": null,
+   "publishFromUtc": "2026-12-22T14:00:00.000Z",
+   "ageMin": 131
+  },
+  "bot": {
+   "available": true,
+   "status": "NEAR_END",
+   "window": "FULL",
+   "endBasis": "P6a APPROACH: within 3.00 of 0.382 of A 7385.75",
+   "leading": {
+    "wave": "B",
+    "direction": "UP",
+    "status": "NEAR_END",
+    "start": {
+     "price": 7291.75,
+     "displayPrice": 7355.5,
+     "atUtc": "2026-12-22T15:40:00.000Z",
+     "timeAz": "2026-12-22 08:40",
+     "owner": false
+    },
+    "extreme": {
+     "price": 7324,
+     "displayPrice": 7387.75,
+     "atUtc": "2026-12-22T16:00:00.000Z",
+     "timeAz": "2026-12-22 09:00"
+    },
+    "lengthPts": 32.25,
+    "text": "A DOWN 7434.50 → 7355.50 (CANDIDATE end); B UP from 7355.50, high so far 7387.75 (NEAR_END)"
+   },
+   "expectedNext": {
+    "wave": "C",
+    "direction": "DOWN",
+    "text": "C DOWN",
+    "zone": {
+     "low": 7223.5,
+     "mid": 7245,
+     "high": 7245,
+     "basis": "B end ∓ A × 1.0–1.272 (provisional)",
+     "lowDisplay": 7287.25,
+     "highDisplay": 7308.75,
+     "midDisplay": 7308.75
+    }
+   },
+   "boxes": [
+    {
+     "key": "r236",
+     "ratio": 0.236,
+     "price": 7310.5,
+     "label": "0.236 of A",
+     "status": "TOUCHED",
+     "displayOnly": false,
+     "displayPrice": 7374.25
+    },
+    {
+     "key": "r382",
+     "ratio": 0.382,
+     "price": 7322,
+     "label": "0.382 of A",
+     "status": "TOUCHED",
+     "displayOnly": false,
+     "displayPrice": 7385.75
+    },
+    {
+     "key": "r500",
+     "ratio": 0.5,
+     "price": 7331.25,
+     "label": "0.500 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7395
+    },
+    {
+     "key": "r618",
+     "ratio": 0.618,
+     "price": 7340.5,
+     "label": "0.618 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7404.25
+    },
+    {
+     "key": "r786",
+     "ratio": 0.786,
+     "price": 7353.75,
+     "label": "0.786 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7417.5
+    },
+    {
+     "key": "r1000",
+     "ratio": 1,
+     "price": 7370.75,
+     "label": "1.000 — hard limit / must hold",
+     "status": "WATCH",
+     "displayOnly": true,
+     "displayPrice": 7434.5
+    }
+   ],
+   "boxesRuler": "RETRACE_OF_A",
+   "boxesLabel": "B UP — retrace of A 7370.75 → 7291.75",
+   "wrongIf": {
+    "price": 7291.75,
+    "displayPrice": 7355.5,
+    "rule": "10m close below 7291.75 = B UP count wrong",
+    "displayRule": "10m close below 7355.50 = B UP count wrong"
+   },
+   "hardLimit": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "zigzag B hard limit: 10m close above 7370.75 (a flat B may pass it; warning)",
+    "displayRule": "zigzag B hard limit: 10m close above 7434.50 (a flat B may pass it; warning)"
+   },
+   "legs": [
+    {
+     "wave": "A",
+     "direction": "DOWN",
+     "start": {
+      "price": 7370.75,
+      "displayPrice": 7434.5,
+      "atUtc": "2026-12-22T14:30:00.000Z",
+      "timeAz": "2026-12-22 07:30",
+      "owner": true
+     },
+     "extreme": {
+      "price": 7291.75,
+      "displayPrice": 7355.5,
+      "atUtc": "2026-12-22T15:40:00.000Z",
+      "timeAz": "2026-12-22 08:40"
+     },
+     "lengthPts": 79,
+     "status": "CANDIDATE_END",
+     "confirmedAtUtc": "2026-12-22T16:10:00.000Z"
+    },
+    {
+     "wave": "B",
+     "direction": "UP",
+     "start": {
+      "price": 7291.75,
+      "displayPrice": 7355.5,
+      "atUtc": "2026-12-22T15:40:00.000Z",
+      "timeAz": "2026-12-22 08:40",
+      "owner": false
+     },
+     "extreme": {
+      "price": 7324,
+      "displayPrice": 7387.75,
+      "atUtc": "2026-12-22T16:00:00.000Z",
+      "timeAz": "2026-12-22 09:00"
+     },
+     "lengthPts": 32.25,
+     "status": "NEAR_END",
+     "confirmedAtUtc": null
+    }
+   ],
+   "innerSwingsOfOwnerWave": 7,
+   "ruleChecks": [
+    {
+     "rule": "B past the A start (zigzag hard limit; a flat B may pass it)",
+     "status": "PASS"
+    }
+   ],
+   "thresholds": {
+    "minPts": 6,
+    "candidateRatio": 0.236,
+    "newLegRatio": 0.382
+   }
+  },
+  "freshness": {
+   "lastBarCheckedUtc": "2026-12-22T16:00:00.000Z",
+   "lastBarCheckedAz": "2026-12-22 09:00",
+   "lastBarCloseUtc": "2026-12-22T16:10:00.000Z",
+   "ageMin": 1,
+   "globexOpen": true,
+   "stale": false,
+   "staleRule": "no closed 10m bar checked for 20 min in the Globex session = UNKNOWN for every reader (P10)"
+  },
+  "agreesWithOwner": "no",
+  "disagreement": {
+   "text": "BOT DISAGREES: A DOWN 7434.50 → 7355.50 (CANDIDATE end); B UP from 7355.50, high so far 7387.75 (NEAR_END)",
+   "policy": "FLAG_ONLY",
+   "key": "9b87da6068a3736e160f"
+  },
+  "reader": {
+   "schema": "engine22.twoLaneReader.v1",
+   "evidenceOnly": true,
+   "noVeto": true,
+   "noPermissionCreated": true,
+   "owner": {
+    "expectedNext": "B UP",
+    "status": "RUNNING",
+    "wrongIf": {
+     "price": 7370.75,
+     "displayPrice": 7434.5,
+     "rule": "10m close above 7370.75",
+     "displayRule": "10m close above 7434.50"
+    },
+    "ageMin": 131,
+    "publishFromUtc": "2026-12-22T14:00:00.000Z"
+   },
+   "bot": {
+    "expectedNext": "C DOWN",
+    "status": "NEAR_END",
+    "wrongIf": {
+     "price": 7291.75,
+     "displayPrice": 7355.5,
+     "rule": "10m close below 7291.75 = B UP count wrong",
+     "displayRule": "10m close below 7355.50 = B UP count wrong"
+    },
+    "ageMin": 1,
+    "label": "BOT — UNVERIFIED"
+   },
+   "agreesWithOwner": "no",
+   "stale": false,
+   "readerStatus": "OK",
+   "lastBarCheckedAz": "2026-12-22 09:00",
+   "lastBarCloseUtc": "2026-12-22T16:10:00.000Z"
+  }
+ },
+ "stale": {
+  "schema": "engine22.twoLaneCards.v1",
+  "degree": "submicro",
+  "label": "BOT — UNVERIFIED",
+  "rule": "docs/engine22/TWO_LANE_CARDS_RULE_SHEET.md",
+  "priceContract": "ESZ6",
+  "displayContract": "ESH7",
+  "displayPlus": 63.75,
+  "readOnly": true,
+  "displayOnly": true,
+  "evidenceOnly": true,
+  "noExecution": true,
+  "noPermissionCreated": true,
+  "noOwnerLabelChange": true,
+  "noCountGateEffect": true,
+  "available": true,
+  "owner": {
+   "available": true,
+   "wave": "A",
+   "direction": "DOWN",
+   "status": "RUNNING",
+   "mark": "A",
+   "from": {
+    "price": 7370.75,
+    "atUtc": "2026-12-22T14:30:00.000Z",
+    "timeAz": "2026-12-22 07:30",
+    "displayPrice": 7434.5
+   },
+   "priorWave": {
+    "wave": "W5",
+    "start": 7283,
+    "end": 7370.75
+   },
+   "expectedNext": {
+    "wave": "B",
+    "direction": "UP",
+    "text": "B UP"
+   },
+   "wrongIf": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "10m close above 7370.75",
+    "displayRule": "10m close above 7434.50"
+   },
+   "boxes": [
+    {
+     "key": "r0.236",
+     "ratio": 0.236,
+     "price": 7350,
+     "label": "0.236",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7413.75
+    },
+    {
+     "key": "r0.382",
+     "ratio": 0.382,
+     "price": 7337.25,
+     "label": "0.382",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7401
+    },
+    {
+     "key": "r0.5",
+     "ratio": 0.5,
+     "price": 7327,
+     "label": "0.500",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7390.75
+    },
+    {
+     "key": "r0.618",
+     "ratio": 0.618,
+     "price": 7316.5,
+     "label": "0.618",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7380.25
+    },
+    {
+     "key": "r0.786",
+     "ratio": 0.786,
+     "price": 7301.75,
+     "label": "0.786",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7365.5
+    },
+    {
+     "key": "r1",
+     "ratio": 1,
+     "price": 7283,
+     "label": "1.000",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7346.75
+    }
+   ],
+   "stage": null,
+   "publishFromUtc": "2026-12-22T14:00:00.000Z",
+   "ageMin": 161
+  },
+  "bot": {
+   "available": true,
+   "status": "NEAR_END",
+   "window": "FULL",
+   "endBasis": "P6a APPROACH: within 3.00 of 0.382 of A 7385.75",
+   "leading": {
+    "wave": "B",
+    "direction": "UP",
+    "status": "NEAR_END",
+    "start": {
+     "price": 7291.75,
+     "displayPrice": 7355.5,
+     "atUtc": "2026-12-22T15:40:00.000Z",
+     "timeAz": "2026-12-22 08:40",
+     "owner": false
+    },
+    "extreme": {
+     "price": 7324,
+     "displayPrice": 7387.75,
+     "atUtc": "2026-12-22T16:00:00.000Z",
+     "timeAz": "2026-12-22 09:00"
+    },
+    "lengthPts": 32.25,
+    "text": "A DOWN 7434.50 → 7355.50 (CANDIDATE end); B UP from 7355.50, high so far 7387.75 (NEAR_END)"
+   },
+   "expectedNext": {
+    "wave": "C",
+    "direction": "DOWN",
+    "text": "C DOWN",
+    "zone": {
+     "low": 7223.5,
+     "mid": 7245,
+     "high": 7245,
+     "basis": "B end ∓ A × 1.0–1.272 (provisional)",
+     "lowDisplay": 7287.25,
+     "highDisplay": 7308.75,
+     "midDisplay": 7308.75
+    }
+   },
+   "boxes": [
+    {
+     "key": "r236",
+     "ratio": 0.236,
+     "price": 7310.5,
+     "label": "0.236 of A",
+     "status": "TOUCHED",
+     "displayOnly": false,
+     "displayPrice": 7374.25
+    },
+    {
+     "key": "r382",
+     "ratio": 0.382,
+     "price": 7322,
+     "label": "0.382 of A",
+     "status": "TOUCHED",
+     "displayOnly": false,
+     "displayPrice": 7385.75
+    },
+    {
+     "key": "r500",
+     "ratio": 0.5,
+     "price": 7331.25,
+     "label": "0.500 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7395
+    },
+    {
+     "key": "r618",
+     "ratio": 0.618,
+     "price": 7340.5,
+     "label": "0.618 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7404.25
+    },
+    {
+     "key": "r786",
+     "ratio": 0.786,
+     "price": 7353.75,
+     "label": "0.786 of A",
+     "status": "WATCH",
+     "displayOnly": false,
+     "displayPrice": 7417.5
+    },
+    {
+     "key": "r1000",
+     "ratio": 1,
+     "price": 7370.75,
+     "label": "1.000 — hard limit / must hold",
+     "status": "WATCH",
+     "displayOnly": true,
+     "displayPrice": 7434.5
+    }
+   ],
+   "boxesRuler": "RETRACE_OF_A",
+   "boxesLabel": "B UP — retrace of A 7370.75 → 7291.75",
+   "wrongIf": {
+    "price": 7291.75,
+    "displayPrice": 7355.5,
+    "rule": "10m close below 7291.75 = B UP count wrong",
+    "displayRule": "10m close below 7355.50 = B UP count wrong"
+   },
+   "hardLimit": {
+    "price": 7370.75,
+    "displayPrice": 7434.5,
+    "rule": "zigzag B hard limit: 10m close above 7370.75 (a flat B may pass it; warning)",
+    "displayRule": "zigzag B hard limit: 10m close above 7434.50 (a flat B may pass it; warning)"
+   },
+   "legs": [
+    {
+     "wave": "A",
+     "direction": "DOWN",
+     "start": {
+      "price": 7370.75,
+      "displayPrice": 7434.5,
+      "atUtc": "2026-12-22T14:30:00.000Z",
+      "timeAz": "2026-12-22 07:30",
+      "owner": true
+     },
+     "extreme": {
+      "price": 7291.75,
+      "displayPrice": 7355.5,
+      "atUtc": "2026-12-22T15:40:00.000Z",
+      "timeAz": "2026-12-22 08:40"
+     },
+     "lengthPts": 79,
+     "status": "CANDIDATE_END",
+     "confirmedAtUtc": "2026-12-22T16:10:00.000Z"
+    },
+    {
+     "wave": "B",
+     "direction": "UP",
+     "start": {
+      "price": 7291.75,
+      "displayPrice": 7355.5,
+      "atUtc": "2026-12-22T15:40:00.000Z",
+      "timeAz": "2026-12-22 08:40",
+      "owner": false
+     },
+     "extreme": {
+      "price": 7324,
+      "displayPrice": 7387.75,
+      "atUtc": "2026-12-22T16:00:00.000Z",
+      "timeAz": "2026-12-22 09:00"
+     },
+     "lengthPts": 32.25,
+     "status": "NEAR_END",
+     "confirmedAtUtc": null
+    }
+   ],
+   "innerSwingsOfOwnerWave": 7,
+   "ruleChecks": [
+    {
+     "rule": "B past the A start (zigzag hard limit; a flat B may pass it)",
+     "status": "PASS"
+    }
+   ],
+   "thresholds": {
+    "minPts": 6,
+    "candidateRatio": 0.236,
+    "newLegRatio": 0.382
+   }
+  },
+  "freshness": {
+   "lastBarCheckedUtc": "2026-12-22T16:00:00.000Z",
+   "lastBarCheckedAz": "2026-12-22 09:00",
+   "lastBarCloseUtc": "2026-12-22T16:10:00.000Z",
+   "ageMin": 31,
+   "globexOpen": true,
+   "stale": true,
+   "staleRule": "no closed 10m bar checked for 20 min in the Globex session = UNKNOWN for every reader (P10)"
+  },
+  "agreesWithOwner": "no",
+  "disagreement": {
+   "text": "BOT DISAGREES: A DOWN 7434.50 → 7355.50 (CANDIDATE end); B UP from 7355.50, high so far 7387.75 (NEAR_END)",
+   "policy": "FLAG_ONLY",
+   "key": "9b87da6068a3736e160f"
+  },
+  "reader": {
+   "schema": "engine22.twoLaneReader.v1",
+   "evidenceOnly": true,
+   "noVeto": true,
+   "noPermissionCreated": true,
+   "owner": {
+    "expectedNext": "B UP",
+    "status": "UNKNOWN",
+    "wrongIf": {
+     "price": 7370.75,
+     "displayPrice": 7434.5,
+     "rule": "10m close above 7370.75",
+     "displayRule": "10m close above 7434.50"
+    },
+    "ageMin": 161,
+    "publishFromUtc": "2026-12-22T14:00:00.000Z"
+   },
+   "bot": {
+    "expectedNext": "C DOWN",
+    "status": "UNKNOWN",
+    "wrongIf": {
+     "price": 7291.75,
+     "displayPrice": 7355.5,
+     "rule": "10m close below 7291.75 = B UP count wrong",
+     "displayRule": "10m close below 7355.50 = B UP count wrong"
+    },
+    "ageMin": 31,
+    "label": "BOT — UNVERIFIED"
+   },
+   "agreesWithOwner": "no",
+   "stale": true,
+   "readerStatus": "UNKNOWN",
+   "lastBarCheckedAz": "2026-12-22 09:00",
+   "lastBarCloseUtc": "2026-12-22T16:10:00.000Z"
+  }
+ }
+}
