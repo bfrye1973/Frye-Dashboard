@@ -98,14 +98,35 @@ export function ResearchTag() {
   );
 }
 
-export function TraderKeyValue({ label, value }) {
+/** A long fact (e.g. the Engine 3 AI's reason) runs across the whole card instead of one narrow grid cell. */
+export function isWideFact(f) {
+  return f?.wide === true || String(f?.value ?? "").length > 90;
+}
+
+/* ---------------- Engine 3 v8 cage: the hard locks, ✓ / ✗ and which side each one blocks ---------------- */
+export function TraderCage({ rows, title = "The cage (hard locks)" }) {
+  return (
+    <div className="tv-cage" data-testid="tv-cage">
+      <div className="tv-subhead">{title}</div>
+      {rows.map((r, i) => (
+        <div className="tv-cage-row" key={`${r.lock}-${i}`} data-mark={r.mark}>
+          <span className={`tv-cage-mark tv-cage-mark--${r.mark === "\u2713" ? "ok" : r.mark === "\u2717" ? "bad" : "half"}`}>{r.mark}</span>
+          <span className="tv-cage-lock">{r.lock}</span>
+          <span className="tv-cage-blocks">{r.blocks}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TraderKeyValue({ label, value, wide = false }) {
   const raw = String(label ?? "");
   const isShadow = /\(shadow\)/i.test(raw);
   const isResearch = /\(research\)/i.test(raw);
   const isDiagnostic = /\(diagnostic\)/i.test(raw);
   const clean = raw.replace(/\s*\((shadow|research|diagnostic)\)\s*/i, " ").trim();
   return (
-    <div className={`tv-kv ${isResearch ? "tv-kv--research" : ""}`}>
+    <div className={`tv-kv ${isResearch ? "tv-kv--research" : ""} ${wide ? "tv-kv--wide" : ""}`}>
       <div className="tv-kv-label">
         {clean}
         {isShadow ? <ShadowTag /> : null}
@@ -207,10 +228,12 @@ export function TraderCard({ title, question, section, forceOpen, children, deta
           {facts.length ? (
             <div className="tv-facts">
               {facts.map((f, i) => (
-                <TraderKeyValue key={`${f.label}-${i}`} label={f.label} value={f.value} />
+                <TraderKeyValue key={`${f.label}-${i}`} label={f.label} value={f.value} wide={isWideFact(f)} />
               ))}
             </div>
           ) : null}
+
+          {Array.isArray(section.cage) && section.cage.length ? <TraderCage rows={section.cage} title={section.cageTitle || undefined} /> : null}
 
           {children}
 

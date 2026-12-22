@@ -33,14 +33,47 @@ describe("roll display adjustment (option A)", () => {
   const a = mk("2026-12-11T21:55:00Z", "ESZ2026", 7082.75);
   const b = mk("2026-09-10T15:00:00Z", "ESU2026", 6500);
   const page = { page: { rows: [b.row, a.row] }, bars: [b.bar, a.bar] };
-  test("after the switch: ESZ2026 candles +63.75, older contracts unchanged", () => {
+  test("owner Dec 16 2026: back-adjusted to the live contract (TradingView B-ADJ style)", () => {
     const out = adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T23:05:00Z"));
-    expect(out.bars[1].close).toBe(7146.5);
-    expect(out.bars[0].close).toBe(6500);
-    expect(out.rollDisplayAdjustedBars).toBe(1);
-    expect(page.bars[1].close).toBe(7082.75); // input untouched
+    expect(out.bars[1].close).toBe(7082.75 + 63.75);           // ESZ2026
+    expect(out.bars[0].close).toBe(6500 + 67.75 + 63.75);      // ESU2026: two rolls
+    expect(page.bars[1].close).toBe(7082.75);                  // input untouched
   });
-  test("before the switch: nothing changes", () => {
-    expect(adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T22:59:00Z"))).toBe(page);
+  test("before the Dec switch: ESZ2026 unchanged, ESU2026 +67.75 (one roll)", () => {
+    const out = adjustHistoryPageForRoll(page, rowToBar, Date.parse("2026-12-13T22:59:00Z"));
+    expect(out.bars[1].close).toBe(7082.75);
+    expect(out.bars[0].close).toBe(6500 + 67.75);
+  });
+});
+
+describe("latest roll for the chart roll line", () => {
+  const { latestEsRoll } = require("./esRollCalendar");
+  test("after Dec 13 2026 23:00Z: ESZ6 → ESH7 with the +63.75 record", () => {
+    const r = latestEsRoll(Date.parse("2026-12-16T13:00:00Z"));
+    expect(r.from).toBe("ESZ6"); expect(r.to).toBe("ESH7"); expect(r.gap).toBe(63.75);
+    expect(r.switchSec).toBe(Date.parse("2026-12-13T23:00:00Z") / 1000);
+  });
+  test("just before it: the Sept roll ESU6 → ESZ6 (+67.75 on record)", () => {
+    const r = latestEsRoll(Date.parse("2026-12-13T22:59:00Z"));
+    expect(r.from).toBe("ESU6"); expect(r.to).toBe("ESZ6"); expect(r.gap).toBe(67.75);
+  });
+  test("after Mar 14 2027 22:00Z: ESH7 → ESM7", () => {
+    expect(latestEsRoll(Date.parse("2027-03-15T00:00:00Z")).to).toBe("ESM7");
+  });
+});
+
+describe("wave nodes follow the back-adjusted candles (owner Dec 16 2026)", () => {
+  const { esContractAt, nodeDisplayPrice } = require("./esRollCalendar");
+  const now = Date.parse("2026-12-16T15:00:00Z");
+  test("contract at a time follows the roll calendar", () => {
+    expect(esContractAt(Date.parse("2026-11-20T15:00:00Z") / 1000)).toBe("ESZ2026");
+    expect(esContractAt(Date.parse("2026-12-13T22:59:00Z") / 1000)).toBe("ESZ2026");
+    expect(esContractAt(Date.parse("2026-12-13T23:00:00Z") / 1000)).toBe("ESH2027");
+    expect(esContractAt(Date.parse("2026-09-01T15:00:00Z") / 1000)).toBe("ESU2026");
+  });
+  test("node on a December candle +63.75; September +131.50; March unchanged", () => {
+    expect(nodeDisplayPrice(6898, Date.parse("2026-11-20T15:00:00Z") / 1000, now)).toBe(6961.75);
+    expect(nodeDisplayPrice(7700, Date.parse("2026-09-01T15:00:00Z") / 1000, now)).toBe(7831.5);
+    expect(nodeDisplayPrice(6922.25, Date.parse("2026-12-16T01:40:00Z") / 1000, now)).toBe(6922.25);
   });
 });

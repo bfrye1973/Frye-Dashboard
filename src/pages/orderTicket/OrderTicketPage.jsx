@@ -2,6 +2,7 @@
 // move the stop, cancel orders. Talks only to the backend /api/trading/ironbeam/owner/*.
 // The owner key is typed once per browser tab (kept in sessionStorage, never in the code).
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { IronbeamDashboardPanel } from "../ironbeam/IronbeamPage";
 
 const API =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -43,6 +44,7 @@ export default function OrderTicketPage() {
   const [status, setStatus] = useState(null);
   const [addAnyway, setAddAnyway] = useState(false);
   const [protectStop, setProtectStop] = useState("");
+  const [partQty, setPartQty] = useState("1");
 
   const call = useCallback(async (path, opts = {}) => {
     const res = await fetch(`${BASE}${path}`, {
@@ -94,7 +96,7 @@ export default function OrderTicketPage() {
     return { p, pSide, open, waiting: waiting + unconf.reduce((n, u) => n + (Number(u.qty) || 0), 0), covered, unprotected: p ? Math.max(0, open - covered) : 0 };
   }, [status]);
 
-  const maxQty = account === "LIVE" ? 2 : 3;
+  const maxQty = 3; // owner Dec 15 2026: max 3 MES on LIVE and DEMO
   const risk = useMemo(() => {
     const e = Number(limitPrice), s = Number(stopPrice);
     if (entryType !== "LIMIT" || !onTick(limitPrice) || !onTick(stopPrice)) return null;
@@ -133,7 +135,11 @@ export default function OrderTicketPage() {
     setBusy(true); setMsg(null);
     const out = await call("/move-stop", { method: "POST", body: JSON.stringify({ account, stopPrice: Number(newStop) }) });
     setBusy(false);
-    setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` } : { ok: false, text: `Stop NOT moved: ${out?.error || "see results"}` });
+    // Show the real reason per stop (owner Dec 15: "see results" hid what happened).
+    const why = out?.error || (out?.results || []).filter((x) => !x.ok).map((x) => `${x.from ?? "?"}: ${x.error || "?"}`).join(", ") || "unknown";
+    const okN = (out?.results || []).filter((x) => x.ok).length, allN = (out?.results || []).length;
+    setMsg(out?.ok ? { ok: true, text: `Stop moved to ${newStop}` }
+      : { ok: false, text: `Stop NOT confirmed${allN ? ` (${okN} of ${allN} moved)` : ""}: ${why}. Check the order row below — it shows what Ironbeam has now.` });
     refresh();
   }
   async function closePosition() {
@@ -150,6 +156,34 @@ export default function OrderTicketPage() {
             ? `Close not done: ${out.error} (nothing was changed — your stops are still there).`
             : `Close not done: ${out?.error || "unknown"}. Check your orders below before trying again.` });
     refresh();
+  }
+  // Close part / split stops (owner Dec 21, 2026). Rule sheet in the backend:
+  // docs/strategy1/OWNER_TICKET_CLOSE_PART_RULE_SHEET.md
+  async function closePart() {
+    const n = Number(partQty);
+    if (!(Number.isInteger(n) && n >= 1 && n < exp.open)) { setMsg({ ok: false, text: `Close how many: 1 to ${Math.max(1, exp.open - 1)} (to close all ${exp.open}, use CLOSE POSITION).` }); return; }
+    if (!window.confirm(`Close ${n} of your ${exp.pSide} ${exp.open} in ${account} at MARKET now?\n\nYour stop and target are cancelled, ${n} is ${exp.pSide === "SHORT" ? "bought back" : "sold"} at market, then a stop goes back on each contract left (same price). The target is NOT put back.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/close-part", { method: "POST", body: JSON.stringify({ account, quantity: n }) });
+    setBusy(false);
+    setMsg(partMsg(out, `Closed ${n}. Left ${out?.left}, stop ${(out?.stops || []).join(", ")} on each. Target removed.`));
+    refresh();
+  }
+  async function splitStops() {
+    if (!window.confirm(`Give each of your ${exp.open} contracts its own stop (same price), so you can move them one at a time?\n\nYour stop and target are cancelled for a few seconds, then 1 stop per contract goes back. The target is NOT put back.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/split-stops", { method: "POST", body: JSON.stringify({ account }) });
+    setBusy(false);
+    setMsg(partMsg(out, `Split: ${out?.left} contracts, each with its own stop (${(out?.stops || []).join(", ")}). Use each stop's Move. Target removed.`));
+    refresh();
+  }
+  function partMsg(out, okText) {
+    if (out?.ok) return { ok: true, text: okText };
+    const e = String(out?.error || "unknown");
+    if (e.includes("NOTHING_CHANGED") || e.startsWith("USE_CLOSE") || e.startsWith("QUANTITY") || e.startsWith("ONE_CONTRACT") || e === "NO_OPEN_POSITION") return { ok: false, text: `Not done: ${e} (nothing was changed).` };
+    if (e === "CLOSE_NOT_DONE_STOPS_ON_WHAT_IS_LEFT") return { ok: false, text: `Close NOT done. Ironbeam shows ${out?.left ?? "?"} left, each with a stop. Check the position below.` };
+    if (e === "SOME_CONTRACTS_HAVE_NO_STOP_USE_PROTECT") return { ok: false, text: `${out?.unprotected ?? "Some"} contract(s) have NO STOP — use Protect position now. (${out?.summary || ""})` };
+    return { ok: false, text: `${e} — CHECK YOUR POSITION AND STOP NOW (use Protect position or Ironbeam).` };
   }
   async function protect() {
     if (!onTick(protectStop)) { setMsg({ ok: false, text: "Protect stop must end in .00, .25, .50 or .75." }); return; }
@@ -208,7 +242,12 @@ export default function OrderTicketPage() {
 
   const live = account === "LIVE";
   return (
-    <div style={{ maxWidth: 760, margin: "20px auto", color: "#e8eefc", padding: "0 12px" }}>
+    // Owner Dec 16: Ironbeam dashboard on the left, the ticket on the right, one screen.
+    <div style={{ display: "flex", flexWrap: "wrap-reverse", gap: 20, alignItems: "flex-end" /* with wrap-reverse, flex-end = top of the row */, maxWidth: 1900, margin: "20px auto", padding: "0 12px", color: "#e8eefc" }}>
+    <div style={{ flex: "1 1 640px", minWidth: 0 }}>
+      <IronbeamDashboardPanel call={call} account={account} />
+    </div>
+    <div style={{ flex: "0 1 560px", minWidth: 0 }}>
       <h2 style={{ margin: "8px 0 14px" }}>Order Ticket <span style={{ fontSize: 13, color: "#8aa0c8" }}>Ironbeam · your own orders</span></h2>
 
       <div style={{ ...box, borderColor: live ? "#b91c1c" : "#1f2a44" }}>
@@ -336,15 +375,24 @@ export default function OrderTicketPage() {
           </>
         ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
         <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
-          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
+          <div style={{ flex: 1 }}><span style={label}>Move ALL stops to (one price for every contract)</span><input style={input} inputMode="decimal" value={newStop} onChange={(e) => setNewStop(e.target.value)} placeholder="7290.00" /></div>
           <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move all stops</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel all</button>
         </div>
+        {exp.open >= 2 && (
+          <div style={{ display: "flex", gap: 10, alignItems: "end", marginTop: 12 }}>
+            <div style={{ width: 110 }}><span style={label}>Close how many</span><input style={input} inputMode="numeric" value={partQty} onChange={(e) => setPartQty(e.target.value)} /></div>
+            <button disabled={busy} onClick={closePart} style={btn("#b45309")}>Close {partQty || "?"} (market)</button>
+            <button disabled={busy} onClick={splitStops} style={btn("#374151")}>Split stop: 1 per contract</button>
+          </div>
+        )}
         <div style={{ marginTop: 12 }}>
           <button disabled={busy} onClick={closePosition} style={{ ...btn("#dc2626"), width: "100%", fontSize: 16 }}>CLOSE POSITION (market)</button>
         </div>
         <div style={{ marginTop: 10 }}><button onClick={refresh} style={btn("#1f2a44")}>Refresh</button> <button onClick={() => { saveKey(""); setKey(""); }} style={btn("#1f2a44")}>Lock</button></div>
       </div>
+
+    </div>
     </div>
   );
 }

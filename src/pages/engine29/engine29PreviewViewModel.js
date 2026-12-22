@@ -123,6 +123,32 @@ const END_TEXT = {
   PARENT_NOT_ACTIVE: "ended",
 };
 
+// Backend #913: the move's phase (separate from UP / DOWN). Yellow ("warn")
+// for every phase but RUNNING; the headline shows points from start now plus
+// the best.
+const PHASE_WORD = {
+  STALLED_IN_RANGE: "stalled in range",
+  INSIDE_RANGE: "inside range",
+  FADING: "fading",
+};
+
+export function fmtSignedPts(n) {
+  if (!finite(n)) return "—";
+  const v = Math.round(Math.abs(n) * 100) / 100;
+  return `${n < 0 ? "-" : "+"}${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+}
+
+const fmtBox = (r) => (r && finite(r.low) && finite(r.high) ? `${fmtPrice(r.low)}–${fmtPrice(r.high)}` : null);
+
+function phaseHeadline(c, p) {
+  const pts = `${fmtSignedPts(c.headline?.pointsNow ?? p.startToLatest)} now (best ${fmtSignedPts(c.headline?.best ?? p.startToBest)})`;
+  const word = PHASE_WORD[c.phase];
+  if (!word) return { headline: `${c.state} MOVE — ${pts}`, warn: false };
+  const box = c.phase === "STALLED_IN_RANGE" ? fmtBox(c.phaseDetail?.range)
+    : c.phase === "INSIDE_RANGE" ? fmtBox(c.phaseDetail?.startRange) : null;
+  return { headline: `${c.state} — ${word}${box ? ` ${box}` : ""} · ${pts}`, warn: true };
+}
+
 export function activeMoveCard(c, now) {
   const key = "activeMove";
   const title = "ES Active Move";
@@ -136,10 +162,12 @@ export function activeMoveCard(c, now) {
     const parts = [`Started ${fmtPrice(m.startPrice)} at ${fmtTime(m.startBarTime || m.establishedBarTime, now)}`];
     parts.push(`best ${fmtPrice(m.bestPrice)}`);
     if (finite(p.giveBackFromBest)) parts.push(`${fmtPts(p.giveBackFromBest)} back from best`);
+    // Cards built before backend #913 have no phase: old headline.
+    const ph = c.phase ? phaseHeadline(c, p) : { headline: `${c.state} MOVE — ${fmtPts(p.startToBest)}`, warn: false };
     return card(key, title, {
-      headline: `${c.state} MOVE — ${fmtPts(p.startToBest)}`,
+      headline: ph.headline,
       sentence: parts.join(" · "),
-      tone: c.state === "UP" ? "good" : "bad",
+      tone: ph.warn ? "warn" : c.state === "UP" ? "good" : "bad",
       stale: Boolean(stale), staleText: stale,
       lines: finite(m.latestClose) ? [`Last finished 5m close ${fmtPrice(m.latestClose)} (${fmtTime(m.latestBarTime, now)})`] : [],
     });
@@ -156,7 +184,32 @@ export function activeMoveCard(c, now) {
     const when = e.endedBarTime || e.endedAt;
     sentence = `Last move: ${e.direction}${pts}, ended ${fmtTime(when, now)} (${END_TEXT[e.endReason] || "ended"}).`;
   }
+  // Backend #931 (owner Dec 16 2026): no move while ES trades = NEGOTIATING,
+  // yellow ("sit on your hands"). Gray only for no data or a closed market.
+  const neg = c.phase === "NEGOTIATING" ? c.negotiation : null;
+  if (neg && fmtBox(neg)) {
+    return card(key, title, {
+      headline: negotiatingHeadline(neg, now),
+      sentence,
+      tone: "warn",
+      stale: Boolean(stale), staleText: stale,
+    });
+  }
   return card(key, title, { headline: "NO ACTIVE MOVE", sentence, tone: "muted", stale: Boolean(stale), staleText: stale });
+}
+
+// Same "near" distance as the backend's round-number rule (15 pts).
+const ROUND_NUMBER_NEAR_PTS = 15;
+
+// "NEGOTIATING — 6,981–7,015 since 9:30 AM · price at 7,000 round number"
+export function negotiatingHeadline(neg, now) {
+  const parts = [`NEGOTIATING — ${fmtBox(neg)}${neg.since ? ` since ${fmtTime(neg.since, now)}` : ""}`];
+  if (finite(neg.roundNumber)) {
+    const d = neg.roundNumberDetail?.distFromClose;
+    const near = !finite(d) || Math.abs(d) <= ROUND_NUMBER_NEAR_PTS;
+    parts.push(near ? `price at ${fmtPrice(neg.roundNumber)} round number` : `${fmtPrice(neg.roundNumber)} round number in the box`);
+  }
+  return parts.join(" · ");
 }
 
 // ---------- 2. 1H Bigger Picture ----------
@@ -186,8 +239,10 @@ export function oneHourCard(c, now) {
   if (!c) return noData(key, title, "Waiting for the first build (runs while ES is trading).");
   if (c.available === false) return noData(key, title, reasonText(c.reason || c.unavailableReason));
 
-  const headline = STRUCTURE_HEADLINE[c.structure] || "MIXED";
-  const tone = c.structure === "BUYERS" ? "good" : c.structure === "SELLERS" ? "bad" : c.structure === "MIXED" ? "warn" : "muted";
+  // #888: the card verdict is `control` (2 of the available checks agree); older builds only have `structure`.
+  const verdict = c.control && c.control !== "UNKNOWN" ? c.control : c.structure;
+  const headline = STRUCTURE_HEADLINE[verdict] || "MIXED";
+  const tone = verdict === "BUYERS" ? "good" : verdict === "SELLERS" ? "bad" : verdict === "MIXED" ? "warn" : "muted";
   const highs = SWING_WORDS[c.highs];
   const lows = SWING_WORDS[c.lows];
   const shape = highs && lows
@@ -196,6 +251,7 @@ export function oneHourCard(c, now) {
   const orders = AGREEMENT_TEXT[c.agreement] || "no order data yet";
 
   const lines = [];
+  if (c.controlBasis === "STRUCTURE_ONLY") lines.push("Price structure only (stock data not available)");
   if (c.lastSwingHigh && finite(c.lastSwingHigh.price)) lines.push(`Last swing high ${fmtPrice(c.lastSwingHigh.price)} (${fmtTime(c.lastSwingHigh.at, now)})`);
   if (c.lastSwingLow && finite(c.lastSwingLow.price)) lines.push(`Last swing low ${fmtPrice(c.lastSwingLow.price)} (${fmtTime(c.lastSwingLow.at, now)})`);
   if (c.freshness?.lastFinishedBarTime) lines.push(`Last finished 1-hour candle ${fmtTime(c.freshness.lastFinishedBarTime, now)}`);
@@ -203,7 +259,7 @@ export function oneHourCard(c, now) {
   const stale = c.freshness?.stale === true || c.stale === true;
   return card(key, title, {
     headline, tone,
-    sentence: `${shape} · ${orders}`,
+    sentence: typeof c.summary === "string" && c.summary && c.control ? c.summary : `${shape} · ${orders}`,
     stale, staleText: stale ? `Data stale — no new finished 1-hour candle since ${fmtTime(c.freshness?.lastFinishedBarTime, now)}` : null,
     lines,
   });
@@ -217,6 +273,7 @@ const LIVE_HEADLINE = {
   PULLBACK: "PULLBACK",
   CONSOLIDATING: "STALLING",
   NO_MOVE: "NO MOVE",
+  RANGE: "RANGE", // backend #913
 };
 
 const RELATION_TEXT = {
@@ -232,7 +289,9 @@ export function liveTenMinuteCard(c, now) {
   if (c.available === false || !headlineWord) {
     return noData(key, title, reasonText(c.unavailableReason || c.reason, "No 10-minute read"));
   }
-  const rel = RELATION_TEXT[c.relationToActiveMove];
+  // Backend #913: sideways box -> "RANGE — chopping 6,990–7,015", yellow.
+  const rangeBox = c.state === "RANGE" ? fmtBox(c.range) : null;
+  const rel = c.state === "RANGE" ? null : RELATION_TEXT[c.relationToActiveMove];
   const parts = [];
   if (c.direction === "UP" || c.direction === "DOWN") {
     parts.push(`10-minute direction ${c.direction.toLowerCase()}${c.directionSince ? ` since ${fmtTime(c.directionSince, now)}` : ""}`);
@@ -241,11 +300,11 @@ export function liveTenMinuteCard(c, now) {
   parts.push(`${parts.length ? "last" : "Last"} finished 10m candle ${fmtTime(c.lastFinished10mBarTime || c.freshness?.lastFinished10mBarTime, now)}`);
 
   const tone = c.state === "NO_MOVE" ? "muted"
-    : c.state === "PULLBACK" || c.state === "CONSOLIDATING" ? "warn"
+    : c.state === "PULLBACK" || c.state === "CONSOLIDATING" || c.state === "RANGE" ? "warn"
     : c.direction === "UP" ? "good" : c.direction === "DOWN" ? "bad" : "info";
   const stale = staleText(c, "finished 10-minute candle", c.lastFinished10mBarTime, now);
   return card(key, title, {
-    headline: rel ? `${headlineWord} (${rel})` : headlineWord,
+    headline: rangeBox ? `RANGE — chopping ${rangeBox}` : rel ? `${headlineWord} (${rel})` : headlineWord,
     sentence: parts.join(" · "),
     tone, stale: Boolean(stale), staleText: stale,
   });

@@ -1,3 +1,5 @@
+import { nodeDisplayPrice } from "../esRollCalendar";
+import { currentCardNodeText } from "../engine22CurrentCardChart";
 import { useEffect, useRef } from "react";
 import { validatedEngine22WorkingNodeAnchors, currentEngine22DegreeAnchors } from "../engine22WorkingNodeReader";
 import {waveNodeDisplayStyle,shortWaveLabels} from "../waveNodePresentation";
@@ -50,7 +52,8 @@ export default function OwnerWaveAnchorsOverlay({
   const candleAlignment=activeNodes.reduce((out,a)=>{
     const mapped=candleOpenForNode(a);
     if(!Number.isFinite(mapped))return out;
-    const check=assessOwnerNodeAgainstLoadedCandle(a,timeframe,priceBars,mapped);
+    // Candles are back-adjusted (owner Dec 16 2026): compare the node at the same basis.
+    const check=assessOwnerNodeAgainstLoadedCandle({...a,price:nodeDisplayPrice(a.price,a.timeSec)},timeframe,priceBars,mapped);
     if(check==="PRICE_WITHIN_CANDLE")out.priceWithin++;
     else if(check==="PRICE_OUTSIDE_CANDLE")out.priceOutside++;
     else out.priceUnavailable++;
@@ -109,7 +112,7 @@ export default function OwnerWaveAnchorsOverlay({
         const mapped=candleOpenForNode(a);
         if(!Number.isFinite(mapped))continue;
         const x=chart.timeScale().timeToCoordinate(mapped);
-        const priceY=priceSeries.priceToCoordinate(a.price);
+        const priceY=priceSeries.priceToCoordinate(nodeDisplayPrice(a.price,a.timeSec));
         if(!Number.isFinite(x)||x<0||x>rect.width)continue;
         // The five owner prices do not match the original 5m ES source.
         // If the exact owner price is outside the chart's visible scale,
@@ -142,7 +145,8 @@ export default function OwnerWaveAnchorsOverlay({
       }
       for(const p of plotted){
         // Owner 12/06 17:25 AZ: degree + wave only (no price / status on the label).
-        p.text=shortWaveLabels(p.a.degree,p.labels)+(p.outOfView?" ↑":"");
+        // Owner 12/22: current-card nodes are labelled with the owner's price.
+        p.text=(p.a.currentCard?currentCardNodeText(p.a.degree,p.a):shortWaveLabels(p.a.degree,p.labels))+(p.outOfView?" ↑":"");
       }
 
       // Optional owner-requested wave connectors. Connect ONLY adjacent
@@ -197,7 +201,7 @@ export default function OwnerWaveAnchorsOverlay({
               checkedDisplayCandleOpen(a,timeframe,sourceBars));
           if(!Number.isFinite(mapped))continue;
           const x=chart.timeScale().timeToCoordinate(mapped);
-          const priceY=priceSeries.priceToCoordinate(a.price);
+          const priceY=priceSeries.priceToCoordinate(nodeDisplayPrice(a.price,a.timeSec));
           if(!Number.isFinite(x)||x<0||x>rect.width)continue;
           const off=!Number.isFinite(priceY)||priceY<14||priceY>rect.height-20;
           const y=off?18:priceY;
@@ -219,7 +223,7 @@ export default function OwnerWaveAnchorsOverlay({
         const font=c.style.labelFontPx;
         // Owner 12/06 17:25 AZ: short label, degree + wave in the degree's notation ("Micro ③", "Minute (iv) C"); an
         // off-scale point keeps a small arrow only.
-        const label=shortWaveLabels(c.degreeStage,c.labels)+(c.off?" ↑":"");
+        const label=(c.a.currentCard?currentCardNodeText(c.degreeStage,c.a):shortWaveLabels(c.degreeStage,c.labels))+(c.off?" ↑":"");
         ctx.font=(c.style.fontWeight||600)+" "+font+"px system-ui";
         const w=ctx.measureText(label).width+12;
         const h=font+5;

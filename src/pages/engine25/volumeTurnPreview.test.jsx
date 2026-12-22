@@ -122,7 +122,12 @@ test("preview only: own route, live main page and live chart untouched", () => {
   const app = fs.readFileSync(path.join(__dirname, "../../App.js"), "utf8");
   expect(app).toContain('path="/engine25-volume-turn-preview"');
   const live = fs.readFileSync(path.join(__dirname, "../rows/RowChart/index.jsx"), "utf8");
-  expect(live).not.toContain("VolumeTurn");
+  // Live chart: Volume Turn appears only behind the preview flag (owner Dec 14 2026, preview first).
+  const gated = live.match(/<Engine25VolumeTurnOverlay[\s\S]*?\/>/g) || [];
+  expect(gated).toHaveLength(1);
+  expect(gated[0]).toMatch(/visible=\{\s*volumeTurnOverlayFlag &&/);
+  const model = fs.readFileSync(path.join(__dirname, "../rows/RowChart/volumeTurnOverlayModel.js"), "utf8");
+  expect(model).toContain("export const VOLUME_TURN_OVERLAY_LIVE = false;");
   const xray = fs.readFileSync(path.join(__dirname, "Engine25MarketXrayPreview.jsx"), "utf8");
   expect(xray).not.toContain("VolumeTurn");
 });

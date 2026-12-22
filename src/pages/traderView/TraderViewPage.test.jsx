@@ -229,3 +229,19 @@ test("Engine 3 chip shows the GO words when sent (owner Dec 11 12:19)", () => {
   const view = markup(data, { mock: true });
   expect(view.split("GO SHORT · entry waits").length - 1).toBe(2);
 });
+
+// Engine 3 v8 card (owner Dec 19): the AI's reason runs across the whole card; the cage draws as a checklist.
+describe("Engine 3 v8 card layout", () => {
+  const { isWideFact, TraderCage } = require("./TraderComponents");
+  test("a long fact or wide:true spans the card", () => {
+    expect(isWideFact({ label: "AI says", value: "x".repeat(120) })).toBe(true);
+    expect(isWideFact({ label: "Call", value: "WAIT" })).toBe(false);
+    expect(isWideFact({ label: "AI says", value: "short", wide: true })).toBe(true);
+  });
+  test("cage rows show the mark, the lock and the side it blocks", () => {
+    const html = renderToStaticMarkup(<TraderCage rows={[{ lock: "Not against the running move", mark: "\u00bd", blocks: "blocks SHORT" }, { lock: "Fresh data", mark: "\u2713", blocks: "ok" }]} />);
+    expect(html).toContain('data-testid="tv-cage"');
+    expect(html).toContain("blocks SHORT");
+    expect(html).toContain("tv-cage-mark--ok");
+  });
+});

@@ -67,6 +67,14 @@ import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import Engine29ChartIndicatorOverlay from "./overlays/Engine29ChartIndicatorOverlay";
 import { isEngine29ChartPreviewEnabled, ENGINE29_CHART_TIMEFRAMES } from "./engine29ChartIndicator";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
+// PREVIEW (feature-flagged, shadow): Engine 25 Volume Turn markers. Off unless ?volumeTurnOverlay=1.
+import Engine25VolumeTurnOverlay from "./overlays/Engine25VolumeTurnOverlay";
+// PREVIEW (owner 12/16): TradingView ABC Model alerts on the candles. Off unless ?abcOverlay=1.
+import TvAbcSignalsOverlay from "./overlays/TvAbcSignalsOverlay";
+import OurAbcOverlay from "./overlays/OurAbcOverlay";
+import { tvAbcOverlayEnabled } from "./tvAbcSignalsModel";
+import EsRollLineOverlay from "./overlays/EsRollLineOverlay";
+import { volumeTurnOverlayEnabled, VOLUME_TURN_STORAGE_KEY, clearVolumeTurnSetting } from "./volumeTurnOverlayModel";
 import Engine29CrossMarketStressPanel from "./overlays/Engine29CrossMarketStressPanel";
 import Engine26TradeGeometryTool from "./panels/Engine26TradeGeometryTool";
 import OwnerWaveAnchorsOverlay from "./overlays/OwnerWaveAnchorsOverlay";
@@ -77,6 +85,7 @@ import Engine1ZonesOverlay from "./overlays/Engine1ZonesOverlay";
 import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentation";
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
+import { currentCardWorkingNodes,withCurrentCardFibs,currentCardReaderLines,validCurrentCardChart } from "./engine22CurrentCardChart";
 import { createEngine22RevisionHistoryReader, fetchOwnerWaveHistoryPage, engine22HistoryAvailableFromSnapshot } from "./engine22RevisionHistoryReader";
 import { expectedLiveContract, adjustHistoryPageForRoll } from "./esRollCalendar";
 
@@ -1031,6 +1040,11 @@ export default function RowChart({
   const [engine22AuthorizedWorkingStructure, setEngine22AuthorizedWorkingStructure] = useState(null);
   const [engine22CurrentWavelength, setEngine22CurrentWavelength] = useState(null);
   const [engine22WorkingNodeSnapshot, setEngine22WorkingNodeSnapshot] = useState(null);
+  // Owner 12/22 08:18-08:24 AZ: the chart draws ONLY the current strategy cards (Micro / Submicro: nodes + fib lines).
+  const [engine22CurrentCardChart, setEngine22CurrentCardChart] = useState(null);
+  const engine22ChartNodes = useMemo(
+    () => currentCardWorkingNodes(engine22WorkingNodeSnapshot, engine22CurrentCardChart),
+    [engine22WorkingNodeSnapshot, engine22CurrentCardChart]);
   const [engine22HistoryReady, setEngine22HistoryReady] = useState(false);
   const [engine22HistoryRevisions, setEngine22HistoryRevisions] = useState({cursor:0,records:[]});
 
@@ -1076,9 +1090,9 @@ export default function RowChart({
 
     volume: true,
     showSmi: false,
-    smiKLength: 50,
-    smiDLength: 5,
-    smiEmaLength: 5,
+    smiKLength: 48,
+    smiDLength: 3,
+    smiEmaLength: 3,
 
     institutionalZonesAuto: false,
     smzShelvesAuto: false,
@@ -1119,6 +1133,8 @@ export default function RowChart({
 
     engine25CompositeOverlay: false,
     engine25Timeline: false,
+    // Engine 25 Volume Turn (shadow preview): OFF by default; drawn only when the flag is on.
+    engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     engine29CrossMarketPanel: false,
     // Engine 29 chart indicator PREVIEW (#861): only with ?e29chart=1 (on by default there).
@@ -1938,6 +1954,9 @@ export default function RowChart({
           !nodes?.available || nodes?.schema!=="engine22.workingWaveNodes.v1" ||
           nodes?.authority!=="ENGINE22" ? null :
           waveNodeFeedChanged(prev,nodes)?nodes:prev);
+        const cardChart=engine22WaveStrategy?.currentCardChart;
+        setEngine22CurrentCardChart(prev=>!validCurrentCardChart(cardChart)?null:
+          prev?.fingerprint===cardChart.fingerprint?prev:cardChart);
         setEngine22HistoryReady(engine22HistoryAvailableFromSnapshot(snap));
 
       } catch (err) {
@@ -1952,6 +1971,7 @@ export default function RowChart({
         setEngine22AuthorizedWorkingStructure(null);
         setEngine22CurrentWavelength(null);
         setEngine22WorkingNodeSnapshot(null);
+        setEngine22CurrentCardChart(null);
         setEngine22HistoryReady(false);
 
       }
@@ -2111,11 +2131,18 @@ export default function RowChart({
     const isES = normalizeSymbol(state.symbol) === "ES";
 
     if (isES) {
-      const packet = normalizeEngine22FibPacket({
+      // Engine 11 (owner Dec 16 2026): mark where the chart joins two contracts.
+      reg(attachOverlay(EsRollLineOverlay, {
+        chart: chartRef.current,
+        priceSeries: seriesRef.current,
+        chartContainer: containerRef.current,
+      }));
+      // Micro / Submicro fib lines = exactly the current card's levels (owner 12/22); no November / older source.
+      const packet = withCurrentCardFibs(normalizeEngine22FibPacket({
         authorizedWorkingStructure: engine22AuthorizedWorkingStructure,
         currentWavelength: engine22CurrentWavelength,
         workingWaveNodes: engine22WorkingNodeSnapshot,
-      }, {submicro:state.fibSubmicroScenario,subminute:state.fibSubminuteScenario});
+      }, {submicro:state.fibSubmicroScenario,subminute:state.fibSubminuteScenario}), engine22CurrentCardChart);
       reg(attachOverlay(Engine22FibLayersOverlay, {
         chart: chartRef.current,
         priceSeries: seriesRef.current,
@@ -2201,6 +2228,7 @@ export default function RowChart({
     engine22AuthorizedWorkingStructure,
     engine22CurrentWavelength,
     engine22WorkingNodeSnapshot,
+    engine22CurrentCardChart,
     state.fibMinuteStyle,
     state.fibMicroStyle,
     state.fibSubmicroStyle,
@@ -2774,6 +2802,7 @@ export default function RowChart({
   };
 
   const resetIndicators = () => {
+    clearVolumeTurnSetting(); // Engine 25 Volume Turn (shadow preview): forget the saved toggle too.
     setWaveNodeDegrees([]);
     setWaveNodeStyles(createDefaultWaveNodeStyles());
     setState((s) => ({
@@ -2786,9 +2815,9 @@ export default function RowChart({
 
       volume: true,
       showSmi: false,
-      smiKLength: 50,
-      smiDLength: 5,
-      smiEmaLength: 5,
+      smiKLength: 48,
+      smiDLength: 3,
+      smiEmaLength: 3,
       institutionalZonesAuto: false,
       smzShelvesAuto: false,
 
@@ -2827,6 +2856,7 @@ export default function RowChart({
 
       engine25CompositeOverlay: false,
       engine25Timeline: false,
+      engine25VolumeTurn: false,
       esMasterLine: false,
       engine29CrossMarketPanel: false,
       traderViewPanel: true,
@@ -2834,6 +2864,9 @@ export default function RowChart({
       showPremarketFibs: false,
     }));
   };
+
+  // Preview flag for the Volume Turn toggle (URL ?volumeTurnOverlay=1 / env); off in production.
+  const volumeTurnOverlayFlag = volumeTurnOverlayEnabled();
 
   const toolbarProps = {
     showEma: state.showEma,
@@ -2883,6 +2916,8 @@ export default function RowChart({
     engine25CompositeOverlay: state.engine25CompositeOverlay,
     esMasterLine: state.esMasterLine,
     engine25Timeline: state.engine25Timeline,
+    engine25VolumeTurn: state.engine25VolumeTurn,
+    volumeTurnOverlayFlag,
     engine29CrossMarketPanel: state.engine29CrossMarketPanel,
     traderViewPanel: state.traderViewPanel,
     engine18LiquidityZones: state.engine18LiquidityZones,
@@ -2907,9 +2942,11 @@ export default function RowChart({
     waveNodeStatuses,
     waveNodeCounts:Object.fromEntries(WAVE_NODE_DEGREES.map(([d])=>{
       const published=validatedEngine22WorkingNodeAnchors(
-        engine22WorkingNodeSnapshot,d.toLowerCase());
-      return [d,published===null?null:currentEngine22DegreeAnchors(engine22WorkingNodeSnapshot,d.toLowerCase()).length];
+        engine22ChartNodes,d.toLowerCase());
+      return [d,published===null?null:currentEngine22DegreeAnchors(engine22ChartNodes,d.toLowerCase()).length];
     })),
+    // Node Reader line per switched degree (backend 10m check; nodes it could not check re-checked on loaded 10m candles).
+    waveNodeReaderLines:currentCardReaderLines(engine22CurrentCardChart,{bars10m:state.timeframe==="10m"?bars:null}),
     waveNodeHistoryCursor:engine22HistoryRevisions.cursor,
     waveNodeHistoricalRevisionCount:engine22HistoryRevisions.records.length,
     onWaveNodeDegreeToggle:handleWaveNodeDegreeToggle,
@@ -3158,7 +3195,7 @@ export default function RowChart({
                 Boolean(recentFallbackContractRef.current) &&
                 !liveContractHoldRef.current)
             )}
-            engine22Nodes={engine22WorkingNodeSnapshot}
+            engine22Nodes={engine22ChartNodes}
           />
 
           {waveNodeDegrees.map(degree=>(
@@ -3177,7 +3214,7 @@ export default function RowChart({
                 :null}
               stage={degree}
               visibleWaveDegrees={waveNodeDegrees}
-              workingNodes={engine22WorkingNodeSnapshot}
+              workingNodes={engine22ChartNodes}
               nodeStyles={waveNodeStyles}
               onNodeStatusChange={handleWaveNodeStatus}
             />
@@ -3284,6 +3321,34 @@ export default function RowChart({
             bars={bars}
           />
 
+          <TvAbcSignalsOverlay
+            visible={tvAbcOverlayEnabled() && normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+          />
+
+          <OurAbcOverlay
+            visible={normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+            timeframe={state.timeframe}
+          />
+
+          <Engine25VolumeTurnOverlay
+            visible={
+              volumeTurnOverlayFlag &&
+              !!state.engine25VolumeTurn &&
+              normalizeSymbol(state.symbol) === "ES"
+            }
+            timeframe={state.timeframe}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            chartReady={chartReady}
+            bars={bars}
+          />
+
           <Engine25CompositeOverlay
             visible={
               state.engine25CompositeOverlay &&
@@ -3314,6 +3379,9 @@ export default function RowChart({
             kLength={state.smiKLength}
             dLength={state.smiDLength}
             emaLength={state.smiEmaLength}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            mainBars={bars}
           />
         </div>
 

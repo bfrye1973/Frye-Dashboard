@@ -4,6 +4,7 @@
 import React from "react";
 import { e1ReplayMonths } from "../../engine1/engine1ZonesModel";
 import {WAVE_NODE_DEGREES,waveNodeDisplayStyle} from "./waveNodePresentation";
+import { VOLUME_TURN_STORAGE_KEY } from "./volumeTurnOverlayModel";
 
 // Ironbeam Level 2 test overlay is retired; keep the code, hide the menu item.
 export const SHOW_IRONBEAM_LEVEL2_TEST=false;
@@ -205,9 +206,9 @@ export default function IndicatorsToolbar({
   ema200 = true,
   volume = true,
   showSmi = false,
-  smiKLength = 50,
-  smiDLength = 5,
-  smiEmaLength = 5,
+  smiKLength = 48,
+  smiDLength = 3,
+  smiEmaLength = 3,
 
   institutionalZonesAuto = false,
   smzShelvesAuto = false,
@@ -239,6 +240,8 @@ export default function IndicatorsToolbar({
 
   engine25CompositeOverlay = true,
   engine25Timeline = false,
+  engine25VolumeTurn = false,
+  volumeTurnOverlayFlag = false,
   esMasterLine = false,
 
   engine29CrossMarketPanel = false,
@@ -264,6 +267,7 @@ export default function IndicatorsToolbar({
   waveNodeStyles = {},
   waveNodeStatuses = {},
   waveNodeCounts = {},
+  waveNodeReaderLines = {},
   waveNodeHistoryCursor = 0,
   waveNodeHistoricalRevisionCount = 0,
   onWaveNodeDegreeToggle,
@@ -406,6 +410,15 @@ export default function IndicatorsToolbar({
                       </>}
                   </div>;
                 })}
+              {Object.keys(waveNodeReaderLines||{}).length?(
+                <div data-testid="engine22-node-reader" style={{marginTop:7,fontSize:11,color:"#94a3b8"}}>
+                  <strong style={{color:"#e5e7eb"}}>Node Reader (current strategy cards):</strong>
+                  {Object.entries(waveNodeReaderLines).map(([degree,line])=>(
+                    <div key={degree} style={{marginTop:2,color:/ — /.test(line)&&/off by/.test(line)?"#fbbf24":"#94a3b8"}}>{line}</div>
+                  ))}
+                  <div style={{marginTop:2,fontSize:10}}>Flag only: dots stay at the owner's price.</div>
+                </div>
+              ):null}
               {waveNodeHistoryCursor>0?(
                 <div style={{marginTop:4,color:"#94a3b8",fontSize:10}}>
                   Engine 22 history revision {waveNodeHistoryCursor}
@@ -622,8 +635,8 @@ export default function IndicatorsToolbar({
                   <button type="button" style={{background:"#1e293b",
                     color:"#fff",border:"1px solid #475569",borderRadius:5,padding:6,
                     cursor:"pointer",alignSelf:"end"}}
-                    onClick={()=>onChange?.({smiKLength:50,smiDLength:5,smiEmaLength:5})}>
-                    Reset 50/5/5
+                    onClick={()=>onChange?.({smiKLength:48,smiDLength:3,smiEmaLength:3})}>
+                    Reset 48/3/3 (TradingView)
                   </button>
                 </div>
               ):null}
@@ -765,6 +778,21 @@ export default function IndicatorsToolbar({
                     />{" "}
                     Market Health Timeline
                   </label>
+
+                  {volumeTurnOverlayFlag ? (
+                    <label title="PREVIEW. Engine 25 Volume Turn markers on the ES 10m candles: gray dot = 1H weakening start, arrow = 10M burst, gold square = sequence complete. Evidence only (shadow); Engine 4 does not use it.">
+                      <input
+                        type="checkbox"
+                        checked={!!engine25VolumeTurn}
+                        onChange={(e) => {
+                          const on = e.target.checked;
+                          try{window.localStorage?.setItem(VOLUME_TURN_STORAGE_KEY,on?"on":"off");}catch{}
+                          onChange?.({ engine25VolumeTurn: on });
+                        }}
+                      />{" "}
+                      Volume Turn (shadow)
+                    </label>
+                  ) : null}
                 </div>
 
                 {divider}

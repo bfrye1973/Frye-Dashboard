@@ -1,5 +1,5 @@
 import {
-  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines,
+  selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines, oneHourCard,
 } from "./engine29PreviewViewModel";
 
 // Synthetic fixtures copying only the SHAPE of the live vnext cards. No market data.
@@ -168,6 +168,56 @@ test("ES Active Move: NONE, last ended move, contract roll and stale label", () 
     .toBe("Waiting for a new move on the March contract.");
 });
 
+test("ES Active Move: phase (backend #913) — yellow when stalled in range / inside range / fading, points now + best", () => {
+  const up = {
+    ...activeMove, state: "UP",
+    move: { ...activeMove.move, direction: "UP", startPrice: 6935, bestPrice: 7017.75, latestClose: 7000, points: { startToBest: 82.75, startToLatest: 65, giveBackFromBest: 17.75 } },
+    headline: { direction: "UP", pointsNow: 65, best: 82.75, bestPrice: 7017.75 },
+  };
+  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...up, ...fields } }), { now: NOW })).activeMove;
+
+  const stalled = at({ phase: "STALLED_IN_RANGE", phaseDetail: { range: { low: 6990, high: 7015 } } });
+  expect(stalled.headline).toBe("UP — stalled in range 6,990–7,015 · +65 now (best +82.75)");
+  expect(stalled.tone).toBe("warn");
+
+  const inside = at({ phase: "INSIDE_RANGE", phaseDetail: { startRange: { low: 7080, high: 7125.5 } } });
+  expect(inside.headline).toBe("UP — inside range 7,080–7,125.50 · +65 now (best +82.75)");
+  expect(inside.tone).toBe("warn");
+
+  const fading = at({ phase: "FADING", headline: { pointsNow: 12.25, best: 33.5 } });
+  expect(fading.headline).toBe("UP — fading · +12.25 now (best +33.5)");
+  expect(fading.tone).toBe("warn");
+
+  const running = at({ phase: "RUNNING" });
+  expect(running.headline).toBe("UP MOVE — +65 now (best +82.75)");
+  expect(running.tone).toBe("good");
+
+  const under = at({ phase: "FADING", headline: { pointsNow: -3, best: 20 } });
+  expect(under.headline).toBe("UP — fading · -3 now (best +20)");
+});
+
+test("ES Active Move: NEGOTIATING (backend #931) — yellow box with since and the round number; gray only when closed / no data", () => {
+  const none = { ...activeMove, state: "NONE", move: null,
+    lastEnded: { direction: "DOWN", points: { startToBest: 42 }, endedBarTime: "2026-12-14T16:30:00.000Z", endReason: "GIVE_BACK" } };
+  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...none, ...fields } }), { now: NOW })).activeMove;
+
+  const neg = at({ phase: "NEGOTIATING", negotiation: { high: 7015, low: 6981, since: "2026-12-14T16:30:00.000Z", source: "SINCE_LAST_MOVE_ENDED", roundNumber: 7000, roundNumberDetail: { level: 7000, inBox: true, distFromClose: 4 } } });
+  expect(neg.headline).toBe("NEGOTIATING — 6,981–7,015 since 9:30 AM · price at 7,000 round number");
+  expect(neg.tone).toBe("warn");
+  expect(neg.sentence).toBe("Last move: DOWN 42 pts, ended 9:30 AM (gave back too much).");
+
+  const far = at({ phase: "NEGOTIATING", negotiation: { high: 7015, low: 6960, since: null, roundNumber: 7000, roundNumberDetail: { inBox: true, distFromClose: -38 } } });
+  expect(far.headline).toBe("NEGOTIATING — 6,960–7,015 · 7,000 round number in the box");
+
+  const noRound = at({ phase: "NEGOTIATING", negotiation: { high: 7060, low: 7020, since: "2026-12-14T16:30:00.000Z", roundNumber: null } });
+  expect(noRound.headline).toBe("NEGOTIATING — 7,020–7,060 since 9:30 AM");
+
+  // market closed / no bars: the backend sends no phase -> gray NO ACTIVE MOVE
+  const closed = at({ phase: null, negotiation: null });
+  expect(closed.headline).toBe("NO ACTIVE MOVE");
+  expect(closed.tone).toBe("muted");
+});
+
 test("1H Bigger Picture: two-sided structure and order agreement", () => {
   const c = byKey(selectEngine29PreviewView(full, { now: NOW })).oneHour;
   expect(c.headline).toBe("SELLERS IN CONTROL");
@@ -194,6 +244,11 @@ test("Live 10m Read: state with / against the move and the last finished candle"
 
   const none = { ...liveTenMinute, state: "NO_MOVE", direction: null, relationToActiveMove: "NO_LIVE_DIRECTION" };
   expect(byKey(selectEngine29PreviewView(build({ liveTenMinute: none }), { now: NOW })).liveTenMinute.headline).toBe("NO MOVE");
+
+  const range = { ...liveTenMinute, state: "RANGE", relationToActiveMove: "WITH_ACTIVE_MOVE", range: { low: 6990, high: 7015, text: "RANGE — chopping 6,990–7,015" } };
+  const r = byKey(selectEngine29PreviewView(build({ liveTenMinute: range }), { now: NOW })).liveTenMinute;
+  expect(r.headline).toBe("RANGE — chopping 6,990–7,015");
+  expect(r.tone).toBe("warn");
 
   const unavailable = { ...liveTenMinute, state: "UNAVAILABLE", unavailableReason: "LANE_BUILD_ERROR" };
   const u = byKey(selectEngine29PreviewView(build({ liveTenMinute: unavailable }), { now: NOW })).liveTenMinute;
@@ -391,4 +446,13 @@ test("wording rules: no trade words or internal labels anywhere on the page", ()
   const text = strings.join("\n").replace(/In zone: (long|short) risk/g, "");
   expect(text).not.toMatch(/\b(buy|sell|long|short|go|authority|canonical|diagnostic|vote)\b/i);
   expect(text).not.toMatch(/[A-Z]+_[A-Z_]+/); // no raw codes like BUYERS_TRAPPED
+});
+
+test("1H Bigger Picture: headline uses the #888 control verdict and summary when present", () => {
+  const base = { available: true, structure: "BUYERS", highs: "HIGHER_HIGH", lows: "HIGHER_LOW", agreement: "NO_FLOW" };
+  const withControl = oneHourCard({ ...base, control: "MIXED", controlBasis: "STRUCTURE_ONLY", summary: "Mixed: bounce in a downtrend" }, Date.now());
+  expect(withControl.headline).toBe("MIXED");
+  expect(withControl.sentence).toBe("Mixed: bounce in a downtrend");
+  const old = oneHourCard(base, Date.now());
+  expect(old.headline).toBe("BUYERS IN CONTROL");
 });
