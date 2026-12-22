@@ -227,7 +227,11 @@ export default function OrderTicketPage() {
     if (out?.ok) setMsg({ ok: true, text: out.alreadyClosed ? `Contract ${n} had already closed by its own stop/target. ${out.left} left.` : `Closed contract ${n}. ${out.left} left, each with its own stop and target.` });
     else {
       const e = String(out?.error || "unknown");
-      setMsg({ ok: false, text: e.includes("NOTHING_CHANGED") || e.includes("NOTHING_SENT") && !e.includes("CHECK") || e === "ORDER_ID_REQUIRED" || e === "NO_OPEN_POSITION" ? `Not done: ${e}` : e === "CLOSE_REFUSED_STOP_PUT_BACK" ? "Close refused by Ironbeam. That contract's stop was put back (its target was removed)." : `${e} — CHECK YOUR POSITION AND STOPS NOW (use Protect position if a contract has no stop).` });
+      const quiet = e.includes("NOTHING_CHANGED") || e === "ORDER_ID_REQUIRED" || e === "NO_OPEN_POSITION";
+      setMsg({ ok: false, text: quiet ? `Not done: ${e} (nothing was changed).`
+        : e === "CLOSE_REFUSED_STOP_PUT_BACK" ? "Close refused by Ironbeam. That contract's stop was put back (its target was removed)."
+        : e === "POSITION_CHANGED_NOTHING_SENT_STOP_PUT_BACK_CHECK" ? "Another contract closed while this ran. Nothing was sent; this contract's stop was put back (its target removed). CHECK YOUR POSITION."
+        : `${e} — CHECK YOUR POSITION AND STOPS NOW (use Protect position if a contract has no stop).` });
     }
     refresh();
   }
@@ -373,7 +377,7 @@ export default function OrderTicketPage() {
               <div style={{ marginBottom: 6 }}>Working orders: <b style={{ color: groups.length > 1 ? "#fbbf24" : undefined }}>{groups.length ? `${groups.length} order${groups.length > 1 ? "s" : ""}` : "none"}</b></div>
               {groups.map((g, gi) => {
                 const oneBracket = !g.entry && exp.p && g.stops.length === 1 && Math.abs(Number(g.stops[0].quantity) || 0) === 1;
-                const n = groups.slice(0, gi + 1).filter((x) => !x.entry && x.stops.length === 1 && Math.abs(Number(x.stops[0].quantity) || 0) === 1).length;
+                const n = groups.slice(0, gi + 1).filter((x) => !x.entry && exp.p && x.stops.length === 1 && Math.abs(Number(x.stops[0].quantity) || 0) === 1).length;
                 return (
                 <div key={g.id} style={{ background: "#111a2e", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
