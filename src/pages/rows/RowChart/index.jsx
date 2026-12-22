@@ -1008,8 +1008,6 @@ export default function RowChart({
   const userInteractedRef = useRef(false);
 
   const [chartReady, setChartReady] = useState(false);
-  // Engine 29 chart indicator PREVIEW (#861): read once; nothing shows without ?e29chart=1.
-  const [engine29ChartPreview] = useState(() => typeof window !== "undefined" && isEngine29ChartPreviewEnabled(window.location.search));
   const [seedToken, setSeedToken] = useState(0);
 
   const streamUnsubRef = useRef(null);
@@ -1137,8 +1135,10 @@ export default function RowChart({
     engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     engine29CrossMarketPanel: false,
-    // Engine 29 chart indicator PREVIEW (#861): only with ?e29chart=1 (on by default there).
-    engine29ChartIndicator: typeof window !== "undefined" && isEngine29ChartPreviewEnabled(window.location.search),
+    // Engine 29 chart indicator (owner Dec 22 2026: live, in the Indicators menu).
+    // Off by default; remembers the owner's last choice; ?e29chart=1 still turns it on.
+    engine29ChartIndicator: typeof window !== "undefined" && (isEngine29ChartPreviewEnabled(window.location.search)
+      || (() => { try { return window.localStorage?.getItem("engine29ChartIndicatorV1") === "on"; } catch { return false; } })()),
     traderViewPanel: true,
 
     showPremarketFibs: false,
@@ -2859,6 +2859,7 @@ export default function RowChart({
       engine25VolumeTurn: false,
       esMasterLine: false,
       engine29CrossMarketPanel: false,
+      engine29ChartIndicator: false,
       traderViewPanel: true,
 
       showPremarketFibs: false,
@@ -2919,6 +2920,7 @@ export default function RowChart({
     engine25VolumeTurn: state.engine25VolumeTurn,
     volumeTurnOverlayFlag,
     engine29CrossMarketPanel: state.engine29CrossMarketPanel,
+    engine29ChartIndicator: state.engine29ChartIndicator,
     traderViewPanel: state.traderViewPanel,
     engine18LiquidityZones: state.engine18LiquidityZones,
     engine18LiquidityMap: state.engine18LiquidityMap,
@@ -3078,16 +3080,6 @@ export default function RowChart({
                 if(enabled)handleWaveNodeDegreeToggle("SUBMICRO",true);
               }}/>
             Engine 16 ABC · SUBMICRO 10M (RESEARCH)
-          </label>
-        ):null}
-        {engine29ChartPreview && normalizeSymbol(state.symbol)==="ES" ? (
-          <label style={{display:"flex",alignItems:"center",gap:7,
-            padding:"5px 10px",border:"1px solid #22c55e",borderRadius:7,
-            color:"#86efac",fontSize:12,fontWeight:800,cursor:"pointer"}}
-            title="Engine 29 chart indicator — preview only (?e29chart=1). Evidence only.">
-            <input type="checkbox" checked={!!state.engine29ChartIndicator}
-              onChange={e=>{const enabled=e.target.checked;setState(s=>({...s,engine29ChartIndicator:enabled}));}}/>
-            Engine 29 (PREVIEW)
           </label>
         ):null}
       </div>
@@ -3305,7 +3297,7 @@ export default function RowChart({
           />
 
           <Engine29ChartIndicatorOverlay
-            visible={engine29ChartPreview && !!state.engine29ChartIndicator &&
+            visible={!!state.engine29ChartIndicator &&
               normalizeSymbol(state.symbol) === "ES" &&
               ENGINE29_CHART_TIMEFRAMES.includes(state.timeframe)}
             chart={chartRef.current}

@@ -258,7 +258,7 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
       }}
     >
       <div style={{ fontWeight: 800, letterSpacing: 0.4 }}>
-        ENGINE 29 · PREVIEW <span style={{ color: "#94a3b8", fontWeight: 600 }}>{payload?.contract || ""} · evidence only</span>
+        ENGINE 29 <span style={{ color: "#94a3b8", fontWeight: 600 }}>{payload?.contract || ""} · evidence only</span>
       </div>
       <div data-testid="engine29-v3-legend">
         <b>Active Move v3</b> (bottom strip): {sw(ENGINE29_V3_COLORS.TRENDING_UP)}up {sw(ENGINE29_V3_COLORS.BREAKOUT_UP)}breakout up{" "}
