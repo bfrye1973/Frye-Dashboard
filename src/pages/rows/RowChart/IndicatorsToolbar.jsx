@@ -245,6 +245,7 @@ export default function IndicatorsToolbar({
   esMasterLine = false,
 
   engine29CrossMarketPanel = false,
+  engine29ChartIndicator = false,
   traderViewPanel = true,
   engine18LiquidityZones = false,
   engine18LiquidityMap = false,
@@ -828,6 +829,19 @@ export default function IndicatorsToolbar({
                       }
                     />{" "}
                     Cross-Market Stress Window
+                  </label>
+                  <label title="ES only, 1m–1h. Bottom strip: Active Move v3 (green up, red down, yellow negotiating / fading / failed). Traps and squeezes on the candles. Evidence only.">
+                    <input
+                      type="checkbox"
+                      data-testid="engine29-chart-indicator-toggle"
+                      checked={!!engine29ChartIndicator}
+                      onChange={(e) => {
+                        const on = e.target.checked;
+                        try { window.localStorage?.setItem("engine29ChartIndicatorV1", on ? "on" : "off"); } catch {}
+                        onChange?.({ engine29ChartIndicator: on });
+                      }}
+                    />{" "}
+                    Engine 29 — Active Move strip, traps &amp; squeezes
                   </label>
                 </div>
 

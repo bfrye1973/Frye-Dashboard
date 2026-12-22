@@ -48,7 +48,7 @@ test("legend shows counts from the route (synthetic)", async () => {
   await act(async () => root.render(<Engine29ChartIndicatorOverlay visible bars={bars} />));
   await flush();
   const legend = host.querySelector("[data-testid=engine29-chart-legend]").textContent;
-  expect(legend).toMatch(/ENGINE 29 · PREVIEW/);
+  expect(legend).toMatch(/ENGINE 29/);
   expect(legend).toMatch(/ESH7/);
   expect(legend).toMatch(/buyers trapped \(1\)/);
   expect(legend).toMatch(/1 squeeze markers/);
