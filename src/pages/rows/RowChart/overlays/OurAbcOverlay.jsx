@@ -145,7 +145,7 @@ function Active({ chart, bars, timeframe }) {
   }, [chart, badges, lines]);
 
   const current = latestPerSize(setups);
-  const statusText = status === "unreachable" ? "backend unreachable" : status === "loading" ? "loading…" : `${tf} candles${rules === "v2" ? " · rules v2 preview" : ""}`;
+  const statusText = status === "unreachable" ? "backend unreachable" : status === "loading" ? "loading…" : `${tf} candles${rules === "v1" ? " · old rules (v1)" : ""}`;
   return (
     <>
       {layout.levels.map((v) => <Level key={v.l.key} l={v.l} x={v.x} y={v.y} width={layout.width} />)}
