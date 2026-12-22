@@ -29,3 +29,12 @@ test("no translated card -> same object", () => {
   expect(applyEngine22RollDisplay(x)).toBe(x);
   expect(applyEngine22RollDisplay(null)).toBe(null);
 });
+
+test("two-lane cards: lanes are already in chart prices and are never shifted again (owner 12/22)", () => {
+  const cw = { ownerNov29LowerDegree: { submicro: { headline: "A 7370.75", contractRoll: { status: "TRANSLATED", coefficient: 63.75 },
+    lanes: { bot: { leading: { text: "A DOWN from 7434.50, low so far 7345.75" }, wrongIf: { displayRule: "10m close above 7434.50" } } } } } };
+  const out = applyEngine22RollDisplay(cw).ownerNov29LowerDegree.submicro;
+  expect(out.lanes.bot.leading.text).toBe("A DOWN from 7434.50, low so far 7345.75");
+  expect(out.lanes.bot.wrongIf.displayRule).toBe("10m close above 7434.50");
+  expect(out.headline.startsWith("A 7434.50")).toBe(true);
+});
