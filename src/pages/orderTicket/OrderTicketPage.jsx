@@ -412,7 +412,7 @@ function QuoteLine({ status, contract }) {
   // Owner Dec 22: Ironbeam's price can freeze; the backend then sends our own ES price instead.
   if (q.frozen) return (
     <div style={{ ...box, color: "#fca5a5" }}>
-      <b>IRONBEAM PRICE FROZEN</b> (stuck at {f(q.ironbeamLast)}) · real price now <b>{f(q.last)}</b> from our ES feed. Your orders and stops at Ironbeam are not affected.
+      <b>IRONBEAM PRICE FROZEN</b>{q.ironbeamLast != null ? ` (stuck at ${f(q.ironbeamLast)})` : " (no price)"} · real price now <b>{f(q.last)}</b> from our ES feed. Your orders and stops at Ironbeam are not affected.
     </div>
   );
   return (
@@ -498,7 +498,7 @@ function PnlBar({ status }) {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 12 }}>
       <div style={cell}><span style={k}>Position</span><b>{r ? (r.side ? `${r.side === "SHORT" ? "−" : "+"}${r.quantity} ${r.side}` : `${r.quantity} (side ?)`) : "Flat"}</b></div>
       <div style={cell}><span style={k}>Avg price</span><b>{r?.avgPrice != null ? r.avgPrice.toFixed(2) : "N/A"}</b></div>
-      <div style={cell}><span style={k}>Last</span><b>{r?.last != null ? r.last.toFixed(2) : "—"}</b>{r?.pointsEach != null && <span style={{ color: color(r.pointsEach), fontSize: 12 }}> ({r.pointsEach >= 0 ? "+" : ""}{r.pointsEach.toFixed(2)} pts)</span>}</div>
+      <div style={cell}><span style={k}>Last{r?.ironbeamFrozen ? " (our ES feed — Ironbeam frozen)" : ""}</span><b>{r?.last != null ? r.last.toFixed(2) : "—"}</b>{r?.pointsEach != null && <span style={{ color: color(r.pointsEach), fontSize: 12 }}> ({r.pointsEach >= 0 ? "+" : ""}{r.pointsEach.toFixed(2)} pts)</span>}</div>
       <div style={cell}><span style={k}>P/L open</span><b style={{ color: color(tot), fontSize: 18 }}>{money(tot)}</b></div>
     </div>
   );

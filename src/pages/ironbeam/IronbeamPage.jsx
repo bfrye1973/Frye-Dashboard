@@ -46,12 +46,12 @@ export function currentTrade(status) {
   const pr = status.protection;
   if (!pr || pr.quantity !== qty) {
     // No backend count for this position: never guess "protected" (review Dec 16).
-    return { side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, pointsEach: p?.pointsEach ?? null,
+    return { side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, frozen: !!p?.ironbeamFrozen, pointsEach: p?.pointsEach ?? null,
       openPnl: p?.openPnlUsd ?? null, stop: null, target: null, stopQty: 0, protectedAll: false, protectionUnknown: true, risk: null, reward: null };
   }
   const st = pr.stopPrice, tg = pr.targetPrice;
   return {
-    side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, pointsEach: p?.pointsEach ?? null,
+    side, qty, avg, symbol: contractName(p?.symbol || pos?.symbol), last: p?.last ?? null, frozen: !!p?.ironbeamFrozen, pointsEach: p?.pointsEach ?? null,
     openPnl: p?.openPnlUsd ?? null, stop: st, target: tg, stopQty: pr.covered, protectedAll: pr.protectedAll,
     risk: st != null && avg != null ? (st - avg) * sign * qty * USD_PER_POINT : null,
     reward: tg != null && avg != null ? (tg - avg) * sign * qty * USD_PER_POINT : null,
@@ -152,7 +152,7 @@ function CurrentTradeCard({ status }) {
         <>
           <div style={row}><span>Position</span><b>{ct.side} {ct.qty} {ct.symbol}</b></div>
           <div style={row}><span>Average entry</span><b>{fmtPrice(ct.avg)}</b></div>
-          <div style={row}><span>Last price</span><b>{fmtPrice(ct.last)} <span style={{ color: pnlColor(ct.pointsEach) }}>({fmtPts(ct.pointsEach)})</span></b></div>
+          <div style={row}><span>Last price{ct.frozen ? " (our ES feed — Ironbeam price frozen)" : ""}</span><b>{fmtPrice(ct.last)} <span style={{ color: pnlColor(ct.pointsEach) }}>({fmtPts(ct.pointsEach)})</span></b></div>
           <div style={row}><span>Stop{ct.stopQty ? ` (${ct.stopQty})` : ""}</span><b>{ct.stop == null ? <span style={{ color: red }}>NONE</span> : <>{fmtPrice(ct.stop)} · risk <span style={{ color: pnlColor(ct.risk) }}>{fmtUsd(ct.risk)}</span></>}</b></div>
           <div style={row}><span>Target</span><b>{ct.target == null ? "none" : <>{fmtPrice(ct.target)} · reward <span style={{ color: pnlColor(ct.reward) }}>{fmtUsd(ct.reward)}</span></>}</b></div>
           <div style={row}><span>Protection</span>{ct.protectionUnknown ? <b style={{ color: "#fbbf24" }}>Unknown right now — check Ironbeam</b> : ct.protectedAll ? <b style={{ color: "#86efac" }}>✓ All {ct.qty} contracts have a stop</b> : <b style={{ color: "#fca5a5" }}>⚠ {ct.qty - ct.stopQty} of {ct.qty} have NO STOP — use Protect on the Order Ticket</b>}</div>
