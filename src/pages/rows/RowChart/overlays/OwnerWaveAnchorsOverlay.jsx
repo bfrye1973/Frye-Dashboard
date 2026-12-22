@@ -1,4 +1,5 @@
 import { nodeDisplayPrice } from "../esRollCalendar";
+import { currentCardNodeText } from "../engine22CurrentCardChart";
 import { useEffect, useRef } from "react";
 import { validatedEngine22WorkingNodeAnchors, currentEngine22DegreeAnchors } from "../engine22WorkingNodeReader";
 import {waveNodeDisplayStyle,shortWaveLabels} from "../waveNodePresentation";
@@ -144,7 +145,8 @@ export default function OwnerWaveAnchorsOverlay({
       }
       for(const p of plotted){
         // Owner 12/06 17:25 AZ: degree + wave only (no price / status on the label).
-        p.text=shortWaveLabels(p.a.degree,p.labels)+(p.outOfView?" ↑":"");
+        // Owner 12/22: current-card nodes are labelled with the owner's price.
+        p.text=(p.a.currentCard?currentCardNodeText(p.a.degree,p.a):shortWaveLabels(p.a.degree,p.labels))+(p.outOfView?" ↑":"");
       }
 
       // Optional owner-requested wave connectors. Connect ONLY adjacent
@@ -221,7 +223,7 @@ export default function OwnerWaveAnchorsOverlay({
         const font=c.style.labelFontPx;
         // Owner 12/06 17:25 AZ: short label, degree + wave in the degree's notation ("Micro ③", "Minute (iv) C"); an
         // off-scale point keeps a small arrow only.
-        const label=shortWaveLabels(c.degreeStage,c.labels)+(c.off?" ↑":"");
+        const label=(c.a.currentCard?currentCardNodeText(c.degreeStage,c.a):shortWaveLabels(c.degreeStage,c.labels))+(c.off?" ↑":"");
         ctx.font=(c.style.fontWeight||600)+" "+font+"px system-ui";
         const w=ctx.measureText(label).width+12;
         const h=font+5;
