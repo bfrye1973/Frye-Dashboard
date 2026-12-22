@@ -18,8 +18,8 @@ const SIDE = {
   NO_DATA: { bg: "#334155", glow: "rgba(51,65,85,.35)" },
 };
 const ARROW = { UP: "▲", DOWN: "▼", FLAT: "–" };
-const cell = { textAlign: "center", width: 96, flex: "0 0 96px" };
-const rowHead = { width: 116, flex: "0 0 116px", alignSelf: "center" };
+const cell = { textAlign: "center", width: 90, flex: "0 0 90px" };
+const rowHead = { width: 104, flex: "0 0 104px", alignSelf: "center" };
 const line = { display: "flex", alignItems: "flex-start" };
 
 export function useIndexAlignment(enabled) {
