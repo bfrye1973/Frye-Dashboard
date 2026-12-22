@@ -19,6 +19,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ENGINE29_CHART_COLORS, ENGINE29_MUTED_ALPHA,
   buildEngine29MoveBand, placeEngine29Events, engine29TrapStyle, engine29SqueezeStyle,
+  buildEngine29V3Band, ENGINE29_V3_COLORS,
 } from "../engine29ChartIndicator";
 
 const RAW_API_BASE =
@@ -30,7 +31,8 @@ const API_ROOT = RAW_API_BASE.replace(/\/+$/, "").replace(/\/api$/, "");
 export const ENGINE29_CHART_EVENTS_ROUTE = `${API_ROOT}/api/v1/engine29/chart-events`;
 
 const POLL_MS = 60_000;
-const STRIP_HEIGHT = 5;
+const STRIP_HEIGHT = 3; // old (v2) Active Move strip, thin, just above the v3 strip
+const V3_STRIP_HEIGHT = 8; // Active Move v3 strip at the very bottom
 const TRAP_LINE_PX = 34;
 
 export default function Engine29ChartIndicatorOverlay({ visible = false, chart = null, priceSeries = null, bars = [] }) {
@@ -64,12 +66,17 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [visible, payload, bars],
   );
+  const bandV3 = useMemo(
+    () => (visible && payload ? buildEngine29V3Band(bars, payload.activeMoveV3) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visible, payload, bars],
+  );
   const placed = useMemo(
     () => (visible && payload ? placeEngine29Events(bars, payload.events) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [visible, payload, bars],
   );
-  dataRef.current = { band, placed, showRejections };
+  dataRef.current = { band, bandV3, placed, showRejections };
 
   useEffect(() => {
     if (!visible || !chart || !priceSeries) return undefined;
@@ -94,7 +101,7 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
-      const { band: b, placed: p, showRejections: rej } = dataRef.current;
+      const { band: b, bandV3: b3, placed: p, showRejections: rej } = dataRef.current;
       const ts = chart.timeScale();
       let plotW = rect.width;
       let plotH = rect.height;
@@ -111,8 +118,19 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
       const xOf = (t) => ts.timeToCoordinate(t);
       const yOf = (price) => priceSeries.priceToCoordinate(price);
 
-      // 1) Active Move strip.
-      const stripY = plotH - STRIP_HEIGHT - 2;
+      // 0) Active Move v3 strip (shadow) at the very bottom.
+      const v3Y = plotH - V3_STRIP_HEIGHT - 2;
+      for (const s of b3 || []) {
+        const x = xOf(s.time);
+        if (!Number.isFinite(x)) continue;
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = 0.95;
+        ctx.fillRect(x - spacing / 2, v3Y, spacing, V3_STRIP_HEIGHT);
+      }
+      ctx.globalAlpha = 1;
+
+      // 1) Old (v2) Active Move strip, thin, just above.
+      const stripY = v3Y - STRIP_HEIGHT - 2;
       for (const s of b || []) {
         const x = xOf(s.time);
         if (!Number.isFinite(x)) continue;
@@ -210,7 +228,7 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
     };
   }, [visible, chart, priceSeries]);
 
-  useEffect(() => { drawRef.current?.(); }, [band, placed, showRejections]);
+  useEffect(() => { drawRef.current?.(); }, [band, bandV3, placed, showRejections]);
 
   if (!visible) return null;
 
@@ -221,6 +239,7 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
     REJ: placed?.rejections.length || 0,
   };
   const am = payload?.activeMove;
+  const v3 = payload?.activeMoveV3;
   const note = status === "ROUTE_NOT_LIVE" ? "events route not live yet (backend PR) — nothing drawn"
     : status === "ERROR" ? "events unavailable — nothing drawn"
       : status === "LOADING" ? "loading…"
@@ -241,8 +260,14 @@ export default function Engine29ChartIndicatorOverlay({ visible = false, chart =
       <div style={{ fontWeight: 800, letterSpacing: 0.4 }}>
         ENGINE 29 · PREVIEW <span style={{ color: "#94a3b8", fontWeight: 600 }}>{payload?.contract || ""} · evidence only</span>
       </div>
-      <div>
-        {sw(ENGINE29_CHART_COLORS.UP)}up move {sw(ENGINE29_CHART_COLORS.DOWN)}down move {sw(ENGINE29_CHART_COLORS.NONE)}no move
+      <div data-testid="engine29-v3-legend">
+        <b>Active Move v3</b> (bottom strip): {sw(ENGINE29_V3_COLORS.TRENDING_UP)}up {sw(ENGINE29_V3_COLORS.BREAKOUT_UP)}breakout up{" "}
+        {sw(ENGINE29_V3_COLORS.TRENDING_DOWN)}down {sw(ENGINE29_V3_COLORS.BREAKOUT_DOWN)}breakout down{" "}
+        {sw(ENGINE29_V3_COLORS.NEGOTIATING)}negotiating {sw(ENGINE29_V3_COLORS.FADING)}fading {sw(ENGINE29_V3_COLORS.FAILED_BREAKOUT)}failed breakout
+        {v3 && v3.available === false ? <span style={{ color: "#fbbf24" }}> · v3 not live yet</span> : v3?.stale ? <span style={{ color: "#fbbf24" }}> · v3 stale</span> : null}
+      </div>
+      <div style={{ color: "#94a3b8" }}>
+        old card (thin strip above): {sw(ENGINE29_CHART_COLORS.UP)}up {sw(ENGINE29_CHART_COLORS.DOWN)}down {sw(ENGINE29_CHART_COLORS.NONE)}no move
       </div>
       <div>
         <b style={{ color: ENGINE29_CHART_COLORS.BUYERS_TRAPPED }}>BT</b> buyers trapped ({counts.BT}) ·{" "}

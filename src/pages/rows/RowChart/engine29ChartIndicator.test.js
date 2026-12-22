@@ -1,6 +1,7 @@
 import {
   isEngine29ChartPreviewEnabled, candleStepSec, engine29MoveStateAt, buildEngine29MoveBand,
   placeEngine29Events, engine29TrapStyle, engine29SqueezeStyle, ENGINE29_CHART_COLORS,
+  engine29V3StateAt, buildEngine29V3Band, ENGINE29_V3_COLORS,
 } from "./engine29ChartIndicator";
 
 // Synthetic only (made-up prices), real route SHAPE.
@@ -103,4 +104,30 @@ test("styles: BT / ST, muted against the move, ring in zone; squeeze shapes", ()
     .toEqual({ label: "SQx", color: ENGINE29_CHART_COLORS.SQUEEZE_FAILED, above: true, pointsUp: false });
   expect(engine29SqueezeStyle({ state: "AT_RISK", direction: "DOWN" }).label).toBe("SQ!");
   expect(engine29SqueezeStyle({ state: "WATCH", direction: "UP" }).label).toBe("SQ?");
+});
+
+describe("Active Move v3 strip (owner Dec 22 2026)", () => {
+  const v3 = {
+    available: true, sessionStart: "2026-12-21T23:00:00Z", savedAt: "2026-12-22T15:31:00Z",
+    current: { state: "TRENDING_UP" },
+    transitions: [
+      { at: "2026-12-22T14:10:00Z", from: "NEGOTIATING", to: "BREAKOUT_UP" },
+      { at: "2026-12-22T15:10:00Z", from: "FADING", to: "BREAKOUT_DOWN" },
+    ],
+  };
+  const sec = (iso) => Date.parse(iso) / 1000;
+  it("state before the first change is that change's from-state; after, the latest to-state", () => {
+    expect(engine29V3StateAt(v3, sec("2026-12-22T14:00:00Z"))).toBe("NEGOTIATING");
+    expect(engine29V3StateAt(v3, sec("2026-12-22T14:10:00Z"))).toBe("BREAKOUT_UP");
+    expect(engine29V3StateAt(v3, sec("2026-12-22T15:20:00Z"))).toBe("BREAKOUT_DOWN");
+    expect(engine29V3StateAt(v3, sec("2026-12-21T22:00:00Z"))).toBe(null); // before the session
+    expect(engine29V3StateAt(v3, sec("2026-12-22T15:40:00Z"))).toBe(null); // after the last save
+  });
+  it("colors finished 10m candles only", () => {
+    const bars = [0, 1, 2].map((i) => ({ time: sec("2026-12-22T15:00:00Z") + i * 600, open: 1, high: 1, low: 1, close: 1 }));
+    const band = buildEngine29V3Band(bars, v3, sec("2026-12-22T15:25:00Z"));
+    expect(band.map((b) => b.state)).toEqual(["BREAKOUT_DOWN", "BREAKOUT_DOWN"]);
+    expect(band[0].color).toBe(ENGINE29_V3_COLORS.BREAKOUT_DOWN);
+    expect(buildEngine29V3Band(bars, { available: false })).toEqual([]);
+  });
 });

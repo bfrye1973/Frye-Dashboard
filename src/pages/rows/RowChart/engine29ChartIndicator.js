@@ -195,3 +195,54 @@ export function engine29SqueezeStyle(e) {
       : down ? ENGINE29_CHART_COLORS.SQUEEZE_DOWN : ENGINE29_CHART_COLORS.SQUEEZE_UP;
   return { label: ENGINE29_SQUEEZE_LABELS[e?.state] || "", color, above: down, pointsUp: !down };
 }
+
+// ---- Active Move v3 strip (SHADOW, owner Dec 22 2026) ----
+// Colors follow the owner's meaning: green going up, red going down,
+// yellow negotiating / sit on your hands, gray only no data or closed.
+export const ENGINE29_V3_COLORS = Object.freeze({
+  BREAKOUT_UP: "#86efac",
+  TRENDING_UP: "#16a34a",
+  BREAKOUT_DOWN: "#fca5a5",
+  TRENDING_DOWN: "#dc2626",
+  NEGOTIATING: "#facc15",
+  FADING: "#fde68a",
+  FAILED_BREAKOUT: "#d97706",
+  NO_BOX_YET: "#6b7280",
+  NO_DATA: "#6b7280",
+  CLOSED: "#6b7280",
+});
+
+/** v3 state at a time (seconds) from the session's state changes, or null. */
+export function engine29V3StateAt(v3, tSec) {
+  if (!v3 || v3.available !== true) return null;
+  const start = toSec(v3.sessionStart);
+  if (Number.isFinite(start) && tSec < start) return null;
+  const saved = toSec(v3.savedAt);
+  if (Number.isFinite(saved) && tSec > saved) return null;
+  const tr = Array.isArray(v3.transitions) ? v3.transitions : [];
+  let state = null;
+  for (const t of tr) {
+    const at = toSec(t.at);
+    if (!Number.isFinite(at)) continue;
+    if (at <= tSec) state = t.to;
+    else { if (state === null) state = t.from || null; break; }
+  }
+  if (state === null && !tr.length) state = v3.current?.state || null;
+  return state;
+}
+
+/** v3 color per finished candle: [{ time, state, color }]. Forming candle never colored. */
+export function buildEngine29V3Band(bars, v3, nowSec = Math.floor(Date.now() / 1000)) {
+  const candles = normalizeBars(bars);
+  if (!candles.length || !v3 || v3.available !== true) return [];
+  const step = candleStepSec(candles);
+  const out = [];
+  for (const c of candles) {
+    const close = c.time + step;
+    if (close > nowSec) continue;
+    const state = engine29V3StateAt(v3, close);
+    if (!state || !ENGINE29_V3_COLORS[state]) continue;
+    out.push({ time: c.time, state, color: ENGINE29_V3_COLORS[state] });
+  }
+  return out;
+}
