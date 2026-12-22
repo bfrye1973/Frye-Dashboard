@@ -1,4 +1,5 @@
 import {
+  activeMoveCard,
   selectEngine29PreviewView, fmtPrice, fmtPts, fmtTime, fmtHeaderTime, contractMonth, levelName, DATA_STALE_AFTER_MS, trapWarningLines, oneHourCard,
 } from "./engine29PreviewViewModel";
 
@@ -124,6 +125,9 @@ const build = (cards, extra = {}) => ({
   ...extra,
 });
 
+// The old (v2) ES Active Move card, now only on /engine29-preview (owner Dec 22 2026).
+const oldAM = (d) => activeMoveCard(d?.marketCharacter?.vnext?.cards?.activeMove, NOW);
+
 const full = build({ activeMove, oneHour, liveTenMinute, squeeze: squeezeAtRisk, levelsTraps });
 const byKey = (v) => Object.fromEntries(v.cards.map((c) => [c.key, c]));
 
@@ -148,7 +152,7 @@ test("no data yet before the first build with the new cards", () => {
 });
 
 test("ES Active Move: owner example wording", () => {
-  const c = byKey(selectEngine29PreviewView(full, { now: NOW })).activeMove;
+  const c = oldAM(full);
   expect(c.headline).toBe("DOWN MOVE — 42 pts");
   expect(c.sentence).toBe("Started 7,180 at 9:30 AM · best 7,138 · 12 pts back from best");
   expect(c.tone).toBe("bad");
@@ -157,14 +161,14 @@ test("ES Active Move: owner example wording", () => {
 test("ES Active Move: NONE, last ended move, contract roll and stale label", () => {
   const none = { ...activeMove, state: "NONE", move: null, stale: true, freshness: { lastFinished30mBarTime: "2026-12-11T21:30:00.000Z" },
     lastEnded: { direction: "UP", points: { startToBest: 25.5 }, endedBarTime: "2026-12-14T15:30:00.000Z", endReason: "GIVE_BACK" } };
-  const c = byKey(selectEngine29PreviewView(build({ activeMove: none }), { now: NOW })).activeMove;
+  const c = oldAM(build({ activeMove: none }));
   expect(c.headline).toBe("NO ACTIVE MOVE");
   expect(c.sentence).toBe("Last move: UP 25.5 pts, ended 8:30 AM (gave back too much).");
   expect(c.stale).toBe(true);
   expect(c.staleText).toBe("Data stale — no new finished 30-minute candle since Fri 2:30 PM");
 
   const roll = { ...none, stale: false, waitingAfterContractRoll: { toContract: "ESH7" } };
-  expect(byKey(selectEngine29PreviewView(build({ activeMove: roll }), { now: NOW })).activeMove.sentence)
+  expect(oldAM(build({ activeMove: roll })).sentence)
     .toBe("Waiting for a new move on the March contract.");
 });
 
@@ -174,7 +178,7 @@ test("ES Active Move: phase (backend #913) — yellow when stalled in range / in
     move: { ...activeMove.move, direction: "UP", startPrice: 6935, bestPrice: 7017.75, latestClose: 7000, points: { startToBest: 82.75, startToLatest: 65, giveBackFromBest: 17.75 } },
     headline: { direction: "UP", pointsNow: 65, best: 82.75, bestPrice: 7017.75 },
   };
-  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...up, ...fields } }), { now: NOW })).activeMove;
+  const at = (fields) => oldAM(build({ activeMove: { ...up, ...fields } }));
 
   const stalled = at({ phase: "STALLED_IN_RANGE", phaseDetail: { range: { low: 6990, high: 7015 } } });
   expect(stalled.headline).toBe("UP — stalled in range 6,990–7,015 · +65 now (best +82.75)");
@@ -199,7 +203,7 @@ test("ES Active Move: phase (backend #913) — yellow when stalled in range / in
 test("ES Active Move: NEGOTIATING (backend #931) — yellow box with since and the round number; gray only when closed / no data", () => {
   const none = { ...activeMove, state: "NONE", move: null,
     lastEnded: { direction: "DOWN", points: { startToBest: 42 }, endedBarTime: "2026-12-14T16:30:00.000Z", endReason: "GIVE_BACK" } };
-  const at = (fields) => byKey(selectEngine29PreviewView(build({ activeMove: { ...none, ...fields } }), { now: NOW })).activeMove;
+  const at = (fields) => oldAM(build({ activeMove: { ...none, ...fields } }));
 
   const neg = at({ phase: "NEGOTIATING", negotiation: { high: 7015, low: 6981, since: "2026-12-14T16:30:00.000Z", source: "SINCE_LAST_MOVE_ENDED", roundNumber: 7000, roundNumberDetail: { level: 7000, inBox: true, distFromClose: 4 } } });
   expect(neg.headline).toBe("NEGOTIATING — 6,981–7,015 since 9:30 AM · price at 7,000 round number");
@@ -455,4 +459,15 @@ test("1H Bigger Picture: headline uses the #888 control verdict and summary when
   expect(withControl.sentence).toBe("Mixed: bounce in a downtrend");
   const old = oneHourCard(base, Date.now());
   expect(old.headline).toBe("BUYERS IN CONTROL");
+});
+
+test("main ES Active Move card is v3 since Dec 22 2026 (owner)", () => {
+  const v3 = { schema: "engine29.vnext.activeMoveV3.v1", available: true, state: "BREAKOUT_DOWN", colour: "red",
+    box: { low: 7355.5, high: 7371.75 }, transitions: [] };
+  const d = build({ activeMove });
+  d.marketCharacter.vnext.cards.activeMoveV3 = v3;
+  const c = selectEngine29PreviewView(d, { now: NOW }).cards[0];
+  expect(c.key).toBe("activeMove");
+  expect(c.title).toBe("ES Active Move");
+  expect(c.headline).toMatch(/BREAKOUT DOWN/);
 });
