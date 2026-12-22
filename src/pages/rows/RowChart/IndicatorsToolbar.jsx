@@ -267,6 +267,7 @@ export default function IndicatorsToolbar({
   waveNodeStyles = {},
   waveNodeStatuses = {},
   waveNodeCounts = {},
+  waveNodeReaderLines = {},
   waveNodeHistoryCursor = 0,
   waveNodeHistoricalRevisionCount = 0,
   onWaveNodeDegreeToggle,
@@ -409,6 +410,15 @@ export default function IndicatorsToolbar({
                       </>}
                   </div>;
                 })}
+              {Object.keys(waveNodeReaderLines||{}).length?(
+                <div data-testid="engine22-node-reader" style={{marginTop:7,fontSize:11,color:"#94a3b8"}}>
+                  <strong style={{color:"#e5e7eb"}}>Node Reader (current strategy cards):</strong>
+                  {Object.entries(waveNodeReaderLines).map(([degree,line])=>(
+                    <div key={degree} style={{marginTop:2,color:/ — /.test(line)&&/off by/.test(line)?"#fbbf24":"#94a3b8"}}>{line}</div>
+                  ))}
+                  <div style={{marginTop:2,fontSize:10}}>Flag only: dots stay at the owner's price.</div>
+                </div>
+              ):null}
               {waveNodeHistoryCursor>0?(
                 <div style={{marginTop:4,color:"#94a3b8",fontSize:10}}>
                   Engine 22 history revision {waveNodeHistoryCursor}

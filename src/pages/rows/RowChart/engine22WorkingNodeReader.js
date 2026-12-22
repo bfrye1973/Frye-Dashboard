@@ -57,6 +57,8 @@ export function validatedEngine22WorkingNodeAnchors(packet,degree){
       source:"ENGINE22_STRATEGY_SNAPSHOT",
       ownerMarketAtUtc:n.marketAtUtc,
       reviewOnly:true,executionEligible:false,
+      // Owner 12/22: nodes from the current strategy card carry the owner's price and the Node Reader status.
+      ...(n.currentCard===true?{currentCard:true,ownerPrice:n.ownerPrice,running:n.running===true,reader:n.reader??null}:{}),
     });
   }
   return out;

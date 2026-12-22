@@ -83,6 +83,7 @@ import Engine1ZonesOverlay from "./overlays/Engine1ZonesOverlay";
 import {createDefaultWaveNodeStyles,WAVE_NODE_DEGREES} from "./waveNodePresentation";
 import {DEFAULT_VISIBLE_WAVE_DEGREES,toggleVisibleWaveDegree} from "./waveNodeVisibility";
 import { waveNodeFeedChanged,validatedEngine22WorkingNodeAnchors,currentEngine22DegreeAnchors } from "./engine22WorkingNodeReader";
+import { currentCardWorkingNodes,withCurrentCardFibs,currentCardReaderLines,validCurrentCardChart } from "./engine22CurrentCardChart";
 import { createEngine22RevisionHistoryReader, fetchOwnerWaveHistoryPage, engine22HistoryAvailableFromSnapshot } from "./engine22RevisionHistoryReader";
 import { expectedLiveContract, adjustHistoryPageForRoll } from "./esRollCalendar";
 
@@ -1035,6 +1036,11 @@ export default function RowChart({
   const [engine22AuthorizedWorkingStructure, setEngine22AuthorizedWorkingStructure] = useState(null);
   const [engine22CurrentWavelength, setEngine22CurrentWavelength] = useState(null);
   const [engine22WorkingNodeSnapshot, setEngine22WorkingNodeSnapshot] = useState(null);
+  // Owner 12/22 08:18-08:24 AZ: the chart draws ONLY the current strategy cards (Micro / Submicro: nodes + fib lines).
+  const [engine22CurrentCardChart, setEngine22CurrentCardChart] = useState(null);
+  const engine22ChartNodes = useMemo(
+    () => currentCardWorkingNodes(engine22WorkingNodeSnapshot, engine22CurrentCardChart),
+    [engine22WorkingNodeSnapshot, engine22CurrentCardChart]);
   const [engine22HistoryReady, setEngine22HistoryReady] = useState(false);
   const [engine22HistoryRevisions, setEngine22HistoryRevisions] = useState({cursor:0,records:[]});
 
@@ -1942,6 +1948,9 @@ export default function RowChart({
           !nodes?.available || nodes?.schema!=="engine22.workingWaveNodes.v1" ||
           nodes?.authority!=="ENGINE22" ? null :
           waveNodeFeedChanged(prev,nodes)?nodes:prev);
+        const cardChart=engine22WaveStrategy?.currentCardChart;
+        setEngine22CurrentCardChart(prev=>!validCurrentCardChart(cardChart)?null:
+          prev?.fingerprint===cardChart.fingerprint?prev:cardChart);
         setEngine22HistoryReady(engine22HistoryAvailableFromSnapshot(snap));
 
       } catch (err) {
@@ -1956,6 +1965,7 @@ export default function RowChart({
         setEngine22AuthorizedWorkingStructure(null);
         setEngine22CurrentWavelength(null);
         setEngine22WorkingNodeSnapshot(null);
+        setEngine22CurrentCardChart(null);
         setEngine22HistoryReady(false);
 
       }
@@ -2121,11 +2131,12 @@ export default function RowChart({
         priceSeries: seriesRef.current,
         chartContainer: containerRef.current,
       }));
-      const packet = normalizeEngine22FibPacket({
+      // Micro / Submicro fib lines = exactly the current card's levels (owner 12/22); no November / older source.
+      const packet = withCurrentCardFibs(normalizeEngine22FibPacket({
         authorizedWorkingStructure: engine22AuthorizedWorkingStructure,
         currentWavelength: engine22CurrentWavelength,
         workingWaveNodes: engine22WorkingNodeSnapshot,
-      }, {submicro:state.fibSubmicroScenario,subminute:state.fibSubminuteScenario});
+      }, {submicro:state.fibSubmicroScenario,subminute:state.fibSubminuteScenario}), engine22CurrentCardChart);
       reg(attachOverlay(Engine22FibLayersOverlay, {
         chart: chartRef.current,
         priceSeries: seriesRef.current,
@@ -2211,6 +2222,7 @@ export default function RowChart({
     engine22AuthorizedWorkingStructure,
     engine22CurrentWavelength,
     engine22WorkingNodeSnapshot,
+    engine22CurrentCardChart,
     state.fibMinuteStyle,
     state.fibMicroStyle,
     state.fibSubmicroStyle,
@@ -2924,9 +2936,11 @@ export default function RowChart({
     waveNodeStatuses,
     waveNodeCounts:Object.fromEntries(WAVE_NODE_DEGREES.map(([d])=>{
       const published=validatedEngine22WorkingNodeAnchors(
-        engine22WorkingNodeSnapshot,d.toLowerCase());
-      return [d,published===null?null:currentEngine22DegreeAnchors(engine22WorkingNodeSnapshot,d.toLowerCase()).length];
+        engine22ChartNodes,d.toLowerCase());
+      return [d,published===null?null:currentEngine22DegreeAnchors(engine22ChartNodes,d.toLowerCase()).length];
     })),
+    // Node Reader line per switched degree (backend 10m check; nodes it could not check re-checked on loaded 10m candles).
+    waveNodeReaderLines:currentCardReaderLines(engine22CurrentCardChart,{bars10m:state.timeframe==="10m"?bars:null}),
     waveNodeHistoryCursor:engine22HistoryRevisions.cursor,
     waveNodeHistoricalRevisionCount:engine22HistoryRevisions.records.length,
     onWaveNodeDegreeToggle:handleWaveNodeDegreeToggle,
@@ -3165,7 +3179,7 @@ export default function RowChart({
                 Boolean(recentFallbackContractRef.current) &&
                 !liveContractHoldRef.current)
             )}
-            engine22Nodes={engine22WorkingNodeSnapshot}
+            engine22Nodes={engine22ChartNodes}
           />
 
           {waveNodeDegrees.map(degree=>(
@@ -3184,7 +3198,7 @@ export default function RowChart({
                 :null}
               stage={degree}
               visibleWaveDegrees={waveNodeDegrees}
-              workingNodes={engine22WorkingNodeSnapshot}
+              workingNodes={engine22ChartNodes}
               nodeStyles={waveNodeStyles}
               onNodeStatusChange={handleWaveNodeStatus}
             />
