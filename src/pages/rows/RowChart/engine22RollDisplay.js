@@ -18,7 +18,8 @@ function mapCard(node, k, scalars, path) {
   const out = {};
   for (const [key, v] of Object.entries(node)) {
     const p = path ? `${path}.${key}` : key;
-    if (key === "contractRoll" || key === "contractGuard") { out[key] = v; continue; }
+    // "lanes" (two-lane cards, owner 12/22) already carries chart prices (displayPrice / display text): never shift it twice.
+    if (key === "contractRoll" || key === "contractGuard" || key === "lanes") { out[key] = v; continue; }
     if (typeof v === "number" && Object.prototype.hasOwnProperty.call(scalars, p)) { out[key] = scalars[p]; continue; }
     out[key] = mapCard(v, k, scalars, p);
   }
