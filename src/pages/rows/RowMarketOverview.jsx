@@ -15,6 +15,7 @@ import {
   MarketMeterIntradayLegend,
   MarketMeterDailyLegend,
 } from "../../components/MarketMeterLegend";
+import IndexAlignmentStrip, { useIndexAlignment } from "../../components/meter/IndexAlignmentStrip";
 import { useReplay } from "../../replay/ReplayContext";
 
 // ----------------- API endpoints -----------------
@@ -241,6 +242,7 @@ function useSandboxDeltas() {
 export default function RowMarketOverview({ prioritySummary = false, topMetersOnly = false }) {
   const replay = useReplay();
   const { data: polled } = useDashboardPoll("dynamic");
+  const indexAlignment = useIndexAlignment(topMetersOnly && !replay?.enabled);
 
   const [legendOpen, setLegendOpen] = React.useState(null);
 
@@ -502,8 +504,12 @@ export default function RowMarketOverview({ prioritySummary = false, topMetersOn
             background:
               "linear-gradient(180deg, rgba(18,23,30,.96), rgba(7,10,14,.98))",
             padding: 12,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 20,
           }}
         >
+          <div>
           <div
             style={{
               color: "#f8fafc",
@@ -531,6 +537,8 @@ export default function RowMarketOverview({ prioritySummary = false, topMetersOn
             <Stoplight label="EOD" value={num(esEod.score)} tone={esEod.tone || "info"} size={64} minWidth={88} />
             <Stoplight label="MASTER" value={num(esMaster.score)} tone={esMaster.tone || "info"} size={64} minWidth={96} />
           </div>
+          </div>
+          <IndexAlignmentStrip data={indexAlignment} />
         </div>
 
         <div
