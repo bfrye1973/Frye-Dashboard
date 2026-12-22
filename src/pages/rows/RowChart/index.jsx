@@ -1136,6 +1136,8 @@ export default function RowChart({
     traderViewPanel: true,
 
     showPremarketFibs: false,
+    // ABC Detector on/off (owner 12/22 09:29 AZ), remembered in localStorage; default on.
+    showAbcDetector: (()=>{try{return window.localStorage?.getItem("showAbcDetectorV1")!=="off";}catch{return true;}})(),
     // Engine 1 Zone Finder (shadow) toggles: all default OFF, remembered in localStorage.
     e1ZonesCurrent: (()=>{try{return window.localStorage?.getItem("e1ZonesCurrentV1")==="on";}catch{return false;}})(),
     e1ZonesReplay: (()=>{try{return window.localStorage?.getItem("e1ZonesReplayV1")==="on";}catch{return false;}})(),
@@ -2930,6 +2932,7 @@ export default function RowChart({
     e1AirPockets: state.e1AirPockets,
 
     showPremarketFibs: state.showPremarketFibs,
+    showAbcDetector: state.showAbcDetector,
 
     waveNodeDegrees,
     waveNodeStyles,
@@ -3304,7 +3307,7 @@ export default function RowChart({
           />
 
           <OurAbcOverlay
-            visible={normalizeSymbol(state.symbol) === "ES"}
+            visible={state.showAbcDetector !== false && normalizeSymbol(state.symbol) === "ES"}
             chart={chartRef.current}
             chartReady={chartReady}
             bars={bars}

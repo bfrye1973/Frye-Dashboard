@@ -262,6 +262,7 @@ export default function IndicatorsToolbar({
   e1AirPockets = false,
   
   showPremarketFibs = false,
+  showAbcDetector = true,
 
   waveNodeDegrees = [],
   waveNodeStyles = {},
@@ -845,6 +846,17 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ showPremarketFibs: e.target.checked })}
                   />{" "}
                   Premarket Fibs (raw E16)
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showAbcDetector !== false}
+                    onChange={(e) => {
+                      try { window.localStorage?.setItem("showAbcDetectorV1", e.target.checked ? "on" : "off"); } catch {}
+                      onChange?.({ showAbcDetector: e.target.checked });
+                    }}
+                  />{" "}
+                  ABC Detector (labels on chart)
                 </label>
               </div>
 
