@@ -218,6 +218,19 @@ export default function OrderTicketPage() {
     setMsg(out?.ok ? { ok: true, text: `Cancelled: ${g.text}` } : { ok: false, text: `Cancel failed: ${out?.error || "see results"}` });
     refresh();
   }
+  // Close ONE contract by its own bracket (owner Dec 22 2026): the other contracts keep their stops and targets.
+  async function closeOne(g, n) {
+    if (!window.confirm(`Close contract ${n} only, at MARKET, in ${account}?\n\n${g.text}\n\nThe other contracts keep their own stops and targets.`)) return;
+    setBusy(true); setMsg(null);
+    const out = await call("/close-one", { method: "POST", body: JSON.stringify({ account, orderId: g.id }) });
+    setBusy(false);
+    if (out?.ok) setMsg({ ok: true, text: out.alreadyClosed ? `Contract ${n} had already closed by its own stop/target. ${out.left} left.` : `Closed contract ${n}. ${out.left} left, each with its own stop and target.` });
+    else {
+      const e = String(out?.error || "unknown");
+      setMsg({ ok: false, text: e.includes("NOTHING_CHANGED") || e.includes("NOTHING_SENT") && !e.includes("CHECK") || e === "ORDER_ID_REQUIRED" || e === "NO_OPEN_POSITION" ? `Not done: ${e}` : e === "CLOSE_REFUSED_STOP_PUT_BACK" ? "Close refused by Ironbeam. That contract's stop was put back (its target was removed)." : `${e} — CHECK YOUR POSITION AND STOPS NOW (use Protect position if a contract has no stop).` });
+    }
+    refresh();
+  }
   async function cancelAll() {
     if (!window.confirm(`Cancel ALL working MES orders in ${account}? (A filled position stays open.)`)) return;
     setBusy(true); setMsg(null);
@@ -358,10 +371,14 @@ export default function OrderTicketPage() {
                 </div>
               ))}
               <div style={{ marginBottom: 6 }}>Working orders: <b style={{ color: groups.length > 1 ? "#fbbf24" : undefined }}>{groups.length ? `${groups.length} order${groups.length > 1 ? "s" : ""}` : "none"}</b></div>
-              {groups.map((g) => (
+              {groups.map((g, gi) => {
+                const oneBracket = !g.entry && exp.p && g.stops.length === 1 && Math.abs(Number(g.stops[0].quantity) || 0) === 1;
+                const n = groups.slice(0, gi + 1).filter((x) => !x.entry && x.stops.length === 1 && Math.abs(Number(x.stops[0].quantity) || 0) === 1).length;
+                return (
                 <div key={g.id} style={{ background: "#111a2e", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ flex: 1 }}>{g.text}</div>
+                    <div style={{ flex: 1 }}>{oneBracket ? <b>Contract {n}: </b> : null}{g.text}</div>
+                    {oneBracket && <button disabled={busy} onClick={() => closeOne(g, n)} style={btn("#b45309")}>Close this one</button>}
                     <button disabled={busy} onClick={() => cancelGroup(g)} style={btn("#7f1d1d")}>Cancel</button>
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
@@ -370,7 +387,8 @@ export default function OrderTicketPage() {
                     {g.targets[0] && <RowEdit label="target" order={g.targets[0]} current={g.targets[0].limitPrice} busy={busy} onMove={editOrder} />}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </>
         ) : <div style={{ color: "#8aa0c8" }}>Loading…</div>}
@@ -379,7 +397,7 @@ export default function OrderTicketPage() {
           <button disabled={busy} onClick={moveStop} style={btn("#2563eb")}>Move all stops</button>
           <button disabled={busy} onClick={cancelAll} style={btn("#7f1d1d")}>Cancel all</button>
         </div>
-        {exp.open >= 2 && (
+        {exp.open >= 2 && groups.some((g) => !g.entry && g.stops.some((x) => Math.abs(Number(x.quantity) || 0) > 1)) && (
           <div style={{ display: "flex", gap: 10, alignItems: "end", marginTop: 12 }}>
             <div style={{ width: 110 }}><span style={label}>Close how many</span><input style={input} inputMode="numeric" value={partQty} onChange={(e) => setPartQty(e.target.value)} /></div>
             <button disabled={busy} onClick={closePart} style={btn("#b45309")}>Close {partQty || "?"} (market)</button>
