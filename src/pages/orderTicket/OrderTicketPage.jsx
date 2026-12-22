@@ -409,6 +409,12 @@ function QuoteLine({ status, contract }) {
     return <div style={{ ...box, color: "#fbbf24" }}>{q.symbol || contract}: {why}</div>;
   }
   const f = (v) => (v == null ? "—" : Number(v).toFixed(2));
+  // Owner Dec 22: Ironbeam's price can freeze; the backend then sends our own ES price instead.
+  if (q.frozen) return (
+    <div style={{ ...box, color: "#fca5a5" }}>
+      <b>IRONBEAM PRICE FROZEN</b> (stuck at {f(q.ironbeamLast)}) · real price now <b>{f(q.last)}</b> from our ES feed. Your orders and stops at Ironbeam are not affected.
+    </div>
+  );
   return (
     <div style={{ ...box, color: "#86efac" }}>
       <b>{q.symbol}</b> last <b>{f(q.last)}</b> · bid {f(q.bid)} / ask {f(q.ask)}
