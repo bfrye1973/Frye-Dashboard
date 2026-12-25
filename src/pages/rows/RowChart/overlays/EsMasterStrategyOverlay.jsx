@@ -92,7 +92,7 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
     <>
       <canvas ref={canvas} data-es-master-strategy-overlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} />
       <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: "1px solid #f59e0b", borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
-        <b style={{ color: "#fbbf24" }}>ES Master strategy · {version} · research backtest, NOT VERIFIED</b>
+        <b style={{ color: "#fbbf24" }}>ES Master strategy · {version} · {data.version ? `${data.version} · ` : ""}research backtest, NOT VERIFIED</b>
         <div style={{ marginTop: 3 }}>
           <span style={{ background: RESULT_COLORS.WIN, color: "#fff", padding: "0 6px", borderRadius: 3 }}>WIN {t.win}</span>{" "}
           <span style={{ background: RESULT_COLORS.LOSS, color: "#fff", padding: "0 6px", borderRadius: 3 }}>LOSS {t.loss}</span>{" "}
