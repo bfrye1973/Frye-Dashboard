@@ -243,6 +243,7 @@ export default function IndicatorsToolbar({
   engine25VolumeTurn = false,
   volumeTurnOverlayFlag = false,
   esMasterLine = false,
+  esMasterStrategyTrades = false,
 
   engine29CrossMarketPanel = false,
   engine29ChartIndicator = false,
@@ -748,6 +749,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterLine: e.target.checked })}
                   />{" "}
                   ES Master line (red / yellow / green)
+                </label>
+                <label title="Research backtest of the ES Master line strategy (Dec 25 2026): every entry, stop and exit drawn on the chart. 30m chart shows the 30m version, other timeframes the 1h version. NOT VERIFIED; never a signal.">
+                  <input
+                    type="checkbox"
+                    checked={!!esMasterStrategyTrades}
+                    onChange={(e) => onChange?.({ esMasterStrategyTrades: e.target.checked })}
+                  />{" "}
+                  ES Master strategy trades (backtest)
                 </label>
               </div>
 
