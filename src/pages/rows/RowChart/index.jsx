@@ -64,6 +64,7 @@ import Engine26ImbalanceWatchCard from "./overlays/Engine26ImbalanceWatchCard";
 import TraderViewChartPanel from "./overlays/TraderViewChartPanel";
 import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
 import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
+import EsMasterStrategyOverlay from "./overlays/EsMasterStrategyOverlay";
 import Engine29ChartIndicatorOverlay from "./overlays/Engine29ChartIndicatorOverlay";
 import { isEngine29ChartPreviewEnabled, ENGINE29_CHART_TIMEFRAMES } from "./engine29ChartIndicator";
 import Engine25MarketHealthTimeline from "./overlays/Engine25MarketHealthTimeline";
@@ -1134,6 +1135,7 @@ export default function RowChart({
     // Engine 25 Volume Turn (shadow preview): OFF by default; drawn only when the flag is on.
     engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
+    esMasterStrategyTrades: false,
     engine29CrossMarketPanel: false,
     // Engine 29 chart indicator (owner Dec 22 2026: live, in the Indicators menu).
     // Off by default; remembers the owner's last choice; ?e29chart=1 still turns it on.
@@ -2858,6 +2860,7 @@ export default function RowChart({
       engine25Timeline: false,
       engine25VolumeTurn: false,
       esMasterLine: false,
+      esMasterStrategyTrades: false,
       engine29CrossMarketPanel: false,
       engine29ChartIndicator: false,
       traderViewPanel: true,
@@ -2916,6 +2919,7 @@ export default function RowChart({
 
     engine25CompositeOverlay: state.engine25CompositeOverlay,
     esMasterLine: state.esMasterLine,
+    esMasterStrategyTrades: state.esMasterStrategyTrades,
     engine25Timeline: state.engine25Timeline,
     engine25VolumeTurn: state.engine25VolumeTurn,
     volumeTurnOverlayFlag,
@@ -3311,6 +3315,15 @@ export default function RowChart({
             chart={chartRef.current}
             chartReady={chartReady}
             bars={bars}
+          />
+
+          <EsMasterStrategyOverlay
+            visible={!!state.esMasterStrategyTrades && normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            chartReady={chartReady}
+            bars={bars}
+            timeframe={state.timeframe}
           />
 
           <TvAbcSignalsOverlay
