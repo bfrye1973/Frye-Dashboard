@@ -32,3 +32,30 @@ export function versionFor(timeframe) {
 export function barTimes(bars = []) {
   return bars.map((b) => toSec(b.time)).filter(Number.isFinite).sort((a, b) => a - b);
 }
+
+export const RESULT_COLORS = { WIN: "#16a34a", LOSS: "#dc2626", EVEN: "#9ca3af" };
+export const RESULT_WORDS = { WIN: "WIN", LOSS: "LOSS", EVEN: "EVEN" };
+
+/** Judged before costs (so a breakeven stop reads EVEN). WIN if the trade made more than 0.5 pt in total, LOSS if it lost more than 0.5 pt, else EVEN (breakeven). */
+export function resultOf(tr) {
+  const p = Number(tr?.pts) || 0;
+  return p > 0.5 ? "WIN" : p < -0.5 ? "LOSS" : "EVEN";
+}
+
+/** Points to MES dollars ($5 per point), e.g. +236 -> "+$1,180". */
+export function dollars(pts) {
+  const d = Math.round((Number(pts) || 0) * 5);
+  return `${d < 0 ? "−" : "+"}$${Math.abs(d).toLocaleString("en-US")}`;
+}
+
+/** Points after costs: the backtest charges 1 pt per contract (round turn). */
+export const COST_PTS_PER_CONTRACT = 1;
+export function netPts(tr) {
+  return (Number(tr?.pts) || 0) - (Number(tr?.qty) || 0) * COST_PTS_PER_CONTRACT;
+}
+
+export function tally(trades = []) {
+  const out = { win: 0, loss: 0, even: 0, pts: 0 };
+  trades.forEach((tr) => { const r = resultOf(tr); if (r === "WIN") out.win += 1; else if (r === "LOSS") out.loss += 1; else out.even += 1; out.pts += netPts(tr); });
+  return out;
+}
