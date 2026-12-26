@@ -3,11 +3,12 @@ import { buildEsMasterLine, esMasterBand, ES_MASTER_COLORS } from "./esMasterLin
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
 
-test("bands match the cockpit: <50 red, 50-62 yellow, 62+ green", () => {
+test("bands (owner Dec 26 2026): <50 red, 50 to under 60 yellow, 60+ green", () => {
   expect(esMasterBand(49.9)).toBe("RED");
   expect(esMasterBand(50)).toBe("YELLOW");
-  expect(esMasterBand(61.9)).toBe("YELLOW");
-  expect(esMasterBand(62)).toBe("GREEN");
+  expect(esMasterBand(59.9)).toBe("YELLOW");
+  expect(esMasterBand(60)).toBe("GREEN");
+  expect(esMasterBand(61.9)).toBe("GREEN");
 });
 
 test("each candle is colored by the last reading at or before its close", () => {
