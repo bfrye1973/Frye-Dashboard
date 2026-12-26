@@ -1,7 +1,7 @@
 // src/pages/rows/RowChart/esMasterLine.js
 //
 // ES Master line (owner Dec 12 2026): a 20 EMA drawn over the candles, colored by the ES Master
-// reading at each candle: red under 50, yellow 50 to under 62, green 62 and up.
+// reading at each candle: red under 50, yellow 50 to under 60, green 60 and up (green was 62 until owner Dec 26 2026).
 // Display only. Readings come from /api/v1/futures/es-master-history (every 10 min since Nov 23 2026).
 
 import { computeEMA } from "../../../indicators/ema/compute";
@@ -12,7 +12,7 @@ export const ES_MASTER_COLORS = { RED: "#ef4444", YELLOW: "#facc15", GREEN: "#22
 export function esMasterBand(score) {
   if (!Number.isFinite(score)) return null;
   if (score < 50) return "RED";
-  if (score < 62) return "YELLOW";
+  if (score < 60) return "YELLOW"; // owner Dec 26 2026: green from 60 (was 62)
   return "GREEN";
 }
 
