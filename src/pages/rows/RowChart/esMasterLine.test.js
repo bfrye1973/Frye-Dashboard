@@ -1,4 +1,4 @@
-import { buildEsMasterLine, esMasterBand, ES_MASTER_COLORS } from "./esMasterLine";
+import { buildEsMasterLine, esMasterBand, esMasterBandsBuffered, ES_MASTER_COLORS } from "./esMasterLine";
 
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
@@ -31,4 +31,16 @@ test("works with millisecond times and returns nothing without readings", () => 
   const ms = bars.map((b) => ({ ...b, time: b.time * 1000 }));
   expect(buildEsMasterLine(ms, [{ time: T0, master: 60 }]).length).toBeGreaterThan(0);
   expect(buildEsMasterLine(bars, [])).toEqual([]);
+});
+
+test("2-point buffer (owner Dec 27 2026): green at 60 holds to 58; red under 48 holds to 52", () => {
+  expect(esMasterBandsBuffered([55, 60, 58, 57.9])).toEqual(["YELLOW", "GREEN", "GREEN", "YELLOW"]);
+  expect(esMasterBandsBuffered([55, 49, 48, 47.9])).toEqual(["YELLOW", "YELLOW", "YELLOW", "RED"]);
+  expect(esMasterBandsBuffered([47, 51.9, 52])).toEqual(["RED", "RED", "YELLOW"]);
+  expect(esMasterBandsBuffered([61, 47])).toEqual(["GREEN", "RED"]); // a big drop goes straight to red
+  expect(esMasterBandsBuffered([47, 61])).toEqual(["RED", "GREEN"]);
+});
+
+test("Nov 26 2026 01:00-01:40 AZ readings stay yellow with the buffer", () => {
+  expect(esMasterBandsBuffered([54.68, 51.72, 50.99, 48.39, 49.77, 53.7])).toEqual(Array(6).fill("YELLOW"));
 });
