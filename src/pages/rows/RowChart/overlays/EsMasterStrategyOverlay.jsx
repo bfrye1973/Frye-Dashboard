@@ -67,7 +67,7 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
         tr.exits.forEach(([, p, t]) => { const xx = x(t - 60), yy = y(p); if (xx == null || yy == null) return; g.fillStyle = col; g.strokeStyle = "#fff"; g.lineWidth = 1; g.beginPath(); g.arc(xx, yy, 4, 0, Math.PI * 2); g.fill(); g.stroke(); });
         // one big label
         const txt = `${RESULT_WORDS[res]} ${dollars(netPts(tr))}`;
-        const sub = `${long ? "LONG" : "SHORT"} ${tr.entry.toFixed(2)} ×${tr.qty}`;
+        const sub = `${long ? "LONG" : "SHORT"}${tr.kind === "re" ? " re-entry" : ""} ${tr.entry.toFixed(2)} ×${tr.qty}`;
         g.font = "bold 13px sans-serif"; const w1 = g.measureText(txt).width;
         g.font = "11px sans-serif"; const w2 = g.measureText(sub).width;
         const bw = Math.max(w1, w2) + 12, bx = x0 - 6;
@@ -92,7 +92,7 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
     <>
       <canvas ref={canvas} data-es-master-strategy-overlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} />
       <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: "1px solid #f59e0b", borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
-        <b style={{ color: "#fbbf24" }}>ES Master trades · Dec 27 rules · research replay, NOT VERIFIED</b>
+        <b style={{ color: "#fbbf24" }}>ES Master trades · Dec 27 rules + re-entry · research replay, NOT VERIFIED</b>
         <div style={{ marginTop: 3 }}>
           <span style={{ background: RESULT_COLORS.WIN, color: "#fff", padding: "0 6px", borderRadius: 3 }}>WIN {t.win}</span>{" "}
           <span style={{ background: RESULT_COLORS.LOSS, color: "#fff", padding: "0 6px", borderRadius: 3 }}>LOSS {t.loss}</span>{" "}
