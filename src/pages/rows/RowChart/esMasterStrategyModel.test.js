@@ -16,7 +16,7 @@ test("only trades overlapping the window are drawn", () => {
 });
 
 test("timeframe picks the version; the data file has both and is labelled not verified", () => {
-  expect(versionFor("30m")).toBe("30m");
+  expect(versionFor("30m")).toBe("dec27");
   expect(versionFor("1h")).toBe("dec27");
   expect(versionFor("10m")).toBe("dec27");
   expect(data.label).toMatch(/NOT VERIFIED/);

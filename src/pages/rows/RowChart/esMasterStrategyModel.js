@@ -24,9 +24,9 @@ export function visibleTrades(trades = [], from, to) {
   });
 }
 
-/** 30m chart -> the 30-minute version (owner Dec 27 2026: "run now using 30 min so I can see the difference"); every other -> the 10-minute version. */
-export function versionFor(timeframe) {
-  return String(timeframe || "").toLowerCase() === "30m" ? "30m" : "dec27";
+/** The main toggle always shows the 10-minute version; the 30-minute version has its own toggle (owner Dec 27 2026). */
+export function versionFor() {
+  return "dec27";
 }
 
 export function barTimes(bars = []) {
