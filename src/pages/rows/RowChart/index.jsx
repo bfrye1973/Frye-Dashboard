@@ -25,6 +25,7 @@ import DashboardSmiPane from "./DashboardSmiPane";
 import { getOHLC, subscribeStream, getFuturesRecentOHLCWithIdentity } from "../../../lib/ohlcClient";
 import { fetchEngine11ContinuousUnadjusted2020PlusPage, engine11RowToLiveBar } from "./engine11HistoricalAdapter";
 import { createEngine115mInfiniteHistoryProof } from "./engine11InfiniteHistory5mProof";
+import { createEngine11AggregatedPageFetcher, isEngine11AggregatedFrame } from "./engine11AggregatedHistory";
 import { mustPreserveEngine11HistoricalSeries } from "./engine11BackfillGuard";
 import {
   fetchEngine11ContinuousUnadjustedPage,
@@ -131,6 +132,9 @@ const TF_SEC = {
 };
 
 const LIVE_TF = "1m";
+
+// ES timeframes that load the Engine 11 2020+ history (15m/30m are built from 5m/10m).
+const ENGINE11_HISTORY_TIMEFRAMES = ["5m", "10m", "15m", "30m", "1h", "4h", "1d"];
 
 /* -------------------- Helper: dynamic seed limit -------------------- */
 
@@ -1163,7 +1167,7 @@ export default function RowChart({
   const engine11RecentKey = `${state.symbol}:${state.timeframe}`;
   const fiveMinuteFeatureEnabled =
     normalizeSymbol(state.symbol) === "ES" &&
-    ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+    ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
     engine11RecentFallbackKey !== engine11RecentKey &&
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("engine11Candles") !== "0";
@@ -1460,8 +1464,13 @@ export default function RowChart({
       volumeSeries: volSeriesRef.current,
       // Option A (owner Dec 13 2026): the just-rolled contract's candles are drawn
       // on the new contract's prices (+gap) so they line up with zones and the feed.
-      fetchPage: async (args) => adjustHistoryPageForRoll(
-        await fetchEngine11ContinuousUnadjusted2020PlusPage(args), engine11RowToLiveBar),
+      // 15m / 30m are built from the stored 5m / 10m history (owner Dec 26 2026).
+      fetchPage: (() => {
+        const base = isEngine11AggregatedFrame(state.timeframe)
+          ? createEngine11AggregatedPageFetcher(fetchEngine11ContinuousUnadjusted2020PlusPage, state.timeframe, engine11RowToLiveBar)
+          : fetchEngine11ContinuousUnadjusted2020PlusPage;
+        return async (args) => adjustHistoryPageForRoll(await base(args), engine11RowToLiveBar);
+      })(),
       ownerKey,
       onWorkingBars: (recent) => {
         barsRef.current = recent;
@@ -1571,7 +1580,7 @@ export default function RowChart({
       // Higher-frame current OHLC already includes earlier minutes in the
       // forming bar. Preserve its source-backed opening, extremes and volume.
       // Do not overwrite a full-hour/4h volume with only 1 minute of volume.
-      const baseline = ["1h","4h","1d"].includes(state.timeframe)
+      const baseline = ["15m","30m","1h","4h","1d"].includes(state.timeframe)
         ? verifiedSourceBucketOHLC.get(bucket) : null;
       const accepted = pager.updateLive({
         time: bucket,
@@ -1666,7 +1675,7 @@ export default function RowChart({
           }
         } else {
           const recentBars = afterRoll(recent.bars);
-          if(["1h","4h","1d"].includes(state.timeframe)){
+          if(["15m","30m","1h","4h","1d"].includes(state.timeframe)){
             for(const b of recentBars)verifiedSourceBucketOHLC.set(Number(b.time),b);
           }
           if(["4h","1d"].includes(state.timeframe)){
@@ -1737,12 +1746,12 @@ export default function RowChart({
         const limit = seedLimitFor(state.timeframe);
         const boundedRecentFallback =
           normalizeSymbol(state.symbol) === "ES" &&
-          ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+          ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
           engine11RecentFallbackKey === engine11RecentKey;
         const useEngine11 =
           !boundedRecentFallback &&
           normalizeSymbol(state.symbol) === "ES" &&
-          ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+          ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
           typeof window !== "undefined" &&
           new URLSearchParams(window.location.search).get("engine11Candles") !== "0";
 
@@ -1906,7 +1915,7 @@ export default function RowChart({
         console.error("[RowChart] seed error:", e);
         barsRef.current = [];
         setBars([]);
-        if (normalizeSymbol(state.symbol) === "ES" && ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe)) {
+        if (normalizeSymbol(state.symbol) === "ES" && ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe)) {
           setHistoryStatus("HISTORY UNAVAILABLE · CHECK DATA SOURCE");
         }
       } finally {
@@ -2423,7 +2432,7 @@ export default function RowChart({
 
         const boundedFallback =
           normalizeSymbol(state.symbol) === "ES" &&
-          ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+          ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
           engine11RecentFallbackKey === engine11RecentKey;
         const recent = boundedFallback
           ? await getFuturesRecentOHLCWithIdentity(state.symbol, state.timeframe, backfillLimit)
@@ -2556,7 +2565,7 @@ export default function RowChart({
       lastAliveRef.current = Date.now();
       const boundedFallback =
         normalizeSymbol(state.symbol) === "ES" &&
-        ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+        ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
         engine11RecentFallbackKey === engine11RecentKey;
       if (boundedFallback && msg?.resolvedSymbol) {
         liveContractHoldRef.current =
@@ -2572,7 +2581,7 @@ export default function RowChart({
         if (!isCurrent) return;
         const boundedFallback =
           normalizeSymbol(state.symbol) === "ES" &&
-          ["5m", "10m", "1h", "4h", "1d"].includes(state.timeframe) &&
+          ENGINE11_HISTORY_TIMEFRAMES.includes(state.timeframe) &&
           engine11RecentFallbackKey === engine11RecentKey;
         if (boundedFallback &&
             (!recentFallbackContractRef.current ||
