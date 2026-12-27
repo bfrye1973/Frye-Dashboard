@@ -750,13 +750,13 @@ export default function IndicatorsToolbar({
                   />{" "}
                   ES Master line (red / yellow / green)
                 </label>
-                <label title="Research backtest of the ES Master line strategy (Dec 25 2026): every entry, stop and exit drawn on the chart. 30m chart shows the 30m version, other timeframes the 1h version. NOT VERIFIED; never a signal.">
+                <label title="Research replay of the Strategy 1 ES Master trades (Dec 27 2026 rules, Oct 26 - Dec 24): every trade drawn on the chart with its win or loss in MES dollars. Best on the 10m chart. NOT VERIFIED; never a signal.">
                   <input
                     type="checkbox"
                     checked={!!esMasterStrategyTrades}
                     onChange={(e) => onChange?.({ esMasterStrategyTrades: e.target.checked })}
                   />{" "}
-                  ES Master strategy trades (backtest)
+                  ES Master trades (replay, win/loss)
                 </label>
               </div>
 
