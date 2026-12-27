@@ -16,11 +16,11 @@ test("only trades overlapping the window are drawn", () => {
 });
 
 test("timeframe picks the version; the data file has both and is labelled not verified", () => {
-  expect(versionFor("30m")).toBe("30m");
-  expect(versionFor("1h")).toBe("1h");
-  expect(versionFor("10m")).toBe("1h");
+  expect(versionFor("30m")).toBe("dec27");
+  expect(versionFor("1h")).toBe("dec27");
+  expect(versionFor("10m")).toBe("dec27");
   expect(data.label).toMatch(/NOT VERIFIED/);
-  for (const v of ["1h", "30m"]) {
+  for (const v of ["dec27"]) {
     expect(data.versions[v].trades.length).toBeGreaterThan(10);
     for (const t of data.versions[v].trades) for (const x of t.exits) expect(EXIT_COLORS[x[3]]).toBeTruthy();
   }
@@ -34,5 +34,5 @@ test("win / loss / even and dollars", () => {
   expect(dollars(-111)).toBe("−$555");
   expect(netPts({ pts: 236, qty: 3 })).toBe(233);
   expect(tally([{ pts: 10, qty: 1 }, { pts: -5, qty: 1 }, { pts: 0, qty: 1 }])).toEqual({ win: 1, loss: 1, even: 1, pts: 2 });
-  for (const v of ["1h", "30m"]) expect(Math.abs(tally(data.versions[v].trades).pts - data.versions[v].stats.net)).toBeLessThan(0.5);
+  for (const v of ["dec27"]) expect(Math.abs(tally(data.versions[v].trades).pts - data.versions[v].stats.net)).toBeLessThan(0.5);
 });

@@ -1,7 +1,7 @@
 // Pure helpers for the ES Master strategy trades overlay (owner Dec 25 2026). Research only.
 
-export const EXIT_COLORS = { P1: "#22c55e", P2: "#4ade80", STOP: "#ef4444", BAND_EXIT: "#facc15", EMA20_EXIT: "#38bdf8", EMA10_EXIT: "#38bdf8", END: "#94a3b8" };
-export const EXIT_LABELS = { P1: "P1", P2: "P2", STOP: "stop", BAND_EXIT: "line color", EMA20_EXIT: "20 EMA", EMA10_EXIT: "10 EMA", END: "end" };
+export const EXIT_COLORS = { P1: "#22c55e", P2: "#4ade80", STOP: "#ef4444", TRAIL: "#a78bfa", BE: "#9ca3af", FLIP: "#f59e0b", BAND_EXIT: "#facc15", EMA20_EXIT: "#38bdf8", EMA10_EXIT: "#38bdf8", END: "#94a3b8" };
+export const EXIT_LABELS = { P1: "P1", P2: "P2", STOP: "stop", TRAIL: "profit lock", BE: "breakeven", FLIP: "colour flip", BAND_EXIT: "line color", EMA20_EXIT: "20 EMA", EMA10_EXIT: "10 EMA", END: "end" };
 
 const toSec = (t) => { const n = Number(t); return n > 1e11 ? Math.floor(n / 1000) : n; };
 
@@ -24,9 +24,9 @@ export function visibleTrades(trades = [], from, to) {
   });
 }
 
-/** Pick the version for the chart timeframe: 30m -> "30m", everything else -> "1h". */
-export function versionFor(timeframe) {
-  return String(timeframe || "").toLowerCase() === "30m" ? "30m" : "1h";
+/** One version for every timeframe: the Dec 27 2026 rules (the Dec 25 1h / 30m versions were replaced, owner Dec 27). */
+export function versionFor() {
+  return "dec27";
 }
 
 export function barTimes(bars = []) {
