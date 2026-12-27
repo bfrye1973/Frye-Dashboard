@@ -6,7 +6,7 @@
 
 import React, { useEffect, useMemo, useRef } from "react";
 import data from "../esMasterStrategyTrades.json";
-import { barPosition, barTimes, visibleTrades, versionFor, resultOf, dollars, tally, netPts, RESULT_COLORS, RESULT_WORDS } from "../esMasterStrategyModel";
+import { barPosition, barTimes, visibleTrades, versionFor, resultOf, dollars, tally, netPts, exitGroups, RESULT_COLORS, RESULT_WORDS, EXIT_COLORS, EXIT_LABELS } from "../esMasterStrategyModel";
 
 export default function EsMasterStrategyOverlay({ visible = false, chart = null, priceSeries = null, chartReady = false, bars = [], timeframe = "1h" }) {
   const canvas = useRef(null);
@@ -63,8 +63,17 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
         if (long) { g.moveTo(x0, y0 + 2); g.lineTo(x0 - 8, y0 + 16); g.lineTo(x0 + 8, y0 + 16); }
         else { g.moveTo(x0, y0 - 2); g.lineTo(x0 - 8, y0 - 16); g.lineTo(x0 + 8, y0 - 16); }
         g.closePath(); g.fill(); g.stroke();
-        // exit dots, no text
-        tr.exits.forEach(([, p, t]) => { const xx = x(t - 60), yy = y(p); if (xx == null || yy == null) return; g.fillStyle = col; g.strokeStyle = "#fff"; g.lineWidth = 1; g.beginPath(); g.arc(xx, yy, 4, 0, Math.PI * 2); g.fill(); g.stroke(); });
+        // exit dots, each with how many contracts left there, why, and the points per contract (owner Dec 27 2026)
+        exitGroups(tr).forEach((ex) => {
+          const xx = x(ex.t - 60), yy = y(ex.price); if (xx == null || yy == null) return;
+          const ec = ex.label === "STOP" ? RESULT_COLORS.LOSS : (EXIT_COLORS[ex.label] || col);
+          g.fillStyle = ec; g.strokeStyle = "#fff"; g.lineWidth = 1; g.beginPath(); g.arc(xx, yy, 5, 0, Math.PI * 2); g.fill(); g.stroke();
+          const words = `${ex.n} out · ${EXIT_LABELS[ex.label] || ex.label} · ${ex.pts >= 0 ? "+" : ""}${ex.pts.toFixed(2)}`;
+          g.font = "bold 11px sans-serif"; const tw = g.measureText(words).width;
+          const lx = xx + 8, ly = long ? yy - 8 : yy + 18;
+          g.fillStyle = "rgba(11,15,26,0.85)"; g.fillRect(lx - 3, ly - 11, tw + 6, 15);
+          g.fillStyle = ec; g.fillText(words, lx, ly);
+        });
         // one big label
         const txt = `${RESULT_WORDS[res]} ${dollars(netPts(tr))}`;
         const sub = `${long ? "LONG" : "SHORT"}${tr.kind === "re" ? " re-entry" : ""} ${tr.entry.toFixed(2)} ×${tr.qty}`;
@@ -92,7 +101,7 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
     <>
       <canvas ref={canvas} data-es-master-strategy-overlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} />
       <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: "1px solid #f59e0b", borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
-        <b style={{ color: "#fbbf24" }}>ES Master trades · Dec 27 rules + re-entry · research replay, NOT VERIFIED</b>
+        <b style={{ color: "#fbbf24" }}>ES Master trades · walk-through rules · research replay, NOT VERIFIED</b>
         <div style={{ marginTop: 3 }}>
           <span style={{ background: RESULT_COLORS.WIN, color: "#fff", padding: "0 6px", borderRadius: 3 }}>WIN {t.win}</span>{" "}
           <span style={{ background: RESULT_COLORS.LOSS, color: "#fff", padding: "0 6px", borderRadius: 3 }}>LOSS {t.loss}</span>{" "}

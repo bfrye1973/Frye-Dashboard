@@ -1,7 +1,7 @@
 // Pure helpers for the ES Master strategy trades overlay (owner Dec 25 2026). Research only.
 
-export const EXIT_COLORS = { P1: "#22c55e", P2: "#4ade80", STOP: "#ef4444", TRAIL: "#a78bfa", BE: "#9ca3af", FLIP: "#f59e0b", BAND_EXIT: "#facc15", EMA20_EXIT: "#38bdf8", EMA10_EXIT: "#38bdf8", END: "#94a3b8" };
-export const EXIT_LABELS = { P1: "P1", P2: "P2", STOP: "stop", TRAIL: "profit lock", BE: "breakeven", FLIP: "colour flip", BAND_EXIT: "line color", EMA20_EXIT: "20 EMA", EMA10_EXIT: "10 EMA", END: "end" };
+export const EXIT_COLORS = { P1: "#22c55e", P2: "#4ade80", STOP: "#ef4444", TRAIL: "#a78bfa", BE: "#9ca3af", FLIP: "#f59e0b", MIDLINE: "#22c55e", BAND_EXIT: "#facc15", EMA20_EXIT: "#38bdf8", EMA10_EXIT: "#38bdf8", END: "#94a3b8" };
+export const EXIT_LABELS = { P1: "P1", P2: "P2", STOP: "stop", TRAIL: "profit lock", BE: "breakeven", FLIP: "colour flip", MIDLINE: "runner at midline", BAND_EXIT: "line color", EMA20_EXIT: "20 EMA", EMA10_EXIT: "10 EMA", END: "end" };
 
 const toSec = (t) => { const n = Number(t); return n > 1e11 ? Math.floor(n / 1000) : n; };
 
@@ -58,4 +58,15 @@ export function tally(trades = []) {
   const out = { win: 0, loss: 0, even: 0, pts: 0 };
   trades.forEach((tr) => { const r = resultOf(tr); if (r === "WIN") out.win += 1; else if (r === "LOSS") out.loss += 1; else out.even += 1; out.pts += netPts(tr); });
   return out;
+}
+
+/** Exits grouped by time, price and reason: [{ n, price, t, label, pts }] (pts per contract, short or long). */
+export function exitGroups(tr) {
+  const m = new Map();
+  (tr?.exits || []).forEach(([, price, t, label]) => {
+    const k = `${t}|${price}|${label}`;
+    const g = m.get(k) || { n: 0, price, t, label, pts: (tr.side === "LONG" ? price - tr.entry : tr.entry - price) };
+    g.n += 1; m.set(k, g);
+  });
+  return [...m.values()].sort((a, b) => a.t - b.t);
 }
