@@ -8,9 +8,12 @@ import React, { useEffect, useMemo, useRef } from "react";
 import data from "../esMasterStrategyTrades.json";
 import { barPosition, barTimes, visibleTrades, versionFor, resultOf, dollars, tally, netPts, RESULT_COLORS, RESULT_WORDS } from "../esMasterStrategyModel";
 
-export default function EsMasterStrategyOverlay({ visible = false, chart = null, priceSeries = null, chartReady = false, bars = [], timeframe = "1h" }) {
+// variant "30m" (owner Dec 27 2026): the 30-minute version as its own toggle, drawn so both can be on at once —
+// dashed outline boxes, labels on the other side of the entry, legend above the 10-minute one.
+export default function EsMasterStrategyOverlay({ visible = false, chart = null, priceSeries = null, chartReady = false, bars = [], timeframe = "1h", variant = null }) {
   const canvas = useRef(null);
-  const version = versionFor(timeframe);
+  const version = variant || versionFor(timeframe);
+  const alt = version === "30m";
   const set = data.versions?.[version] ?? { trades: [], stats: {} };
   const times = useMemo(() => barTimes(bars), [bars]);
   const stepSec = useMemo(() => {
@@ -52,13 +55,13 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
         const col = RESULT_COLORS[res];
         // shaded box: entry price to average exit, entry time to last exit
         const top = Math.min(y0, y1), hgt = Math.max(4, Math.abs(y1 - y0));
-        g.globalAlpha = 0.22; g.fillStyle = col; g.fillRect(x0, top, x1 - x0, hgt); g.globalAlpha = 1;
-        g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x0, top, x1 - x0, hgt);
+        if (!alt) { g.globalAlpha = 0.22; g.fillStyle = col; g.fillRect(x0, top, x1 - x0, hgt); g.globalAlpha = 1; }
+        g.strokeStyle = col; g.lineWidth = 2; if (alt) g.setLineDash([6, 3]); g.strokeRect(x0, top, x1 - x0, hgt); g.setLineDash([]);
         // faint stop line for context
         const ys = y(tr.stop);
         if (ys != null) { g.strokeStyle = "#ef4444"; g.globalAlpha = 0.45; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, ys); g.lineTo(x1, ys); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
         // entry arrow
-        g.fillStyle = long ? "#60a5fa" : "#fb923c"; g.strokeStyle = "#ffffff"; g.lineWidth = 1;
+        g.fillStyle = alt ? "#c084fc" : long ? "#60a5fa" : "#fb923c"; g.strokeStyle = "#ffffff"; g.lineWidth = 1;
         g.beginPath();
         if (long) { g.moveTo(x0, y0 + 2); g.lineTo(x0 - 8, y0 + 16); g.lineTo(x0 + 8, y0 + 16); }
         else { g.moveTo(x0, y0 - 2); g.lineTo(x0 - 8, y0 - 16); g.lineTo(x0 + 8, y0 - 16); }
@@ -66,13 +69,15 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
         // exit dots, no text
         tr.exits.forEach(([, p, t]) => { const xx = x(t - 60), yy = y(p); if (xx == null || yy == null) return; g.fillStyle = col; g.strokeStyle = "#fff"; g.lineWidth = 1; g.beginPath(); g.arc(xx, yy, 4, 0, Math.PI * 2); g.fill(); g.stroke(); });
         // one big label
-        const txt = `${RESULT_WORDS[res]} ${dollars(netPts(tr))}`;
+        const txt = `${alt ? "30m " : ""}${RESULT_WORDS[res]} ${dollars(netPts(tr))}`;
         const sub = `${long ? "LONG" : "SHORT"}${tr.kind === "re" ? " re-entry" : ""} ${tr.entry.toFixed(2)} ×${tr.qty}`;
         g.font = "bold 13px sans-serif"; const w1 = g.measureText(txt).width;
         g.font = "11px sans-serif"; const w2 = g.measureText(sub).width;
         const bw = Math.max(w1, w2) + 12, bx = x0 - 6;
-        const by = long ? top + hgt + 22 : top - 22 - 30; // below a long's entry, above a short's
+        const below = alt ? !long : long; // 30m labels go on the other side so both versions can show at once
+        const by = below ? top + hgt + 22 : top - 22 - 30;
         g.fillStyle = col; g.fillRect(bx, by, bw, 32);
+        if (alt) { g.strokeStyle = "#c084fc"; g.lineWidth = 2; g.strokeRect(bx, by, bw, 32); }
         g.fillStyle = res === "EVEN" ? "#111827" : "#ffffff";
         g.font = "bold 13px sans-serif"; g.fillText(txt, bx + 6, by + 14);
         g.font = "11px sans-serif"; g.fillText(sub, bx + 6, by + 27);
@@ -91,15 +96,15 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
   return (
     <>
       <canvas ref={canvas} data-es-master-strategy-overlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} />
-      <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: "1px solid #f59e0b", borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
-        <b style={{ color: "#fbbf24" }}>ES Master trades · Dec 27 rules + re-entry · research replay, NOT VERIFIED</b>
+      <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: alt ? 100 : 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: `1px solid ${alt ? "#c084fc" : "#f59e0b"}`, borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
+        <b style={{ color: alt ? "#c084fc" : "#fbbf24" }}>ES Master trades · {version === "30m" ? "30-minute version" : "10-minute version"} · re-entry + lock · research replay, NOT VERIFIED</b>
         <div style={{ marginTop: 3 }}>
           <span style={{ background: RESULT_COLORS.WIN, color: "#fff", padding: "0 6px", borderRadius: 3 }}>WIN {t.win}</span>{" "}
           <span style={{ background: RESULT_COLORS.LOSS, color: "#fff", padding: "0 6px", borderRadius: 3 }}>LOSS {t.loss}</span>{" "}
           <span style={{ background: RESULT_COLORS.EVEN, color: "#111827", padding: "0 6px", borderRadius: 3 }}>EVEN {t.even}</span>{" "}
           · total {dollars(t.pts)} · PF {s.pf}
         </div>
-        <div style={{ color: "#9ca3af" }}>{data.window?.from} → {data.window?.to} · box = entry to exit · ▲ long ▼ short · red dashes = first stop · $ = MES 3 contracts, $5/pt, after 1 pt/contract costs</div>
+        <div style={{ color: "#9ca3af" }}>{data.window?.from} → {data.window?.to} · {alt ? "dashed box, purple ▲▼" : "box"} = entry to exit · ▲ long ▼ short · red dashes = first stop · $ = MES 3 contracts, $5/pt, after 1 pt/contract costs</div>
       </div>
     </>
   );

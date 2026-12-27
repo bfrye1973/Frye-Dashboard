@@ -244,6 +244,7 @@ export default function IndicatorsToolbar({
   volumeTurnOverlayFlag = false,
   esMasterLine = false,
   esMasterStrategyTrades = false,
+  esMasterStrategyTrades30 = false,
 
   engine29CrossMarketPanel = false,
   engine29ChartIndicator = false,
@@ -757,6 +758,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterStrategyTrades: e.target.checked })}
                   />{" "}
                   ES Master trades (replay, win/loss)
+                </label>
+                <label title="The same ES Master trades replayed on 30-minute candles (owner Dec 27 2026): colour, entries and re-entries only at 30m closes, 30m EMA10 pullbacks, stop past the last 3 30m candles (max 40). Dashed boxes and purple arrows, so it can be shown together with the 10-minute version. NOT VERIFIED; never a signal.">
+                  <input
+                    type="checkbox"
+                    checked={!!esMasterStrategyTrades30}
+                    onChange={(e) => onChange?.({ esMasterStrategyTrades30: e.target.checked })}
+                  />{" "}
+                  ES Master trades — 30-min version (replay)
                 </label>
               </div>
 

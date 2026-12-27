@@ -1140,6 +1140,7 @@ export default function RowChart({
     engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     esMasterStrategyTrades: false,
+    esMasterStrategyTrades30: false,
     engine29CrossMarketPanel: false,
     // Engine 29 chart indicator (owner Dec 22 2026: live, in the Indicators menu).
     // Off by default; remembers the owner's last choice; ?e29chart=1 still turns it on.
@@ -2870,6 +2871,7 @@ export default function RowChart({
       engine25VolumeTurn: false,
       esMasterLine: false,
       esMasterStrategyTrades: false,
+      esMasterStrategyTrades30: false,
       engine29CrossMarketPanel: false,
       engine29ChartIndicator: false,
       traderViewPanel: true,
@@ -2929,6 +2931,7 @@ export default function RowChart({
     engine25CompositeOverlay: state.engine25CompositeOverlay,
     esMasterLine: state.esMasterLine,
     esMasterStrategyTrades: state.esMasterStrategyTrades,
+    esMasterStrategyTrades30: state.esMasterStrategyTrades30,
     engine25Timeline: state.engine25Timeline,
     engine25VolumeTurn: state.engine25VolumeTurn,
     volumeTurnOverlayFlag,
@@ -3333,6 +3336,16 @@ export default function RowChart({
             chartReady={chartReady}
             bars={bars}
             timeframe={state.timeframe}
+          />
+
+          <EsMasterStrategyOverlay
+            visible={!!state.esMasterStrategyTrades30 && normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            chartReady={chartReady}
+            bars={bars}
+            timeframe={state.timeframe}
+            variant="30m"
           />
 
           <TvAbcSignalsOverlay

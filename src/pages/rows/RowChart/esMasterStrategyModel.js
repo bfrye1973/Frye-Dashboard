@@ -24,7 +24,7 @@ export function visibleTrades(trades = [], from, to) {
   });
 }
 
-/** One version for every timeframe: the Dec 27 2026 rules (the Dec 25 1h / 30m versions were replaced, owner Dec 27). */
+/** The main toggle always shows the 10-minute version; the 30-minute version has its own toggle (owner Dec 27 2026). */
 export function versionFor() {
   return "dec27";
 }
