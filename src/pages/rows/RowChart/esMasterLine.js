@@ -1,9 +1,11 @@
 // src/pages/rows/RowChart/esMasterLine.js
 //
 // ES Master line (owner Dec 12 2026): a 20 EMA drawn over the candles, colored by the ES Master
-// reading at each candle: red under 50, yellow 50 to under 60, green 60 and up (green was 62 until owner Dec 26 2026).
-// 2-point buffer (owner Dec 27 2026): yellow turns green at 60 and back to yellow only under 58;
-// yellow turns red only under 48 and back to yellow only at 52 or more. Stops the colour flickering on a line.
+// reading at each candle. Owner Dec 27 2026 18:28 (locked): yellow is 45 to 63.
+//   green: turns on ABOVE 63, back to yellow only BELOW 61;
+//   red:   turns on BELOW 45, back to yellow only at 47 OR MORE;
+//   yellow: everything in between. The 2-point buffer stops the colour flickering on a line.
+// (History: green at 62 until Dec 26; 60/58 and 48/52 from Dec 27 until 18:28.)
 // Display only. Readings come from /api/v1/futures/es-master-history (every 10 min since Nov 23 2026).
 
 import { computeEMA } from "../../../indicators/ema/compute";
@@ -11,23 +13,24 @@ import { computeEMA } from "../../../indicators/ema/compute";
 export const ES_MASTER_LINE_PERIOD = 20;
 export const ES_MASTER_COLORS = { RED: "#ef4444", YELLOW: "#facc15", GREEN: "#22c55e" };
 
+export const ES_MASTER_RED_BELOW = 45;   // red turns on below this
+export const ES_MASTER_GREEN_ABOVE = 63; // green turns on above this
+export const ES_MASTER_BUFFER = 2;       // leaving a colour needs 2 points past its line
+
+/** Plain colour of one reading, no memory: red below 45, green above 63, yellow in between. */
 export function esMasterBand(score) {
   if (!Number.isFinite(score)) return null;
-  if (score < 50) return "RED";
-  if (score < 60) return "YELLOW"; // owner Dec 26 2026: green from 60 (was 62)
-  return "GREEN";
+  if (score < ES_MASTER_RED_BELOW) return "RED";
+  if (score > ES_MASTER_GREEN_ABOVE) return "GREEN";
+  return "YELLOW";
 }
 
-export const ES_MASTER_BUFFER = 2;
-
-/** Next colour with the 2-point buffer, from the previous colour and the new reading. */
+/** Next colour with the buffer, from the previous colour and the new reading. */
 export function esMasterBandBuffered(prevBand, score, buffer = ES_MASTER_BUFFER) {
   if (!Number.isFinite(score)) return prevBand || null;
-  const red = 50 - buffer; // 48: yellow / green -> red
-  if (prevBand === "GREEN") return score >= 60 - buffer ? "GREEN" : score < red ? "RED" : "YELLOW";
-  if (prevBand === "RED") return score < 50 + buffer ? "RED" : esMasterBand(score);
-  if (prevBand === "YELLOW") return score >= 60 ? "GREEN" : score < red ? "RED" : "YELLOW";
-  return esMasterBand(score); // first reading: plain bands
+  if (prevBand === "GREEN" && score >= ES_MASTER_GREEN_ABOVE - buffer) return "GREEN"; // stays green down to 61
+  if (prevBand === "RED" && score < ES_MASTER_RED_BELOW + buffer) return "RED";         // stays red up to 47
+  return esMasterBand(score);
 }
 
 /** Colours for readings in time order, carrying the buffer from one reading to the next. */
