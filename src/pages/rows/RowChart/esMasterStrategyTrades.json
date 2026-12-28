@@ -1,1 +1,5499 @@
-{"schema":"esMasterStrategyTrades.v2","label":"RESEARCH REPLAY \u2014 NOT VERIFIED (owner walk-through rules, new line colours: red below 45, green above 63)","generatedUtc":"2026-12-28T01:55:00+00:00","window":{"from":"2026-10-26","to":"2026-12-24"},"priceBasis":"BACK_ADJUSTED (same as the ES chart)","rules":["Line colour (owner Dec 27 18:28): green above 63 (holds down to 61), red below 45 (holds up to 47), yellow in between.","1. ENTRY: the line is RED and a 30m candle closes BELOW the midline of the zone price is in -> SHORT 3 contracts","2. STOP: 11 pts above the top of that zone. Checked on every 10m candle.","3. RUNNING: once a 30m candle that closes AFTER the entry closes 0.5% or more below the 30m 10 EMA, the trade is running.","4. SELL 2: while running, the first 10m candle that touches the 30m 10 EMA (from the last closed 30m candle)","5. RUNNER: the last contract takes profit at the next zone midline beyond the price where the 2 were sold.","6. One trade at a time; after everything is out, look for the next trade. Weekend: hold.","7. FLIP (owner Dec 27 17:36): in a short, if the line turns GREEN and a 30m candle closes ABOVE the 30m 10 EMA ->","8. 10 EMA SIDE (owner Dec 27 17:36): no new short while the 30m close is above the 30m 10 EMA; no new long while below."],"versions":{"dec27":{"stats":{"n":47,"win":23,"pts":2432.2,"net":2291.2,"usd_net":11456,"pf":2.0},"trades":[{"side":"SHORT","kind":"first","t":1793010600,"entry":7735.5,"stop":7769.0,"p1":null,"p2":null,"qty":3,"pts":-100.5,"exits":[["c1",7769.0,1793024400,"STOP"],["c2",7769.0,1793024400,"STOP"],["c3",7769.0,1793024400,"STOP"]]},{"side":"LONG","kind":"first","t":1793026800,"entry":7796,"stop":7778.75,"p1":null,"p2":null,"qty":3,"pts":-51.75,"exits":[["c1",7778.75,1793030400,"STOP"],["c2",7778.75,1793030400,"STOP"],["c3",7778.75,1793030400,"STOP"]]},{"side":"SHORT","kind":"first","t":1793084400,"entry":7771.75,"stop":7825.25,"p1":null,"p2":null,"qty":3,"pts":-147.0,"exits":[["c1",7820.75,1793115000,"FLIP"],["c2",7820.75,1793115000,"FLIP"],["c3",7820.75,1793115000,"FLIP"]]},{"side":"LONG","kind":"first","t":1793115000,"entry":7820.75,"stop":7778.75,"p1":null,"p2":null,"qty":3,"pts":11.25,"exits":[["c1",7824.5,1793221200,"FLIP"],["c2",7824.5,1793221200,"FLIP"],["c3",7824.5,1793221200,"FLIP"]]},{"side":"SHORT","kind":"first","t":1793221200,"entry":7824.5,"stop":7907.75,"p1":null,"p2":null,"qty":3,"pts":378.25,"exits":[["c1",7670.0,1793390400,"EMA10_EXIT"],["c2",7670.0,1793390400,"EMA10_EXIT"],["c3",7755.25,1793633400,"FLIP"]]},{"side":"LONG","kind":"first","t":1793633400,"entry":7755.25,"stop":7719.25,"p1":null,"p2":null,"qty":3,"pts":-108.0,"exits":[["c1",7719.25,1793637000,"STOP"],["c2",7719.25,1793637000,"STOP"],["c3",7719.25,1793637000,"STOP"]]},{"side":"SHORT","kind":"first","t":1793637000,"entry":7718.75,"stop":7769.0,"p1":null,"p2":null,"qty":3,"pts":320.25,"exits":[["c1",7628.0,1793693400,"EMA10_EXIT"],["c2",7628.0,1793693400,"EMA10_EXIT"],["c3",7580.0,1793759400,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1793761200,"entry":7571,"stop":7613.5,"p1":null,"p2":null,"qty":3,"pts":-127.5,"exits":[["c1",7613.5,1793769600,"STOP"],["c2",7613.5,1793769600,"STOP"],["c3",7613.5,1793769600,"STOP"]]},{"side":"LONG","kind":"first","t":1793784600,"entry":7695.75,"stop":7683.0,"p1":null,"p2":null,"qty":3,"pts":219.75,"exits":[["c1",7752.5,1793809800,"EMA10_EXIT"],["c2",7752.5,1793809800,"EMA10_EXIT"],["c3",7802.0,1793811600,"MIDLINE"]]},{"side":"LONG","kind":"first","t":1793815200,"entry":7805.5,"stop":7778.75,"p1":null,"p2":null,"qty":3,"pts":-80.25,"exits":[["c1",7778.75,1793826000,"STOP"],["c2",7778.75,1793826000,"STOP"],["c3",7778.75,1793826000,"STOP"]]},{"side":"LONG","kind":"first","t":1793876400,"entry":7794.75,"stop":7778.75,"p1":null,"p2":null,"qty":3,"pts":-48.0,"exits":[["c1",7778.75,1793888400,"STOP"],["c2",7778.75,1793888400,"STOP"],["c3",7778.75,1793888400,"STOP"]]},{"side":"SHORT","kind":"first","t":1793890800,"entry":7657.5,"stop":7688.0,"p1":null,"p2":null,"qty":3,"pts":470.5,"exits":[["c1",7457.5,1793925600,"EMA10_EXIT"],["c2",7457.5,1793925600,"EMA10_EXIT"],["c3",7587,1794236400,"FLIP"]]},{"side":"LONG","kind":"first","t":1794236400,"entry":7587,"stop":7546.5,"p1":null,"p2":null,"qty":3,"pts":94.25,"exits":[["c1",7637.75,1794271200,"EMA10_EXIT"],["c2",7637.75,1794271200,"EMA10_EXIT"],["c3",7579.75,1794319200,"FLIP"]]},{"side":"SHORT","kind":"first","t":1794319200,"entry":7579.75,"stop":7613.5,"p1":null,"p2":null,"qty":3,"pts":-101.25,"exits":[["c1",7613.5,1794322800,"STOP"],["c2",7613.5,1794322800,"STOP"],["c3",7613.5,1794322800,"STOP"]]},{"side":"SHORT","kind":"first","t":1794324600,"entry":7603.5,"stop":7688.0,"p1":null,"p2":null,"qty":3,"pts":-212.25,"exits":[["c1",7674.25,1794396600,"FLIP"],["c2",7674.25,1794396600,"FLIP"],["c3",7674.25,1794396600,"FLIP"]]},{"side":"LONG","kind":"first","t":1794396600,"entry":7674.25,"stop":7644.25,"p1":null,"p2":null,"qty":3,"pts":-18.75,"exits":[["c1",7668,1794461400,"FLIP"],["c2",7668,1794461400,"FLIP"],["c3",7668,1794461400,"FLIP"]]},{"side":"SHORT","kind":"first","t":1794461400,"entry":7668,"stop":7688.0,"p1":null,"p2":null,"qty":3,"pts":-60.0,"exits":[["c1",7688.0,1794489000,"STOP"],["c2",7688.0,1794489000,"STOP"],["c3",7688.0,1794489000,"STOP"]]},{"side":"SHORT","kind":"first","t":1794490200,"entry":7647.5,"stop":7688.0,"p1":null,"p2":null,"qty":3,"pts":-121.5,"exits":[["c1",7688.0,1794495000,"STOP"],["c2",7688.0,1794495000,"STOP"],["c3",7688.0,1794495000,"STOP"]]},{"side":"LONG","kind":"first","t":1794499200,"entry":7715.5,"stop":7683.0,"p1":null,"p2":null,"qty":3,"pts":-97.5,"exits":[["c1",7683.0,1794513000,"STOP"],["c2",7683.0,1794513000,"STOP"],["c3",7683.0,1794513000,"STOP"]]},{"side":"SHORT","kind":"first","t":1794544200,"entry":7684.5,"stop":7724.75,"p1":null,"p2":null,"qty":3,"pts":-120.75,"exits":[["c1",7724.75,1794577200,"STOP"],["c2",7724.75,1794577200,"STOP"],["c3",7724.75,1794577200,"STOP"]]},{"side":"SHORT","kind":"first","t":1794582000,"entry":7649,"stop":7688.0,"p1":null,"p2":null,"qty":3,"pts":95.5,"exits":[["c1",7635.75,1794596400,"EMA10_EXIT"],["c2",7635.75,1794596400,"EMA10_EXIT"],["c3",7580.0,1794840000,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1794897000,"entry":7488,"stop":7521.0,"p1":null,"p2":null,"qty":3,"pts":211.0,"exits":[["c1",7422.0,1794948000,"EMA10_EXIT"],["c2",7422.0,1794948000,"EMA10_EXIT"],["c3",7409.0,1794948600,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1795001400,"entry":7453,"stop":7521.0,"p1":null,"p2":null,"qty":3,"pts":108.0,"exits":[["c1",7421.0,1795023000,"EMA10_EXIT"],["c2",7421.0,1795023000,"EMA10_EXIT"],["c3",7409.0,1795025400,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1795032000,"entry":7404,"stop":7439.0,"p1":null,"p2":null,"qty":3,"pts":-105.0,"exits":[["c1",7439.0,1795045200,"STOP"],["c2",7439.0,1795045200,"STOP"],["c3",7439.0,1795045200,"STOP"]]},{"side":"SHORT","kind":"first","t":1795059000,"entry":7431.25,"stop":7521.0,"p1":null,"p2":null,"qty":3,"pts":587.25,"exits":[["c1",7250.25,1795146600,"EMA10_EXIT"],["c2",7250.25,1795146600,"EMA10_EXIT"],["c3",7206.0,1795168800,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1795177800,"entry":7198,"stop":7237.0,"p1":null,"p2":null,"qty":3,"pts":-117.0,"exits":[["c1",7237.0,1795185600,"STOP"],["c2",7237.0,1795185600,"STOP"],["c3",7237.0,1795185600,"STOP"]]},{"side":"SHORT","kind":"first","t":1795188600,"entry":7201.75,"stop":7237.0,"p1":null,"p2":null,"qty":3,"pts":194.75,"exits":[["c1",7086.75,1795389000,"EMA10_EXIT"],["c2",7086.75,1795389000,"EMA10_EXIT"],["c3",7237.0,1795442400,"STOP"]]},{"side":"LONG","kind":"first","t":1795442400,"entry":7262.5,"stop":7175.0,"p1":null,"p2":null,"qty":3,"pts":163.25,"exits":[["c1",7298.25,1795456200,"EMA10_EXIT"],["c2",7298.25,1795456200,"EMA10_EXIT"],["c3",7354.25,1795482600,"MIDLINE"]]},{"side":"LONG","kind":"first","t":1795483800,"entry":7350.5,"stop":7324.25,"p1":null,"p2":null,"qty":3,"pts":-78.75,"exits":[["c1",7324.25,1795486200,"STOP"],["c2",7324.25,1795486200,"STOP"],["c3",7324.25,1795486200,"STOP"]]},{"side":"SHORT","kind":"first","t":1795510800,"entry":7299,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":180.5,"exits":[["c1",7255.25,1795531800,"EMA10_EXIT"],["c2",7255.25,1795531800,"EMA10_EXIT"],["c3",7206.0,1795591800,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1795624200,"entry":7089.25,"stop":7141.0,"p1":null,"p2":null,"qty":3,"pts":-155.25,"exits":[["c1",7141.0,1795626600,"STOP"],["c2",7141.0,1795626600,"STOP"],["c3",7141.0,1795626600,"STOP"]]},{"side":"LONG","kind":"first","t":1795633200,"entry":7248,"stop":7175.0,"p1":null,"p2":null,"qty":3,"pts":211.25,"exits":[["c1",7300.5,1795673400,"EMA10_EXIT"],["c2",7300.5,1795673400,"EMA10_EXIT"],["c3",7354.25,1795746600,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1795791600,"entry":7291.5,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":-82.5,"exits":[["c1",7319.0,1795792800,"STOP"],["c2",7319.0,1795792800,"STOP"],["c3",7319.0,1795792800,"STOP"]]},{"side":"LONG","kind":"first","t":1795802400,"entry":7380,"stop":7324.25,"p1":null,"p2":null,"qty":3,"pts":216.75,"exits":[["c1",7452.25,1796259600,"FLIP"],["c2",7452.25,1796259600,"FLIP"],["c3",7452.25,1796259600,"FLIP"]]},{"side":"SHORT","kind":"first","t":1796259600,"entry":7452.25,"stop":7521.0,"p1":null,"p2":null,"qty":3,"pts":46.75,"exits":[["c1",7418.5,1796305800,"EMA10_EXIT"],["c2",7418.5,1796305800,"EMA10_EXIT"],["c3",7473,1796315400,"FLIP"]]},{"side":"LONG","kind":"first","t":1796315400,"entry":7473,"stop":7459.0,"p1":null,"p2":null,"qty":3,"pts":-42.0,"exits":[["c1",7459.0,1796327400,"STOP"],["c2",7459.0,1796327400,"STOP"],["c3",7459.0,1796327400,"STOP"]]},{"side":"LONG","kind":"first","t":1796331600,"entry":7477.75,"stop":7459.0,"p1":null,"p2":null,"qty":3,"pts":-56.25,"exits":[["c1",7459.0,1796343600,"STOP"],["c2",7459.0,1796343600,"STOP"],["c3",7459.0,1796343600,"STOP"]]},{"side":"SHORT","kind":"first","t":1796351400,"entry":7446.25,"stop":7521.0,"p1":null,"p2":null,"qty":3,"pts":174.5,"exits":[["c1",7405.0,1796373600,"EMA10_EXIT"],["c2",7405.0,1796373600,"EMA10_EXIT"],["c3",7354.25,1796415000,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1796605200,"entry":7352.75,"stop":7384.25,"p1":null,"p2":null,"qty":3,"pts":163.25,"exits":[["c1",7303.5,1796846400,"EMA10_EXIT"],["c2",7303.5,1796846400,"EMA10_EXIT"],["c3",7288.0,1796847000,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1796866200,"entry":7292,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":6.0,"exits":[["c1",7291.0,1796877600,"EMA10_EXIT"],["c2",7291.0,1796877600,"EMA10_EXIT"],["c3",7288.0,1796878800,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1796889600,"entry":7283.5,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":-106.5,"exits":[["c1",7319.0,1796910000,"STOP"],["c2",7319.0,1796910000,"STOP"],["c3",7319.0,1796910000,"STOP"]]},{"side":"SHORT","kind":"first","t":1796911200,"entry":7255.75,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":-189.75,"exits":[["c1",7319.0,1796913600,"STOP"],["c2",7319.0,1796913600,"STOP"],["c3",7319.0,1796913600,"STOP"]]},{"side":"SHORT","kind":"first","t":1796916600,"entry":7227,"stop":7319.0,"p1":null,"p2":null,"qty":3,"pts":468.0,"exits":[["c1",7101.0,1796960400,"EMA10_EXIT"],["c2",7101.0,1796960400,"EMA10_EXIT"],["c3",7011.0,1797350400,"MIDLINE"]]},{"side":"SHORT","kind":"first","t":1797355800,"entry":7002.75,"stop":7045.0,"p1":null,"p2":null,"qty":3,"pts":53.75,"exits":[["c1",6954.75,1797388800,"EMA10_EXIT"],["c2",6954.75,1797388800,"EMA10_EXIT"],["c3",7045.0,1797447600,"STOP"]]},{"side":"LONG","kind":"first","t":1797501600,"entry":7119.5,"stop":7071.0,"p1":null,"p2":null,"qty":3,"pts":415.0,"exits":[["c1",7242.75,1797549000,"EMA10_EXIT"],["c2",7242.75,1797549000,"EMA10_EXIT"],["c3",7288.0,1797606000,"MIDLINE"]]},{"side":"LONG","kind":"first","t":1797611400,"entry":7360,"stop":7324.25,"p1":null,"p2":null,"qty":3,"pts":71.0,"exits":[["c1",7371.0,1797815400,"EMA10_EXIT"],["c2",7371.0,1797815400,"EMA10_EXIT"],["c3",7409.0,1797853800,"MIDLINE"]]},{"side":"LONG","kind":"first","t":1797863400,"entry":7412.5,"stop":7379.0,"p1":null,"p2":null,"qty":3,"pts":-100.5,"exits":[["c1",7379.0,1797944400,"STOP"],["c2",7379.0,1797944400,"STOP"],["c3",7379.0,1797944400,"STOP"]]}]}}}
+{
+ "schema": "esMasterStrategyTrades.v2",
+ "label": "RESEARCH REPLAY \u2014 NOT VERIFIED (Strategy 2 test Dec 28: ES Master line + 10 EMA + 6 of 8 alignment, 15-pt stop, out at the 20 EMA)",
+ "generatedUtc": "2026-12-28T18:57:50+00:00",
+ "window": {
+  "from": "2026-09-28",
+  "to": "2026-12-27"
+ },
+ "priceBasis": "BACK_ADJUSTED (same as the ES chart)",
+ "rules": [
+  "Line colour (#390): green above 63 (holds down to 61), red below 45 (holds up to 47), yellow in between.",
+  "ENTRY (this version): the colour at a 30m close turns green (long) or red (short). Green after yellow counts too.",
+  "Price must be above (long) / below (short) the 30m 10 EMA.",
+  "Stock hours (9:30-16:00 New York): at least 6 of 8 markets (ES SPY QQQ IWM DIA NVDA MDY VIX inverse) agree on the 30m row. Overnight: ES alone.",
+  "3 contracts. Stop 15 pts.",
+  "OUT: all 3 at the first touch of the 30m 20 EMA (ES Master line), or the stop.",
+  "One trade at a time. Strategy Checker PASS Dec 28 (s2align.py md5 a78f3fe169)."
+ ],
+ "versions": {
+  "s2_30m": {
+   "stats": {
+    "trades": 87,
+    "gross": 839.0,
+    "net": 578.0,
+    "pf": 1.28,
+    "entry": "30M"
+   },
+   "trades": [
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790731800,
+     "entry": 7804.5,
+     "stop": 7819.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.75,
+     "exits": [
+      [
+       "c1",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790749800,
+     "entry": 7806.5,
+     "stop": 7821.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -2.37,
+     "exits": [
+      [
+       "c1",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790758800,
+     "entry": 7807,
+     "stop": 7822,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -5.12,
+     "exits": [
+      [
+       "c1",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790814600,
+     "entry": 7799,
+     "stop": 7814,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -20.97,
+     "exits": [
+      [
+       "c1",
+       7805.99,
+       1790817600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7805.99,
+       1790817600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7805.99,
+       1790817600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790839800,
+     "entry": 7772,
+     "stop": 7787,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7787.0,
+       1790840400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7787.0,
+       1790840400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7787.0,
+       1790840400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790854200,
+     "entry": 7792.75,
+     "stop": 7807.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -20.64,
+     "exits": [
+      [
+       "c1",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790859600,
+     "entry": 7797.25,
+     "stop": 7812.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -9.82,
+     "exits": [
+      [
+       "c1",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1790946000,
+     "entry": 7861,
+     "stop": 7846,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7846.0,
+       1790948400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7846.0,
+       1790948400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7846.0,
+       1790948400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791180000,
+     "entry": 7831.5,
+     "stop": 7846.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -16.35,
+     "exits": [
+      [
+       "c1",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1791210600,
+     "entry": 7871.75,
+     "stop": 7856.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 208.19,
+     "exits": [
+      [
+       "c1",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791441000,
+     "entry": 7899.25,
+     "stop": 7914.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 22.9,
+     "exits": [
+      [
+       "c1",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1791572400,
+     "entry": 7929.5,
+     "stop": 7914.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 32.43,
+     "exits": [
+      [
+       "c1",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791851400,
+     "entry": 7912,
+     "stop": 7927,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0.18,
+     "exits": [
+      [
+       "c1",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791889200,
+     "entry": 7914,
+     "stop": 7929,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -8.41,
+     "exits": [
+      [
+       "c1",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791896400,
+     "entry": 7914.25,
+     "stop": 7929.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -5.15,
+     "exits": [
+      [
+       "c1",
+       7915.97,
+       1791898800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7915.97,
+       1791898800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7915.97,
+       1791898800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791905400,
+     "entry": 7900.75,
+     "stop": 7915.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -36.8,
+     "exits": [
+      [
+       "c1",
+       7913.02,
+       1791909600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7913.02,
+       1791909600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7913.02,
+       1791909600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791912600,
+     "entry": 7908.5,
+     "stop": 7923.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -11.73,
+     "exits": [
+      [
+       "c1",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791982800,
+     "entry": 7888.5,
+     "stop": 7903.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 228.91,
+     "exits": [
+      [
+       "c1",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792396800,
+     "entry": 7810.75,
+     "stop": 7825.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -6.67,
+     "exits": [
+      [
+       "c1",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792481400,
+     "entry": 7802.25,
+     "stop": 7817.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -6.59,
+     "exits": [
+      [
+       "c1",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1792506600,
+     "entry": 7848.75,
+     "stop": 7833.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7833.75,
+       1792509600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7833.75,
+       1792509600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7833.75,
+       1792509600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792573200,
+     "entry": 7822.5,
+     "stop": 7837.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -39.45,
+     "exits": [
+      [
+       "c1",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792578600,
+     "entry": 7828.5,
+     "stop": 7843.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -17.82,
+     "exits": [
+      [
+       "c1",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1792603800,
+     "entry": 7870.75,
+     "stop": 7855.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7855.75,
+       1792609200,
+       "STOP"
+      ],
+      [
+       "c2",
+       7855.75,
+       1792609200,
+       "STOP"
+      ],
+      [
+       "c3",
+       7855.75,
+       1792609200,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792623600,
+     "entry": 7838.5,
+     "stop": 7853.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 129.04,
+     "exits": [
+      [
+       "c1",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792971000,
+     "entry": 7728.25,
+     "stop": 7743.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -32.11,
+     "exits": [
+      [
+       "c1",
+       7738.95,
+       1792974000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7738.95,
+       1792974000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7738.95,
+       1792974000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793010600,
+     "entry": 7735.5,
+     "stop": 7750.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -8.38,
+     "exits": [
+      [
+       "c1",
+       7738.29,
+       1793011200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7738.29,
+       1793011200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7738.29,
+       1793011200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793026800,
+     "entry": 7796,
+     "stop": 7781,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7781.0,
+       1793030400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7781.0,
+       1793030400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7781.0,
+       1793030400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793084400,
+     "entry": 7771.75,
+     "stop": 7786.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -18.93,
+     "exits": [
+      [
+       "c1",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793115000,
+     "entry": 7820.75,
+     "stop": 7805.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -7.73,
+     "exits": [
+      [
+       "c1",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793221200,
+     "entry": 7824.5,
+     "stop": 7839.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -7.42,
+     "exits": [
+      [
+       "c1",
+       7826.97,
+       1793235000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7826.97,
+       1793235000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7826.97,
+       1793235000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793275200,
+     "entry": 7815.5,
+     "stop": 7830.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -23.35,
+     "exits": [
+      [
+       "c1",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793305800,
+     "entry": 7781.5,
+     "stop": 7796.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 80.56,
+     "exits": [
+      [
+       "c1",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793633400,
+     "entry": 7755.25,
+     "stop": 7740.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7740.25,
+       1793635200,
+       "STOP"
+      ],
+      [
+       "c2",
+       7740.25,
+       1793635200,
+       "STOP"
+      ],
+      [
+       "c3",
+       7740.25,
+       1793635200,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793752200,
+     "entry": 7640,
+     "stop": 7655,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 68.54,
+     "exits": [
+      [
+       "c1",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793784600,
+     "entry": 7695.75,
+     "stop": 7680.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 247.67,
+     "exits": [
+      [
+       "c1",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793876400,
+     "entry": 7794.75,
+     "stop": 7779.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -33.29,
+     "exits": [
+      [
+       "c1",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793890800,
+     "entry": 7657.5,
+     "stop": 7672.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 584.18,
+     "exits": [
+      [
+       "c1",
+       7462.77,
+       1793955000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7462.77,
+       1793955000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7462.77,
+       1793955000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794236400,
+     "entry": 7587,
+     "stop": 7572,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 169.59,
+     "exits": [
+      [
+       "c1",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794319200,
+     "entry": 7579.75,
+     "stop": 7594.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7594.75,
+       1794320400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7594.75,
+       1794320400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7594.75,
+       1794320400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794396600,
+     "entry": 7674.25,
+     "stop": 7659.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -29.34,
+     "exits": [
+      [
+       "c1",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794412800,
+     "entry": 7696,
+     "stop": 7681,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -46.5,
+     "exits": [
+      [
+       "c1",
+       7680.5,
+       1794438000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7680.5,
+       1794438000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7680.5,
+       1794438000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794461400,
+     "entry": 7668,
+     "stop": 7683,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -25.87,
+     "exits": [
+      [
+       "c1",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794490200,
+     "entry": 7647.5,
+     "stop": 7662.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7662.5,
+       1794494400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7662.5,
+       1794494400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7662.5,
+       1794494400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794544200,
+     "entry": 7684.5,
+     "stop": 7699.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 6.89,
+     "exits": [
+      [
+       "c1",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794605400,
+     "entry": 7615.75,
+     "stop": 7630.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7630.75,
+       1794606600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7630.75,
+       1794606600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7630.75,
+       1794606600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794792600,
+     "entry": 7631.25,
+     "stop": 7646.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7646.25,
+       1794796200,
+       "STOP"
+      ],
+      [
+       "c2",
+       7646.25,
+       1794796200,
+       "STOP"
+      ],
+      [
+       "c3",
+       7646.25,
+       1794796200,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795001400,
+     "entry": 7453,
+     "stop": 7468,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -8.96,
+     "exits": [
+      [
+       "c1",
+       7455.99,
+       1795002000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7455.99,
+       1795002000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7455.99,
+       1795002000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795059000,
+     "entry": 7431.25,
+     "stop": 7446.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -3.5,
+     "exits": [
+      [
+       "c1",
+       7432.42,
+       1795059600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7432.42,
+       1795059600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7432.42,
+       1795059600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795188600,
+     "entry": 7201.75,
+     "stop": 7216.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 286.2,
+     "exits": [
+      [
+       "c1",
+       7106.35,
+       1795390800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7106.35,
+       1795390800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7106.35,
+       1795390800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795437000,
+     "entry": 7169,
+     "stop": 7184,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0,
+     "exits": [
+      [
+       "c1",
+       7169,
+       1795437000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7169,
+       1795437000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7169,
+       1795437000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795442400,
+     "entry": 7262.5,
+     "stop": 7247.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7247.5,
+       1795445400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7247.5,
+       1795445400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7247.5,
+       1795445400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795483800,
+     "entry": 7350.5,
+     "stop": 7335.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7335.5,
+       1795485000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7335.5,
+       1795485000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7335.5,
+       1795485000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795510800,
+     "entry": 7299,
+     "stop": 7314,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 70.97,
+     "exits": [
+      [
+       "c1",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795566600,
+     "entry": 7257.25,
+     "stop": 7272.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -31.71,
+     "exits": [
+      [
+       "c1",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795653000,
+     "entry": 7291.75,
+     "stop": 7276.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -33.74,
+     "exits": [
+      [
+       "c1",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795744800,
+     "entry": 7336.25,
+     "stop": 7321.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 117.89,
+     "exits": [
+      [
+       "c1",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795802400,
+     "entry": 7380,
+     "stop": 7365,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7365.0,
+       1795803000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7365.0,
+       1795803000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7365.0,
+       1795803000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796061600,
+     "entry": 7434.5,
+     "stop": 7419.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7419.5,
+       1796064000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7419.5,
+       1796064000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7419.5,
+       1796064000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796067000,
+     "entry": 7425.25,
+     "stop": 7410.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -31.38,
+     "exits": [
+      [
+       "c1",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796081400,
+     "entry": 7429.75,
+     "stop": 7414.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -29.11,
+     "exits": [
+      [
+       "c1",
+       7420.05,
+       1796087400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7420.05,
+       1796087400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7420.05,
+       1796087400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796094000,
+     "entry": 7446,
+     "stop": 7431,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7431.0,
+       1796096400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7431.0,
+       1796096400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7431.0,
+       1796096400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796122800,
+     "entry": 7450.5,
+     "stop": 7435.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -23.32,
+     "exits": [
+      [
+       "c1",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796133600,
+     "entry": 7450.5,
+     "stop": 7435.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -21.1,
+     "exits": [
+      [
+       "c1",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796137200,
+     "entry": 7469.75,
+     "stop": 7454.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7454.75,
+       1796137800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7454.75,
+       1796137800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7454.75,
+       1796137800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796140800,
+     "entry": 7475,
+     "stop": 7460,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -17.02,
+     "exits": [
+      [
+       "c1",
+       7469.33,
+       1796166600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7469.33,
+       1796166600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7469.33,
+       1796166600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796218200,
+     "entry": 7491.75,
+     "stop": 7476.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7476.75,
+       1796221800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7476.75,
+       1796221800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7476.75,
+       1796221800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796223600,
+     "entry": 7488.25,
+     "stop": 7473.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7473.25,
+       1796224800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7473.25,
+       1796224800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7473.25,
+       1796224800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796232600,
+     "entry": 7485.75,
+     "stop": 7470.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -11.65,
+     "exits": [
+      [
+       "c1",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796259600,
+     "entry": 7452.25,
+     "stop": 7467.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7467.25,
+       1796262000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7467.25,
+       1796262000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7467.25,
+       1796262000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796288400,
+     "entry": 7448.75,
+     "stop": 7463.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 45.69,
+     "exits": [
+      [
+       "c1",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796331600,
+     "entry": 7477.75,
+     "stop": 7462.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -39.65,
+     "exits": [
+      [
+       "c1",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796351400,
+     "entry": 7446.25,
+     "stop": 7461.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 90.28,
+     "exits": [
+      [
+       "c1",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796725800,
+     "entry": 7316.25,
+     "stop": 7331.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.75,
+     "exits": [
+      [
+       "c1",
+       7316.5,
+       1796725800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7316.5,
+       1796725800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7316.5,
+       1796725800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796736600,
+     "entry": 7319.25,
+     "stop": 7334.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.75,
+     "exits": [
+      [
+       "c1",
+       7319.5,
+       1796736600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7319.5,
+       1796736600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7319.5,
+       1796736600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796767200,
+     "entry": 7315,
+     "stop": 7330,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -6.75,
+     "exits": [
+      [
+       "c1",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796866200,
+     "entry": 7292,
+     "stop": 7307,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -2.33,
+     "exits": [
+      [
+       "c1",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796911200,
+     "entry": 7255.75,
+     "stop": 7270.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7270.75,
+       1796913600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7270.75,
+       1796913600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7270.75,
+       1796913600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796916600,
+     "entry": 7227,
+     "stop": 7242,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7242.0,
+       1796917800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7242.0,
+       1796917800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7242.0,
+       1796917800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1797244200,
+     "entry": 7140,
+     "stop": 7155,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7155.0,
+       1797246600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7155.0,
+       1797246600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7155.0,
+       1797246600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797501600,
+     "entry": 7119.5,
+     "stop": 7104.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7104.5,
+       1797514800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7104.5,
+       1797514800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7104.5,
+       1797514800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797519600,
+     "entry": 7181.5,
+     "stop": 7166.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 117.62,
+     "exits": [
+      [
+       "c1",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797566400,
+     "entry": 7231.75,
+     "stop": 7216.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -21.52,
+     "exits": [
+      [
+       "c1",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797586200,
+     "entry": 7250.25,
+     "stop": 7235.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -34.27,
+     "exits": [
+      [
+       "c1",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797604200,
+     "entry": 7265.75,
+     "stop": 7250.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7250.75,
+       1797604800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7250.75,
+       1797604800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7250.75,
+       1797604800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797904800,
+     "entry": 7423,
+     "stop": 7408,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -23.23,
+     "exits": [
+      [
+       "c1",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1798048800,
+     "entry": 7411.75,
+     "stop": 7396.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 193.56,
+     "exits": [
+      [
+       "c1",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ]
+     ]
+    }
+   ]
+  },
+  "s2_10m": {
+   "stats": {
+    "trades": 89,
+    "gross": 364.1,
+    "net": 97.1,
+    "pf": 1.05,
+    "entry": "10M"
+   },
+   "trades": [
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790731800,
+     "entry": 7804.5,
+     "stop": 7819.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.75,
+     "exits": [
+      [
+       "c1",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7804.75,
+       1790731800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790749800,
+     "entry": 7806.5,
+     "stop": 7821.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -2.37,
+     "exits": [
+      [
+       "c1",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7807.29,
+       1790752200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790758800,
+     "entry": 7807,
+     "stop": 7822,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -5.12,
+     "exits": [
+      [
+       "c1",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7808.71,
+       1790761200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790839200,
+     "entry": 7793.25,
+     "stop": 7808.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -19.29,
+     "exits": [
+      [
+       "c1",
+       7799.68,
+       1790851200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7799.68,
+       1790851200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7799.68,
+       1790851200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790853600,
+     "entry": 7793.75,
+     "stop": 7808.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -17.64,
+     "exits": [
+      [
+       "c1",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7799.63,
+       1790854800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1790859600,
+     "entry": 7797.25,
+     "stop": 7812.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -9.82,
+     "exits": [
+      [
+       "c1",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7800.52,
+       1790860200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1790944800,
+     "entry": 7855.5,
+     "stop": 7840.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7840.5,
+       1790949600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7840.5,
+       1790949600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7840.5,
+       1790949600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791178800,
+     "entry": 7828.5,
+     "stop": 7843.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -25.35,
+     "exits": [
+      [
+       "c1",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7836.95,
+       1791187800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791196800,
+     "entry": 7824.75,
+     "stop": 7839.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -29.55,
+     "exits": [
+      [
+       "c1",
+       7834.6,
+       1791198000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7834.6,
+       1791198000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7834.6,
+       1791198000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1791267600,
+     "entry": 7904.5,
+     "stop": 7889.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 109.94,
+     "exits": [
+      [
+       "c1",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7941.15,
+       1791339000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791441000,
+     "entry": 7899.25,
+     "stop": 7914.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 22.9,
+     "exits": [
+      [
+       "c1",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7891.62,
+       1791465000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1791571800,
+     "entry": 7928.5,
+     "stop": 7913.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 35.43,
+     "exits": [
+      [
+       "c1",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7940.31,
+       1791786000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791850200,
+     "entry": 7908.75,
+     "stop": 7923.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -9.57,
+     "exits": [
+      [
+       "c1",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7911.94,
+       1791868800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791888000,
+     "entry": 7915.25,
+     "stop": 7930.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -4.66,
+     "exits": [
+      [
+       "c1",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7916.8,
+       1791890400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791895800,
+     "entry": 7915.5,
+     "stop": 7930.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -3.07,
+     "exits": [
+      [
+       "c1",
+       7916.52,
+       1791896400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7916.52,
+       1791896400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7916.52,
+       1791896400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791912000,
+     "entry": 7909,
+     "stop": 7924,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -10.23,
+     "exits": [
+      [
+       "c1",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7912.41,
+       1791913200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791914400,
+     "entry": 7908.5,
+     "stop": 7923.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -10.62,
+     "exits": [
+      [
+       "c1",
+       7912.04,
+       1791915000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7912.04,
+       1791915000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7912.04,
+       1791915000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1791981600,
+     "entry": 7895,
+     "stop": 7910,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 248.41,
+     "exits": [
+      [
+       "c1",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7812.2,
+       1792050600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792396200,
+     "entry": 7813.25,
+     "stop": 7828.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0.83,
+     "exits": [
+      [
+       "c1",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7812.97,
+       1792406400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792481400,
+     "entry": 7802.25,
+     "stop": 7817.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -6.59,
+     "exits": [
+      [
+       "c1",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7804.45,
+       1792485000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1792506600,
+     "entry": 7848.75,
+     "stop": 7833.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7833.75,
+       1792509600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7833.75,
+       1792509600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7833.75,
+       1792509600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792572000,
+     "entry": 7827,
+     "stop": 7842,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -25.95,
+     "exits": [
+      [
+       "c1",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7835.65,
+       1792575600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792577400,
+     "entry": 7825.75,
+     "stop": 7840.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -26.07,
+     "exits": [
+      [
+       "c1",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7834.44,
+       1792579800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1792603200,
+     "entry": 7872.5,
+     "stop": 7857.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7857.5,
+       1792609200,
+       "STOP"
+      ],
+      [
+       "c2",
+       7857.5,
+       1792609200,
+       "STOP"
+      ],
+      [
+       "c3",
+       7857.5,
+       1792609200,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1792623000,
+     "entry": 7838,
+     "stop": 7853,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 127.54,
+     "exits": [
+      [
+       "c1",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7795.49,
+       1792676400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793010000,
+     "entry": 7739.5,
+     "stop": 7754.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.0,
+     "exits": [
+      [
+       "c1",
+       7739.5,
+       1793010000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7739.5,
+       1793010000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7739.5,
+       1793010000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793020800,
+     "entry": 7742.75,
+     "stop": 7757.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.0,
+     "exits": [
+      [
+       "c1",
+       7742.75,
+       1793020800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7742.75,
+       1793020800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7742.75,
+       1793020800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793026200,
+     "entry": 7790.25,
+     "stop": 7775.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7775.25,
+       1793031000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7775.25,
+       1793031000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7775.25,
+       1793031000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793083800,
+     "entry": 7772.75,
+     "stop": 7787.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -15.93,
+     "exits": [
+      [
+       "c1",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7778.06,
+       1793091600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793114400,
+     "entry": 7821.5,
+     "stop": 7806.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -9.98,
+     "exits": [
+      [
+       "c1",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7818.17,
+       1793153400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793220600,
+     "entry": 7816.25,
+     "stop": 7831.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.75,
+     "exits": [
+      [
+       "c1",
+       7831.5,
+       1793224800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7831.5,
+       1793224800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7831.5,
+       1793224800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793235600,
+     "entry": 7823.25,
+     "stop": 7838.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -10.1,
+     "exits": [
+      [
+       "c1",
+       7826.62,
+       1793236200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7826.62,
+       1793236200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7826.62,
+       1793236200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793256000,
+     "entry": 7821,
+     "stop": 7836,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -4.44,
+     "exits": [
+      [
+       "c1",
+       7822.48,
+       1793256600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7822.48,
+       1793256600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7822.48,
+       1793256600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793274000,
+     "entry": 7820.25,
+     "stop": 7835.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -9.1,
+     "exits": [
+      [
+       "c1",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7823.28,
+       1793277600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793304600,
+     "entry": 7781.25,
+     "stop": 7796.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 79.81,
+     "exits": [
+      [
+       "c1",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7754.65,
+       1793351400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793633400,
+     "entry": 7755.25,
+     "stop": 7740.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7740.25,
+       1793635200,
+       "STOP"
+      ],
+      [
+       "c2",
+       7740.25,
+       1793635200,
+       "STOP"
+      ],
+      [
+       "c3",
+       7740.25,
+       1793635200,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1793751600,
+     "entry": 7648.75,
+     "stop": 7663.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 94.79,
+     "exits": [
+      [
+       "c1",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7617.15,
+       1793769600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793784600,
+     "entry": 7695.75,
+     "stop": 7680.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 247.67,
+     "exits": [
+      [
+       "c1",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7778.31,
+       1793841600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1793876400,
+     "entry": 7794.75,
+     "stop": 7779.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -33.29,
+     "exits": [
+      [
+       "c1",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7783.65,
+       1793884200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794201000,
+     "entry": 7499.5,
+     "stop": 7514.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0.75,
+     "exits": [
+      [
+       "c1",
+       7499.25,
+       1794201000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7499.25,
+       1794201000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7499.25,
+       1794201000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794235200,
+     "entry": 7559.25,
+     "stop": 7544.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 252.84,
+     "exits": [
+      [
+       "c1",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7643.53,
+       1794301800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794318000,
+     "entry": 7600.5,
+     "stop": 7615.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7615.5,
+       1794322800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7615.5,
+       1794322800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7615.5,
+       1794322800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794396600,
+     "entry": 7674.25,
+     "stop": 7659.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -29.34,
+     "exits": [
+      [
+       "c1",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7664.47,
+       1794408600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794411600,
+     "entry": 7678.5,
+     "stop": 7663.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 6.0,
+     "exits": [
+      [
+       "c1",
+       7680.5,
+       1794438000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7680.5,
+       1794438000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7680.5,
+       1794438000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794461400,
+     "entry": 7668,
+     "stop": 7683,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -25.87,
+     "exits": [
+      [
+       "c1",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7676.62,
+       1794475800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794489000,
+     "entry": 7650,
+     "stop": 7665,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7665.0,
+       1794494400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7665.0,
+       1794494400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7665.0,
+       1794494400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794543000,
+     "entry": 7683,
+     "stop": 7698,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 2.39,
+     "exits": [
+      [
+       "c1",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7682.2,
+       1794562800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1794577200,
+     "entry": 7723.75,
+     "stop": 7708.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7708.75,
+       1794577800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7708.75,
+       1794577800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7708.75,
+       1794577800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794604200,
+     "entry": 7625.25,
+     "stop": 7640.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -47.25,
+     "exits": [
+      [
+       "c1",
+       7641,
+       1794783600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7641,
+       1794783600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7641,
+       1794783600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1794791400,
+     "entry": 7646,
+     "stop": 7661,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -2.57,
+     "exits": [
+      [
+       "c1",
+       7646.86,
+       1794796200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7646.86,
+       1794796200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7646.86,
+       1794796200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795000200,
+     "entry": 7459.5,
+     "stop": 7474.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.0,
+     "exits": [
+      [
+       "c1",
+       7459.5,
+       1795000200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7459.5,
+       1795000200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7459.5,
+       1795000200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795057800,
+     "entry": 7432,
+     "stop": 7447,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -1.62,
+     "exits": [
+      [
+       "c1",
+       7432.54,
+       1795058400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7432.54,
+       1795058400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7432.54,
+       1795058400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795436400,
+     "entry": 7168.5,
+     "stop": 7183.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -2.25,
+     "exits": [
+      [
+       "c1",
+       7169.25,
+       1795436400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7169.25,
+       1795436400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7169.25,
+       1795436400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795442400,
+     "entry": 7262.5,
+     "stop": 7247.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7247.5,
+       1795445400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7247.5,
+       1795445400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7247.5,
+       1795445400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795482600,
+     "entry": 7358.25,
+     "stop": 7343.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7343.25,
+       1795485000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7343.25,
+       1795485000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7343.25,
+       1795485000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795510800,
+     "entry": 7299,
+     "stop": 7314,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 70.97,
+     "exits": [
+      [
+       "c1",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7275.34,
+       1795531800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1795565400,
+     "entry": 7254.75,
+     "stop": 7269.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -39.21,
+     "exits": [
+      [
+       "c1",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7267.82,
+       1795569600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795653000,
+     "entry": 7291.75,
+     "stop": 7276.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -33.74,
+     "exits": [
+      [
+       "c1",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7280.5,
+       1795677000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795744200,
+     "entry": 7333.25,
+     "stop": 7318.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 126.89,
+     "exits": [
+      [
+       "c1",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7375.55,
+       1795780200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795798200,
+     "entry": 7361,
+     "stop": 7346,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -11.69,
+     "exits": [
+      [
+       "c1",
+       7357.1,
+       1795798800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7357.1,
+       1795798800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7357.1,
+       1795798800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1795802400,
+     "entry": 7380,
+     "stop": 7365,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7365.0,
+       1795803000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7365.0,
+       1795803000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7365.0,
+       1795803000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796061600,
+     "entry": 7434.5,
+     "stop": 7419.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7419.5,
+       1796064000,
+       "STOP"
+      ],
+      [
+       "c2",
+       7419.5,
+       1796064000,
+       "STOP"
+      ],
+      [
+       "c3",
+       7419.5,
+       1796064000,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796065800,
+     "entry": 7425.25,
+     "stop": 7410.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -31.38,
+     "exits": [
+      [
+       "c1",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7414.79,
+       1796072400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796080200,
+     "entry": 7440,
+     "stop": 7425,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7425.0,
+       1796084400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7425.0,
+       1796084400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7425.0,
+       1796084400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796094000,
+     "entry": 7446,
+     "stop": 7431,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7431.0,
+       1796096400,
+       "STOP"
+      ],
+      [
+       "c2",
+       7431.0,
+       1796096400,
+       "STOP"
+      ],
+      [
+       "c3",
+       7431.0,
+       1796096400,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796122200,
+     "entry": 7447.75,
+     "stop": 7432.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -15.07,
+     "exits": [
+      [
+       "c1",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7442.73,
+       1796132400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796133000,
+     "entry": 7452.5,
+     "stop": 7437.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -27.1,
+     "exits": [
+      [
+       "c1",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7443.47,
+       1796134200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796218200,
+     "entry": 7491.75,
+     "stop": 7476.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7476.75,
+       1796221800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7476.75,
+       1796221800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7476.75,
+       1796221800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796232600,
+     "entry": 7485.75,
+     "stop": 7470.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -11.65,
+     "exits": [
+      [
+       "c1",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7481.87,
+       1796245200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796256600,
+     "entry": 7442.5,
+     "stop": 7457.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7457.5,
+       1796260800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7457.5,
+       1796260800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7457.5,
+       1796260800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796287800,
+     "entry": 7449.75,
+     "stop": 7464.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 48.69,
+     "exits": [
+      [
+       "c1",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7433.52,
+       1796308800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796331600,
+     "entry": 7477.75,
+     "stop": 7462.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -39.65,
+     "exits": [
+      [
+       "c1",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7464.53,
+       1796343000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796351400,
+     "entry": 7446.25,
+     "stop": 7461.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 90.28,
+     "exits": [
+      [
+       "c1",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7416.16,
+       1796379600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796724600,
+     "entry": 7320,
+     "stop": 7335,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0,
+     "exits": [
+      [
+       "c1",
+       7320,
+       1796724600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7320,
+       1796724600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7320,
+       1796724600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796731800,
+     "entry": 7320.75,
+     "stop": 7335.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 0.75,
+     "exits": [
+      [
+       "c1",
+       7320.5,
+       1796731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7320.5,
+       1796731800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7320.5,
+       1796731800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796736000,
+     "entry": 7320,
+     "stop": 7335,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -0.75,
+     "exits": [
+      [
+       "c1",
+       7320.25,
+       1796736000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7320.25,
+       1796736000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7320.25,
+       1796736000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796766000,
+     "entry": 7315.5,
+     "stop": 7330.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -5.25,
+     "exits": [
+      [
+       "c1",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7317.25,
+       1796770800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1796829000,
+     "entry": 7356,
+     "stop": 7341,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7341.0,
+       1796829600,
+       "STOP"
+      ],
+      [
+       "c2",
+       7341.0,
+       1796829600,
+       "STOP"
+      ],
+      [
+       "c3",
+       7341.0,
+       1796829600,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796865600,
+     "entry": 7300.5,
+     "stop": 7315.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 23.17,
+     "exits": [
+      [
+       "c1",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7292.78,
+       1796886000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796903400,
+     "entry": 7279.25,
+     "stop": 7294.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -21.28,
+     "exits": [
+      [
+       "c1",
+       7286.34,
+       1796904000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7286.34,
+       1796904000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7286.34,
+       1796904000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1796910000,
+     "entry": 7270.5,
+     "stop": 7285.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -36.0,
+     "exits": [
+      [
+       "c1",
+       7282.5,
+       1796913600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7282.5,
+       1796913600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7282.5,
+       1796913600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "SHORT",
+     "kind": "first",
+     "t": 1797243000,
+     "entry": 7169.75,
+     "stop": 7184.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 14.44,
+     "exits": [
+      [
+       "c1",
+       7164.94,
+       1797249000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7164.94,
+       1797249000,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7164.94,
+       1797249000,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797500400,
+     "entry": 7120.5,
+     "stop": 7105.5,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -45.0,
+     "exits": [
+      [
+       "c1",
+       7105.5,
+       1797514800,
+       "STOP"
+      ],
+      [
+       "c2",
+       7105.5,
+       1797514800,
+       "STOP"
+      ],
+      [
+       "c3",
+       7105.5,
+       1797514800,
+       "STOP"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797518400,
+     "entry": 7148.75,
+     "stop": 7133.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 215.87,
+     "exits": [
+      [
+       "c1",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7220.71,
+       1797560400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797565800,
+     "entry": 7231.25,
+     "stop": 7216.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -20.02,
+     "exits": [
+      [
+       "c1",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7224.58,
+       1797572400,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797586200,
+     "entry": 7250.25,
+     "stop": 7235.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -34.27,
+     "exits": [
+      [
+       "c1",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7238.83,
+       1797601200,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797603600,
+     "entry": 7255.25,
+     "stop": 7240.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -38.69,
+     "exits": [
+      [
+       "c1",
+       7242.35,
+       1797604800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7242.35,
+       1797604800,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7242.35,
+       1797604800,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1797903600,
+     "entry": 7421.25,
+     "stop": 7406.25,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": -17.98,
+     "exits": [
+      [
+       "c1",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7415.26,
+       1797912600,
+       "EMA20_EXIT"
+      ]
+     ]
+    },
+    {
+     "side": "LONG",
+     "kind": "first",
+     "t": 1798048200,
+     "entry": 7415.75,
+     "stop": 7400.75,
+     "p1": null,
+     "p2": null,
+     "qty": 3,
+     "pts": 181.56,
+     "exits": [
+      [
+       "c1",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c2",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ],
+      [
+       "c3",
+       7476.27,
+       1798413600,
+       "EMA20_EXIT"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
