@@ -3,17 +3,16 @@ import { buildEsMasterLine, esMasterBand, esMasterBandsBuffered, ES_MASTER_COLOR
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
 
-test("bands (owner Dec 26 2026): <50 red, 50 to under 60 yellow, 60+ green", () => {
-  expect(esMasterBand(49.9)).toBe("RED");
-  expect(esMasterBand(50)).toBe("YELLOW");
-  expect(esMasterBand(59.9)).toBe("YELLOW");
-  expect(esMasterBand(60)).toBe("GREEN");
-  expect(esMasterBand(61.9)).toBe("GREEN");
+test("bands (owner Dec 27 2026 18:28): red below 45, yellow 45 to 63, green above 63", () => {
+  expect(esMasterBand(44.9)).toBe("RED");
+  expect(esMasterBand(45)).toBe("YELLOW");
+  expect(esMasterBand(63)).toBe("YELLOW");
+  expect(esMasterBand(63.1)).toBe("GREEN");
 });
 
 test("each candle is colored by the last reading at or before its close", () => {
   const rows = [
-    { time: T0 + 25 * 600, master: 45 }, // closes candle 24
+    { time: T0 + 25 * 600, master: 40 }, // closes candle 24
     { time: T0 + 40 * 600, master: 55 }, // closes candle 39
     { time: T0 + 50 * 600, master: 70 }, // closes candle 49
   ];
@@ -33,14 +32,13 @@ test("works with millisecond times and returns nothing without readings", () => 
   expect(buildEsMasterLine(bars, [])).toEqual([]);
 });
 
-test("2-point buffer (owner Dec 27 2026): green at 60 holds to 58; red under 48 holds to 52", () => {
-  expect(esMasterBandsBuffered([55, 60, 58, 57.9])).toEqual(["YELLOW", "GREEN", "GREEN", "YELLOW"]);
-  expect(esMasterBandsBuffered([55, 49, 48, 47.9])).toEqual(["YELLOW", "YELLOW", "YELLOW", "RED"]);
-  expect(esMasterBandsBuffered([47, 51.9, 52])).toEqual(["RED", "RED", "YELLOW"]);
-  expect(esMasterBandsBuffered([61, 47])).toEqual(["GREEN", "RED"]); // a big drop goes straight to red
-  expect(esMasterBandsBuffered([47, 61])).toEqual(["RED", "GREEN"]);
+test("buffer (owner Dec 27 2026 18:28): green above 63 holds down to 61; red below 45 holds up to 47", () => {
+  expect(esMasterBandsBuffered([55, 63.5, 62.8, 63.4, 62.9, 61, 60.9])).toEqual(["YELLOW", "GREEN", "GREEN", "GREEN", "GREEN", "GREEN", "YELLOW"]);
+  expect(esMasterBandsBuffered([50, 44.5, 45.6, 44.2, 46.1, 46.9, 47])).toEqual(["YELLOW", "RED", "RED", "RED", "RED", "RED", "YELLOW"]);
+  expect(esMasterBandsBuffered([64, 44])).toEqual(["GREEN", "RED"]); // a big drop goes straight to red
+  expect(esMasterBandsBuffered([44, 64])).toEqual(["RED", "GREEN"]);
 });
 
-test("Nov 26 2026 01:00-01:40 AZ readings stay yellow with the buffer", () => {
-  expect(esMasterBandsBuffered([54.68, 51.72, 50.99, 48.39, 49.77, 53.7])).toEqual(Array(6).fill("YELLOW"));
+test("sideways Dec 22 2026: reds of 45.6-48 and greens of 58-62.8 all stay yellow", () => {
+  expect(esMasterBandsBuffered([53, 46.9, 47.9, 52, 47.8, 55, 61.5, 58.1, 62.3, 51, 45.6, 49.7])).toEqual(Array(12).fill("YELLOW"));
 });

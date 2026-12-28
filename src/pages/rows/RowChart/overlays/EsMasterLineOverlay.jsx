@@ -1,7 +1,7 @@
 // src/pages/rows/RowChart/overlays/EsMasterLineOverlay.jsx
 //
 // ES Master line (owner Dec 12 2026): a 20 EMA over the candles, colored by ES Master at each candle —
-// red under 50, yellow 50 to under 60 (consolidating), green 60 and up, with a 2-point buffer (owner Dec 27 2026). Display only; off by default.
+// red below 45, yellow 45 to 63, green above 63, with a 2-point buffer (owner Dec 27 2026 18:28). Display only; off by default.
 
 import React, { useEffect, useMemo, useState } from "react";
 import { buildEsMasterLine, ES_MASTER_COLORS, ES_MASTER_LINE_PERIOD } from "../esMasterLine";
@@ -73,7 +73,7 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
         border: "1px solid rgba(148,163,184,0.35)", borderRadius: 8, background: "rgba(7,10,18,0.82)",
         color: "#e5e7eb", fontSize: 11, pointerEvents: "none", display: "flex", gap: 8, alignItems: "center",
       }}
-      title="ES Master line: 20 EMA colored by ES Master (red < 50, yellow 50–60, green 60+; 2-pt buffer: green holds to 58, red only under 48 and holds to 52). Display only."
+      title="ES Master line: 20 EMA colored by ES Master (red below 45, yellow 45–63, green above 63; 2-pt buffer: green holds down to 61, red holds up to 47). Display only."
     >
       <strong style={{ letterSpacing: 0.4 }}>ES MASTER</strong>
       <span style={{ fontSize: 16, fontWeight: 900, color: band ? ES_MASTER_COLORS[band] : "#e5e7eb" }}>
