@@ -49,5 +49,6 @@ test("v2 preview: a C that ended in an owner zone shows (zone); ?abcRules=v2 tur
   const z = { ...upAbc, status: "TRIGGERED", zoneEnd: { ok: true, c: 5077.25 }, points: { ...upAbc.points, c: { ...upAbc.points.c, provisional: false } } };
   expect(ourAbcBadges([z], bars).pop().letter).toBe("C 5077.25 (zone)");
   expect(ourAbcRules("?abcRules=v2")).toBe("v2");
-  expect(ourAbcRules("")).toBe("v1");
+  expect(ourAbcRules("")).toBe("v2"); // default from 12/18
+  expect(ourAbcRules("?abcRules=v1")).toBe("v1");
 });

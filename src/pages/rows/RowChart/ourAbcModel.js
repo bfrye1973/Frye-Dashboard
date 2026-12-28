@@ -7,9 +7,9 @@
 export const OUR_ABC_COLORS = { BULLISH: "#26a69a", BEARISH: "#ef5350" };
 const OPEN = new Set(["BUILDING", "SETUP_ACTIVE", "TRIGGERED", "TARGET_HIT"]);
 
-// Preview of rule sheet section 11 step 1 (C keeps moving + zone check): ?abcRules=v2. Default v1 until the owner switches.
+// Rule sheet section 11 step 1 (C keeps moving + zone check) is the DEFAULT from 12/18 (owner 09:20 AZ: "c 7314 should have been moved up to C?"). ?abcRules=v1 shows the old rules.
 export function ourAbcRules(search = typeof window !== "undefined" ? window.location?.search || "" : "") {
-  try { return new URLSearchParams(search).get("abcRules") === "v2" ? "v2" : "v1"; } catch { return "v1"; }
+  try { return new URLSearchParams(search).get("abcRules") === "v1" ? "v1" : "v2"; } catch { return "v2"; }
 }
 
 export function ourAbcTf(chartTf) {
