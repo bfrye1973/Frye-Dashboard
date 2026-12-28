@@ -244,6 +244,7 @@ export default function IndicatorsToolbar({
   volumeTurnOverlayFlag = false,
   esMasterLine = false,
   esMasterStrategyTrades = false,
+  fairValueGaps = false,
 
   engine29CrossMarketPanel = false,
   engine29ChartIndicator = false,
@@ -757,6 +758,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterStrategyTrades: e.target.checked })}
                   />{" "}
                   ES Master trades (replay, win/loss)
+                </label>
+                <label title="Fair value gaps (owner Dec 27 2026): 3-candle gaps where candle 1 and candle 3 do not overlap and the middle candle's body is at least 1x ATR(14). Blue = up, orange = down; open gaps run right and shrink as price trades in; filled gaps are faint. Display only.">
+                  <input
+                    type="checkbox"
+                    checked={!!fairValueGaps}
+                    onChange={(e) => onChange?.({ fairValueGaps: e.target.checked })}
+                  />{" "}
+                  Fair value gaps
                 </label>
               </div>
 
