@@ -2,7 +2,7 @@
 //
 // ES Master strategy trades (owner Dec 25 2026): draws the research backtest's entries, stops and exits
 // over the ES chart so the owner can check them by eye. RESEARCH ONLY: a fixed file of past trades
-// (esMasterStrategyTrades.json), not a signal, never trades. Dec 27 2026 rules (ES Master colour trades) on every timeframe; best on 10m.
+// (esMasterStrategyTrades.json), not a signal, never trades. Dec 28 2026 Strategy 2 test: 10m chart = buy on the 10-minute reading, other charts = buy at the 30-minute close.
 
 import React, { useEffect, useMemo, useRef } from "react";
 import data from "../esMasterStrategyTrades.json";
@@ -101,14 +101,14 @@ export default function EsMasterStrategyOverlay({ visible = false, chart = null,
     <>
       <canvas ref={canvas} data-es-master-strategy-overlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} />
       <div data-es-master-strategy-legend style={{ position: "absolute", left: 70, bottom: 36, zIndex: 5, pointerEvents: "none", background: "rgba(11,15,26,0.9)", border: "1px solid #f59e0b", borderRadius: 6, padding: "6px 10px", color: "#e5e7eb", fontSize: 12 }}>
-        <b style={{ color: "#fbbf24" }}>ES Master trades · walk-through rules · colours 45–63 · research replay, NOT VERIFIED</b>
+        <b style={{ color: "#fbbf24" }}>Strategy 2 test · {s.entry === "10M" ? "buy on the 10-min reading" : "buy at the 30-min close"} · 10 EMA + 6 of 8 · 15-pt stop · out at 20 EMA · research replay, NOT VERIFIED</b>
         <div style={{ marginTop: 3 }}>
           <span style={{ background: RESULT_COLORS.WIN, color: "#fff", padding: "0 6px", borderRadius: 3 }}>WIN {t.win}</span>{" "}
           <span style={{ background: RESULT_COLORS.LOSS, color: "#fff", padding: "0 6px", borderRadius: 3 }}>LOSS {t.loss}</span>{" "}
           <span style={{ background: RESULT_COLORS.EVEN, color: "#111827", padding: "0 6px", borderRadius: 3 }}>EVEN {t.even}</span>{" "}
-          · total {dollars(t.pts)} · PF {s.pf}
+          · {s.trades} trades · total {dollars(t.pts)} · PF {s.pf}
         </div>
-        <div style={{ color: "#9ca3af" }}>{data.window?.from} → {data.window?.to} · box = entry to exit · ▲ long ▼ short · red dashes = first stop · $ = MES 3 contracts, $5/pt, after 1 pt/contract costs</div>
+        <div style={{ color: "#9ca3af" }}>{data.window?.from} → {data.window?.to} · box = entry to exit · ▲ long ▼ short · red dashes = stop · $ = MES 3 contracts, $5/pt, after 1 pt/contract costs</div>
       </div>
     </>
   );

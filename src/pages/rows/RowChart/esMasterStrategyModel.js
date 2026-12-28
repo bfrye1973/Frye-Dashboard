@@ -24,9 +24,10 @@ export function visibleTrades(trades = [], from, to) {
   });
 }
 
-/** One version for every timeframe: the Dec 27 2026 rules (the Dec 25 1h / 30m versions were replaced, owner Dec 27). */
-export function versionFor() {
-  return "dec27";
+/** Strategy 2 test (owner Dec 28 2026): the 10m chart shows the "buy on the 10-minute reading" version,
+ *  every other timeframe shows the "buy at the 30-minute close" version. */
+export function versionFor(timeframe = "30m") {
+  return String(timeframe).toLowerCase() === "10m" ? "s2_10m" : "s2_30m";
 }
 
 export function barTimes(bars = []) {
@@ -36,9 +37,9 @@ export function barTimes(bars = []) {
 export const RESULT_COLORS = { WIN: "#16a34a", LOSS: "#dc2626", EVEN: "#9ca3af" };
 export const RESULT_WORDS = { WIN: "WIN", LOSS: "LOSS", EVEN: "EVEN" };
 
-/** Judged before costs (so a breakeven stop reads EVEN). WIN if the trade made more than 0.5 pt in total, LOSS if it lost more than 0.5 pt, else EVEN (breakeven). */
+/** Judged after costs, the same as the $ shown (fixes "WIN −$7"). WIN if the trade made more than 0.5 pt after costs, LOSS if it lost more than 0.5 pt, else EVEN. */
 export function resultOf(tr) {
-  const p = Number(tr?.pts) || 0;
+  const p = netPts(tr);
   return p > 0.5 ? "WIN" : p < -0.5 ? "LOSS" : "EVEN";
 }
 
