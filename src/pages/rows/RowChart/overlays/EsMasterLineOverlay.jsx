@@ -5,7 +5,7 @@
 // dayOnly (owner Dec 29 2026): a separate copy drawn only in stock hours (9:30–16:00 New York); blank after hours.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { buildEsMasterLine, dayOnlyLine, ES_MASTER_COLORS, ES_MASTER_LINE_PERIOD } from "../esMasterLine";
+import { buildEsMasterLine, dayOnlySessions, ES_MASTER_COLORS, ES_MASTER_LINE_PERIOD } from "../esMasterLine";
 
 const RAW_API_BASE =
   (typeof window !== "undefined" && (window.__API_BASE__ || "")) ||
@@ -44,21 +44,23 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
 
   useEffect(() => {
     if (!visible || !isES || !chartReady || !chart || !line.length) return undefined;
-    let series = null;
+    const made = [];
+    const opts = (title) => ({ priceScaleId: "right", lineWidth: 4, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: true, title });
     try {
-      series = chart.addLineSeries({
-        priceScaleId: "right",
-        lineWidth: 4,
-        priceLineVisible: false,
-        lastValueVisible: false,
-        crosshairMarkerVisible: true,
-        title: dayOnly ? "ES Master (day)" : "ES Master",
-      });
-      series.setData(dayOnly ? dayOnlyLine(line) : line.map(({ time, value, color }) => ({ time, value, color })));
+      if (dayOnly) {
+        const sessions = dayOnlySessions(line);
+        sessions.forEach((pts, i) => {
+          const s = chart.addLineSeries(opts(i === sessions.length - 1 ? "ES Master (day)" : ""));
+          s.setData(pts); made.push(s);
+        });
+      } else {
+        const s = chart.addLineSeries(opts("ES Master"));
+        s.setData(line.map(({ time, value, color }) => ({ time, value, color }))); made.push(s);
+      }
     } catch (err) {
       console.error("[EsMasterLineOverlay] attach failed:", err);
     }
-    return () => { try { if (series) chart.removeSeries(series); } catch {} };
+    return () => { made.forEach((s) => { try { chart.removeSeries(s); } catch {} }); };
   }, [visible, isES, chartReady, chart, line, dayOnly]);
 
   if (!visible || !isES) return null;
