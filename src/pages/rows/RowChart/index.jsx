@@ -1141,6 +1141,7 @@ export default function RowChart({
     engine25VolumeTurn: (()=>{try{return window.localStorage?.getItem(VOLUME_TURN_STORAGE_KEY)==="on";}catch{return false;}})(),
     esMasterLine: false,
     esMasterDayLine: false,
+    esMasterNoVolLine: false,
     esMasterStrategyTrades: false,
     fairValueGaps: false,
     engine29CrossMarketPanel: false,
@@ -2873,6 +2874,7 @@ export default function RowChart({
       engine25VolumeTurn: false,
       esMasterLine: false,
       esMasterDayLine: false,
+      esMasterNoVolLine: false,
       esMasterStrategyTrades: false,
       fairValueGaps: false,
       engine29CrossMarketPanel: false,
@@ -2934,6 +2936,7 @@ export default function RowChart({
     engine25CompositeOverlay: state.engine25CompositeOverlay,
     esMasterLine: state.esMasterLine,
     esMasterDayLine: state.esMasterDayLine,
+    esMasterNoVolLine: state.esMasterNoVolLine,
     esMasterStrategyTrades: state.esMasterStrategyTrades,
     fairValueGaps: state.fairValueGaps,
     engine25Timeline: state.engine25Timeline,
@@ -3340,6 +3343,15 @@ export default function RowChart({
             chartReady={chartReady}
             bars={bars}
             dayOnly
+          />
+
+          <EsMasterLineOverlay
+            visible={!!state.esMasterNoVolLine && normalizeSymbol(state.symbol) === "ES"}
+            symbol={state.symbol}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
+            noVolume
           />
 
           <EsMasterStrategyOverlay

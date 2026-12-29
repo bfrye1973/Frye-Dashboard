@@ -244,6 +244,7 @@ export default function IndicatorsToolbar({
   volumeTurnOverlayFlag = false,
   esMasterLine = false,
   esMasterDayLine = false,
+  esMasterNoVolLine = false,
   esMasterStrategyTrades = false,
   fairValueGaps = false,
 
@@ -759,6 +760,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterDayLine: e.target.checked })}
                   />{" "}
                   ES Master line, day only (blank after hours)
+                </label>
+                <label title="Research copy of the ES Master line with the volume part left out (its weight spread over the other parts). Dashed. Turn on with the normal line to compare side by side (owner Dec 29 2026). Display only.">
+                  <input
+                    type="checkbox"
+                    checked={!!esMasterNoVolLine}
+                    onChange={(e) => onChange?.({ esMasterNoVolLine: e.target.checked })}
+                  />{" "}
+                  ES Master line, no volume (dashed)
                 </label>
                 <label title="Research replay of the Strategy 1 ES Master trades (Dec 27 2026 rules, Oct 26 - Dec 24): every trade drawn on the chart with its win or loss in MES dollars. Best on the 10m chart. NOT VERIFIED; never a signal.">
                   <input
