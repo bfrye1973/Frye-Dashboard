@@ -4,7 +4,7 @@
 // that draws it under your chart"). Reads /api/v1/engine25/distribution-history (one row per 10 minutes since
 // recording started) and draws the card number (4h structural selling pressure, 0-100 %) in a band under the candles,
 // with a dashed line at 40. Display only; never a signal, never trades. Off by default.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const ROUTE = "/api/v1/engine25/distribution-history";
 const SCALE_ID = "distribution-v2";
@@ -70,21 +70,33 @@ export default function DistributionPaneOverlay({ visible = false, symbol = "ES"
       const fixed = () => ({ priceRange: { minValue: 0, maxValue: 100 } });
       const s = chart.addLineSeries({ priceScaleId: SCALE_ID, color: "#ef4444", lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: "Distribution", autoscaleInfoProvider: fixed });
       s.setData(line); made.push(s);
-      const onMove = (param) => {
-        const v = param?.seriesData?.get?.(s);
-        if (!param?.time || !v || !Number.isFinite(Number(v.value))) { setHover(null); return; }
-        setHover({ time: Number(param.time), value: Number(v.value) });
-      };
-      chart.subscribeCrosshairMove(onMove);
-      made.unsub = () => { try { chart.unsubscribeCrosshairMove(onMove); } catch {} };
       const ref = chart.addLineSeries({ priceScaleId: SCALE_ID, color: "rgba(148,163,184,0.6)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, title: `${DISTRIBUTION_REF_LEVEL}`, autoscaleInfoProvider: fixed });
       ref.setData(line.map((p) => ({ time: p.time, value: DISTRIBUTION_REF_LEVEL }))); made.push(ref);
       chart.priceScale(SCALE_ID).applyOptions({ visible: false, borderVisible: false, scaleMargins: { top: 0.62, bottom: 0.22 } });
     } catch (err) {
       console.error("[DistributionPaneOverlay] attach failed:", err);
     }
-    return () => { if (made.unsub) made.unsub(); setHover(null); made.forEach((s) => { try { chart.removeSeries(s); } catch {} }); };
+    return () => { made.forEach((s) => { try { chart.removeSeries(s); } catch {} }); };
   }, [visible, isES, chartReady, chart, line]);
+
+  // Hover: subscribe once per chart and read the latest line from a ref, so live data updates (which redraw the
+  // line every few seconds) do not wipe the number under the mouse. Looks the value up by the time under the mouse.
+  const lineRef = useRef(line);
+  lineRef.current = line;
+  useEffect(() => {
+    if (!visible || !isES || !chartReady || !chart) return undefined;
+    const onMove = (param) => {
+      const L = lineRef.current || [];
+      let t = typeof param?.time === "number" ? param.time : null;
+      if (t === null && param?.point) { try { const c = chart.timeScale().coordinateToTime(param.point.x); t = typeof c === "number" ? c : null; } catch {} }
+      if (t === null || !L.length) { setHover(null); return; }
+      let lo = 0, hi = L.length - 1, k = -1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m].time <= t) { k = m; lo = m + 1; } else hi = m - 1; }
+      setHover(k >= 0 ? { time: L[k].time, value: L[k].value } : null);
+    };
+    try { chart.subscribeCrosshairMove(onMove); } catch {}
+    return () => { try { chart.unsubscribeCrosshairMove(onMove); } catch {} setHover(null); };
+  }, [visible, isES, chartReady, chart]);
 
   if (!visible || !isES) return null;
   const since = meta?.first ? new Date(meta.first).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;
