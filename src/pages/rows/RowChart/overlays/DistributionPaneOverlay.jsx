@@ -1,6 +1,6 @@
 // src/pages/rows/RowChart/overlays/DistributionPaneOverlay.jsx
 //
-// Distribution v2 card, recorded (owner Dec 29 2026: "start recording the real data now plus a dashboard indicator
+// Distribution v2 card: Oct 28 - Dec 29 2026 rebuilt by Engine 25 from saved 4h snapshots, then recorded live (owner Dec 29 2026: "start recording the real data now plus a dashboard indicator
 // that draws it under your chart"). Reads /api/v1/engine25/distribution-history (one row per 10 minutes since
 // recording started) and draws the card number (4h structural selling pressure, 0-100 %) in a band under the candles,
 // with a dashed line at 40. Display only; never a signal, never trades. Off by default.
@@ -89,7 +89,7 @@ export default function DistributionPaneOverlay({ visible = false, symbol = "ES"
         {Number.isFinite(latest) ? `${latest.toFixed(0)}%` : "—"}
       </span>{" "}
       <span style={{ opacity: 0.7 }}>
-        {error ? "history unavailable" : rows.length ? `4h selling pressure · dashed = ${DISTRIBUTION_REF_LEVEL} · recorded since ${since} AZ` : "recording started — no readings yet"}
+        {error ? "history unavailable" : rows.length ? `4h selling pressure · dashed = ${DISTRIBUTION_REF_LEVEL} · since ${since} AZ (rebuilt to Dec 29, then live)` : "recording started — no readings yet"}
       </span>
     </div>
   );
