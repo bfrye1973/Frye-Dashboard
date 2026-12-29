@@ -1,5 +1,5 @@
 import { buildEsMasterLine, esMasterBand, esMasterBandsBuffered, ES_MASTER_COLORS } from "./esMasterLine";
-import { isStockHours, dayOnlyLine } from "./esMasterLine";
+import { isStockHours, dayOnlySessions } from "./esMasterLine";
 
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
@@ -52,7 +52,9 @@ test("day-only line: blank outside 9:30-16:00 New York, Mon-Fri (owner Dec 29 20
   expect(isStockHours(t("2026-12-28T14:00:00Z"))).toBe(false);  // Mon 9:00 NY
   expect(isStockHours(t("2026-12-27T15:00:00Z"))).toBe(false);  // Sunday
   expect(isStockHours(t("2026-07-06T13:30:00Z"))).toBe(true);   // summer time: 9:30 NY
-  const out = dayOnlyLine([{ time: t("2026-12-28T15:00:00Z"), value: 1, color: "g" }, { time: t("2026-12-29T03:00:00Z"), value: 2, color: "g" }]);
-  expect(out[0]).toEqual({ time: t("2026-12-28T15:00:00Z"), value: 1, color: "g" });
-  expect(out[1]).toEqual({ time: t("2026-12-29T03:00:00Z") });
+  const pt = (iso, v) => ({ time: t(iso), value: v, color: "g" });
+  const out = dayOnlySessions([pt("2026-12-28T15:00:00Z", 1), pt("2026-12-28T15:30:00Z", 2), pt("2026-12-29T03:00:00Z", 3), pt("2026-12-29T15:00:00Z", 4)]);
+  expect(out.length).toBe(2); // Monday's session, then Tuesday's: nothing drawn overnight
+  expect(out[0].map((p) => p.value)).toEqual([1, 2]);
+  expect(out[1].map((p) => p.value)).toEqual([4]);
 });

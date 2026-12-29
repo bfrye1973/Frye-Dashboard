@@ -99,7 +99,15 @@ export function isStockHours(timeSec) {
   return m >= 570 && m < 960;
 }
 
-/** Day-only copy of the line: points after hours become blank (whitespace), so the line breaks overnight. */
-export function dayOnlyLine(line = []) {
-  return line.map((p) => (isStockHours(p.time) ? { time: p.time, value: p.value, color: p.color } : { time: p.time }));
+/** Day-only copy of the line, split into one piece per stock session, so nothing is drawn after hours.
+ *  (Blank points alone do not break a line in our chart library: it joined the days with long straight lines.) */
+export function dayOnlySessions(line = []) {
+  const out = []; let cur = null;
+  for (const p of line) {
+    if (isStockHours(p.time)) {
+      if (!cur) { cur = []; out.push(cur); }
+      cur.push({ time: p.time, value: p.value, color: p.color });
+    } else cur = null;
+  }
+  return out;
 }
