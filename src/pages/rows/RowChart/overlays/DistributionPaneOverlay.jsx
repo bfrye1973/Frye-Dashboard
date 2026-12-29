@@ -40,6 +40,7 @@ export default function DistributionPaneOverlay({ visible = false, symbol = "ES"
   const [rows, setRows] = useState([]);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
+  const [hover, setHover] = useState(null); // { time, value } under the mouse (owner Dec 29: "i hover over line but doesnt give me number")
 
   useEffect(() => {
     if (!visible || !isES) return undefined;
@@ -69,13 +70,20 @@ export default function DistributionPaneOverlay({ visible = false, symbol = "ES"
       const fixed = () => ({ priceRange: { minValue: 0, maxValue: 100 } });
       const s = chart.addLineSeries({ priceScaleId: SCALE_ID, color: "#ef4444", lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: "Distribution", autoscaleInfoProvider: fixed });
       s.setData(line); made.push(s);
+      const onMove = (param) => {
+        const v = param?.seriesData?.get?.(s);
+        if (!param?.time || !v || !Number.isFinite(Number(v.value))) { setHover(null); return; }
+        setHover({ time: Number(param.time), value: Number(v.value) });
+      };
+      chart.subscribeCrosshairMove(onMove);
+      made.unsub = () => { try { chart.unsubscribeCrosshairMove(onMove); } catch {} };
       const ref = chart.addLineSeries({ priceScaleId: SCALE_ID, color: "rgba(148,163,184,0.6)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, title: `${DISTRIBUTION_REF_LEVEL}`, autoscaleInfoProvider: fixed });
       ref.setData(line.map((p) => ({ time: p.time, value: DISTRIBUTION_REF_LEVEL }))); made.push(ref);
       chart.priceScale(SCALE_ID).applyOptions({ visible: false, borderVisible: false, scaleMargins: { top: 0.62, bottom: 0.22 } });
     } catch (err) {
       console.error("[DistributionPaneOverlay] attach failed:", err);
     }
-    return () => { made.forEach((s) => { try { chart.removeSeries(s); } catch {} }); };
+    return () => { if (made.unsub) made.unsub(); setHover(null); made.forEach((s) => { try { chart.removeSeries(s); } catch {} }); };
   }, [visible, isES, chartReady, chart, line]);
 
   if (!visible || !isES) return null;
@@ -85,6 +93,13 @@ export default function DistributionPaneOverlay({ visible = false, symbol = "ES"
       border: "1px solid rgba(239,68,68,0.45)", background: "rgba(7,10,18,0.82)", color: "#e5e7eb", fontSize: 11 }}
       title="Distribution v2 card (4h structural selling pressure), recorded every 10 minutes. Display only.">
       <strong style={{ letterSpacing: 0.4 }}>DISTRIBUTION</strong>{" "}
+      {hover ? (
+        <span style={{ marginRight: 8 }}>
+          <span style={{ opacity: 0.7 }}>at {new Date(hover.time * 1000).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} AZ:</span>{" "}
+          <span style={{ color: hover.value >= DISTRIBUTION_REF_LEVEL ? "#ef4444" : "#22c55e", fontWeight: 800 }}>{hover.value.toFixed(0)}%</span>
+          <span style={{ opacity: 0.7 }}> · now</span>
+        </span>
+      ) : null}
       <span style={{ color: Number.isFinite(latest) && latest >= DISTRIBUTION_REF_LEVEL ? "#ef4444" : "#22c55e", fontWeight: 800 }}>
         {Number.isFinite(latest) ? `${latest.toFixed(0)}%` : "—"}
       </span>{" "}
