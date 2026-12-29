@@ -245,6 +245,7 @@ export default function IndicatorsToolbar({
   esMasterLine = false,
   esMasterDayLine = false,
   esMasterNoVolLine = false,
+  distributionPane = false,
   esMasterStrategyTrades = false,
   fairValueGaps = false,
 
@@ -768,6 +769,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterNoVolLine: e.target.checked })}
                   />{" "}
                   ES Master line, no volume (dashed)
+                </label>
+                <label title="Distribution card (4h structural selling pressure, %), recorded every 10 minutes since Dec 29 2026, drawn in a band under the candles with a dashed line at 40 (owner Dec 29 2026). Display only.">
+                  <input
+                    type="checkbox"
+                    checked={!!distributionPane}
+                    onChange={(e) => onChange?.({ distributionPane: e.target.checked })}
+                  />{" "}
+                  Distribution (recorded, under the chart)
                 </label>
                 <label title="Research replay of the Strategy 1 ES Master trades (Dec 27 2026 rules, Oct 26 - Dec 24): every trade drawn on the chart with its win or loss in MES dollars. Best on the 10m chart. NOT VERIFIED; never a signal.">
                   <input

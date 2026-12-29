@@ -64,6 +64,7 @@ import Engine23BehaviorCard from "./overlays/Engine23BehaviorCard";
 import Engine26ImbalanceWatchCard from "./overlays/Engine26ImbalanceWatchCard";
 import TraderViewChartPanel from "./overlays/TraderViewChartPanel";
 import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
+import DistributionPaneOverlay from "./overlays/DistributionPaneOverlay";
 import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import EsMasterStrategyOverlay from "./overlays/EsMasterStrategyOverlay";
 import FairValueGapOverlay from "./overlays/FairValueGapOverlay";
@@ -1142,6 +1143,7 @@ export default function RowChart({
     esMasterLine: false,
     esMasterDayLine: false,
     esMasterNoVolLine: false,
+    distributionPane: false,
     esMasterStrategyTrades: false,
     fairValueGaps: false,
     engine29CrossMarketPanel: false,
@@ -2875,6 +2877,7 @@ export default function RowChart({
       esMasterLine: false,
       esMasterDayLine: false,
       esMasterNoVolLine: false,
+      distributionPane: false,
       esMasterStrategyTrades: false,
       fairValueGaps: false,
       engine29CrossMarketPanel: false,
@@ -2937,6 +2940,7 @@ export default function RowChart({
     esMasterLine: state.esMasterLine,
     esMasterDayLine: state.esMasterDayLine,
     esMasterNoVolLine: state.esMasterNoVolLine,
+    distributionPane: state.distributionPane,
     esMasterStrategyTrades: state.esMasterStrategyTrades,
     fairValueGaps: state.fairValueGaps,
     engine25Timeline: state.engine25Timeline,
@@ -3352,6 +3356,14 @@ export default function RowChart({
             chartReady={chartReady}
             bars={bars}
             noVolume
+          />
+
+          <DistributionPaneOverlay
+            visible={!!state.distributionPane && normalizeSymbol(state.symbol) === "ES"}
+            symbol={state.symbol}
+            chart={chartRef.current}
+            chartReady={chartReady}
+            bars={bars}
           />
 
           <EsMasterStrategyOverlay
