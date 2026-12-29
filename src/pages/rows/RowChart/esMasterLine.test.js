@@ -1,4 +1,5 @@
 import { buildEsMasterLine, esMasterBand, esMasterBandsBuffered, ES_MASTER_COLORS } from "./esMasterLine";
+import { isStockHours, dayOnlyLine } from "./esMasterLine";
 
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
@@ -41,4 +42,17 @@ test("buffer (owner Dec 27 2026 18:28): green above 63 holds down to 61; red bel
 
 test("sideways Dec 22 2026: reds of 45.6-48 and greens of 58-62.8 all stay yellow", () => {
   expect(esMasterBandsBuffered([53, 46.9, 47.9, 52, 47.8, 55, 61.5, 58.1, 62.3, 51, 45.6, 49.7])).toEqual(Array(12).fill("YELLOW"));
+});
+
+test("day-only line: blank outside 9:30-16:00 New York, Mon-Fri (owner Dec 29 2026)", () => {
+  const t = (iso) => Date.parse(iso) / 1000;
+  expect(isStockHours(t("2026-12-28T14:30:00Z"))).toBe(true);   // Mon 9:30 NY
+  expect(isStockHours(t("2026-12-28T20:30:00Z"))).toBe(true);   // Mon 15:30 NY
+  expect(isStockHours(t("2026-12-28T21:00:00Z"))).toBe(false);  // Mon 16:00 NY
+  expect(isStockHours(t("2026-12-28T14:00:00Z"))).toBe(false);  // Mon 9:00 NY
+  expect(isStockHours(t("2026-12-27T15:00:00Z"))).toBe(false);  // Sunday
+  expect(isStockHours(t("2026-07-06T13:30:00Z"))).toBe(true);   // summer time: 9:30 NY
+  const out = dayOnlyLine([{ time: t("2026-12-28T15:00:00Z"), value: 1, color: "g" }, { time: t("2026-12-29T03:00:00Z"), value: 2, color: "g" }]);
+  expect(out[0]).toEqual({ time: t("2026-12-28T15:00:00Z"), value: 1, color: "g" });
+  expect(out[1]).toEqual({ time: t("2026-12-29T03:00:00Z") });
 });
