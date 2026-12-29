@@ -87,3 +87,19 @@ export function buildEsMasterLine(bars, rows, period = ES_MASTER_LINE_PERIOD) {
   }
   return out;
 }
+
+const NY_PARTS = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, weekday: "short", hour: "2-digit", minute: "2-digit" });
+/** True when a candle starting at timeSec (UTC seconds) is inside the New York stock session, 9:30–16:00 Mon–Fri (owner Dec 29 2026). */
+export function isStockHours(timeSec) {
+  const n = Number(timeSec);
+  if (!Number.isFinite(n)) return false;
+  const p = Object.fromEntries(NY_PARTS.formatToParts(new Date((n > 1e11 ? n / 1000 : n) * 1000)).map((x) => [x.type, x.value]));
+  if (p.weekday === "Sat" || p.weekday === "Sun") return false;
+  const m = (Number(p.hour) % 24) * 60 + Number(p.minute);
+  return m >= 570 && m < 960;
+}
+
+/** Day-only copy of the line: points after hours become blank (whitespace), so the line breaks overnight. */
+export function dayOnlyLine(line = []) {
+  return line.map((p) => (isStockHours(p.time) ? { time: p.time, value: p.value, color: p.color } : { time: p.time }));
+}

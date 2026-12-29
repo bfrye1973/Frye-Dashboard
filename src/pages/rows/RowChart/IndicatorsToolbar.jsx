@@ -243,6 +243,7 @@ export default function IndicatorsToolbar({
   engine25VolumeTurn = false,
   volumeTurnOverlayFlag = false,
   esMasterLine = false,
+  esMasterDayLine = false,
   esMasterStrategyTrades = false,
   fairValueGaps = false,
 
@@ -750,6 +751,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterLine: e.target.checked })}
                   />{" "}
                   ES Master line (red / yellow / green)
+                </label>
+                <label title="Separate copy of the ES Master line drawn only in stock hours (9:30-16:00 New York, 7:30 AM-2:00 PM AZ in winter); blank after hours so you can see price on its own overnight (owner Dec 29 2026). Display only.">
+                  <input
+                    type="checkbox"
+                    checked={!!esMasterDayLine}
+                    onChange={(e) => onChange?.({ esMasterDayLine: e.target.checked })}
+                  />{" "}
+                  ES Master line, day only (blank after hours)
                 </label>
                 <label title="Research replay of the Strategy 1 ES Master trades (Dec 27 2026 rules, Oct 26 - Dec 24): every trade drawn on the chart with its win or loss in MES dollars. Best on the 10m chart. NOT VERIFIED; never a signal.">
                   <input
