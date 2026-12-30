@@ -18,6 +18,7 @@
 import React from "react";
 import { useDashboardSnapshot } from "../../../hooks/useDashboardSnapshot";
 import Engine22MarketStructureCard from "../RowChart/overlays/Engine22MarketStructureCard";
+import Engine22BotChat from "../RowChart/overlays/Engine22BotChat";
 import { applyEngine22RollDisplay } from "../RowChart/engine22RollDisplay";
 import Engine27TraderIntelligenceV2 from "./Engine27TraderIntelligenceV2";
 
@@ -273,6 +274,7 @@ function wavePrice(value) {
 
 function WaveDegreeRow({ snapshot }) {
   return (
+    <>
     <Engine22MarketStructureCard
       engine22V3Projection={snapshot?.strategies?.["intraday_scalp@10m"]?.engine22WaveStrategy?.engine22V3Projection || null}
       engine22Display={getEngine22Display(snapshot)}
@@ -284,6 +286,8 @@ function WaveDegreeRow({ snapshot }) {
       microPositionContext={getMicroPositionContext(snapshot)}
       microW3TouchW4Shadow={snapshot?.strategies?.["intraday_scalp@10m"]?.engine22WaveStrategy?.microW3TouchW4Shadow || null}
     />
+    <Engine22BotChat />
+    </>
   );
 }
 
