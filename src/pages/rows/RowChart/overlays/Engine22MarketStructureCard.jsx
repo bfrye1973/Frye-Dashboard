@@ -1352,7 +1352,22 @@ export default function Engine22MarketStructureCard({
     ],levels:roadmap.primary?.levels||[],
     rules:["W5 levels are mathematical projections, not guaranteed ends. Tick rounding 0.25; do not backfill green touch states."]
   } : null;
-  const intermediateW1OwnerState=roadmap ? {
+  // Brian 12/30: Intermediate wave 3 up from his own numbers. Everything shown comes from the backend.
+  const iw3=roadmap?.intermediate?.activeWave==="W3"&&roadmap.intermediate.w1?.low&&roadmap.intermediate.w2Low?roadmap.intermediate:null;
+  const intermediateW1OwnerState=iw3 ? {
+    degree:"intermediate",label:"Intermediate",active:true,direction:"UP",badge:"W3 UP",hideLegacyFib:true,hideV3Shadow:true,
+    subtitle:"Brian's count — research only",
+    headline:"INTERMEDIATE WAVE 3 UP (Brian's count)",
+    fibTitle:"INTERMEDIATE W3 UP — WAVE 1, "+wavePrice(iw3.w1.length)+" POINTS, FROM THE WAVE 2 LOW",
+    rows:[
+      {label:"Parent",value:"PRIMARY W5 UP"},
+      {label:"Waves",value:"W1 "+wavePrice(iw3.w1.low.price)+" → "+wavePrice(iw3.w1.high.price)+" • W2 "+wavePrice(iw3.w2Low.price)},
+      {label:"Wrong if",value:String(iw3.wrongIf?.label||"").toUpperCase()},
+      ...(iw3.countNote?[{label:"Note",value:String(iw3.countNote).toUpperCase()}]:[]),
+      {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+    ],levels:iw3.levels||[],
+    rules:["Boxes are places to look, not a promise that wave 3 ends there."]
+  } : roadmap ? {
     degree:"intermediate",label:"Intermediate",active:true,direction:"UP",badge:"W1 UP?",
     subtitle:"First upward wave inside proposed Primary W5 — research only",
     headline:"INTERMEDIATE W1 UP DEVELOPING — ENDING HIGH NOT ESTABLISHED",
