@@ -1,0 +1,299 @@
+{
+ "what": "Engine 3 v8 GOs since the 12/22 trade that Engine 6 stood down because Engine 4 had not confirmed (owner Dec 30 2026). Record only; never a signal.",
+ "source": "/api/v1/engine3/v8/day + /api/v1/replay/es/snapshot (engine6V2, engine4V8) at the GO and +10/+20 min",
+ "builtAt": "2026-12-30",
+ "window": {
+  "from": "2026-12-22",
+  "to": "2026-12-30 11:10 AZ"
+ },
+ "notCounted": [
+  {
+   "az": "12-22 00:05",
+   "side": "SHORT",
+   "why": "OPEN_TRADE (the 12/21 short was still open)"
+  },
+  {
+   "az": "12-22 06:15",
+   "side": "SHORT",
+   "why": "OPEN_TRADE (Engine 4 had confirmed SELLERS)"
+  }
+ ],
+ "gos": [
+  {
+   "t": 1797956700,
+   "az": "12-22 09:25",
+   "side": "SHORT",
+   "price": 7362.75,
+   "zoneLow": 7335.25,
+   "zoneHigh": 7373.25,
+   "livePrice": 7358,
+   "entryLow": 7345.25,
+   "entryHigh": 7373.25,
+   "engine4": [
+    "FADED"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798004100,
+   "az": "12-22 22:35",
+   "side": "SHORT",
+   "price": 7367.5,
+   "zoneLow": 7335.25,
+   "zoneHigh": 7373.25,
+   "livePrice": 7366.5,
+   "entryLow": 7345.25,
+   "entryHigh": 7373.25,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798016100,
+   "az": "12-23 01:55",
+   "side": "LONG",
+   "price": 7391.0,
+   "zoneLow": 7390,
+   "zoneHigh": 7428,
+   "livePrice": 7393.5,
+   "entryLow": 7390,
+   "entryHigh": 7418,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798023300,
+   "az": "12-23 03:55",
+   "side": "LONG",
+   "price": 7394.5,
+   "zoneLow": 7390,
+   "zoneHigh": 7428,
+   "livePrice": 7395.25,
+   "entryLow": 7390,
+   "entryHigh": 7418,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798123500,
+   "az": "12-24 07:45",
+   "side": "LONG",
+   "price": 7476.75,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7474.25,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798429500,
+   "az": "12-27 20:45",
+   "side": "LONG",
+   "price": 7472.75,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7476,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_TOO_OLD"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798482900,
+   "az": "12-28 11:35",
+   "side": "LONG",
+   "price": 7473.0,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7477,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "BUYERS_DEVELOPING",
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798489500,
+   "az": "12-28 13:25",
+   "side": "LONG",
+   "price": 7483.25,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7484.25,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798514700,
+   "az": "12-28 20:25",
+   "side": "LONG",
+   "price": 7483.25,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7482.75,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798524900,
+   "az": "12-28 23:15",
+   "side": "LONG",
+   "price": 7483.0,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7484,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798532700,
+   "az": "12-29 01:25",
+   "side": "LONG",
+   "price": 7484.75,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7484.75,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798541700,
+   "az": "12-29 03:55",
+   "side": "LONG",
+   "price": 7474.25,
+   "zoneLow": 7470,
+   "zoneHigh": 7510,
+   "livePrice": 7475.25,
+   "entryLow": 7470,
+   "entryHigh": 7500,
+   "engine4": [
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_NONE_FOR_SIDE"
+   ],
+   "inEntryArea": true
+  },
+  {
+   "t": 1798652700,
+   "az": "12-30 10:45",
+   "side": "SHORT",
+   "price": 7402.5,
+   "zoneLow": 7390,
+   "zoneHigh": 7428,
+   "livePrice": 7391.25,
+   "entryLow": 7400,
+   "entryHigh": 7428,
+   "engine4": [
+    "BUYERS_DEVELOPING",
+    "FADED",
+    "WATCHING"
+   ],
+   "engine6": "STAND_DOWN",
+   "why": "Engine 4 had not confirmed volume",
+   "codes": [
+    "ENGINE4_UNCOMPLETED_OR_FUTURE_EVIDENCE",
+    "ENGINE4_COMPLETED_BAR_EVIDENCE_INVALID,ENGINE4_MEMORY_TOO_OLD"
+   ],
+   "inEntryArea": false
+  }
+ ]
+}

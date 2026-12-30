@@ -247,6 +247,7 @@ export default function IndicatorsToolbar({
   esMasterNoVolLine = false,
   distributionPane = false,
   esMasterStrategyTrades = false,
+  missedGos = false,
   fairValueGaps = false,
 
   engine29CrossMarketPanel = false,
@@ -785,6 +786,14 @@ export default function IndicatorsToolbar({
                     onChange={(e) => onChange?.({ esMasterStrategyTrades: e.target.checked })}
                   />{" "}
                   ES Master trades (replay, win/loss)
+                </label>
+                <label title="Missed Engine 3 GOs (owner Dec 30 2026): every Engine 3 GO since the 12/22 trade that Engine 6 stood down because Engine 4 had not confirmed volume. Record only; never a signal.">
+                  <input
+                    type="checkbox"
+                    checked={!!missedGos}
+                    onChange={(e) => onChange?.({ missedGos: e.target.checked })}
+                  />{" "}
+                  Missed GOs (Engine 4 didn't confirm)
                 </label>
                 <label title="Fair value gaps (owner Dec 27 2026): 3-candle gaps where candle 1 and candle 3 do not overlap and the middle candle's body is at least 1x ATR(14). Blue = up, orange = down; open gaps run right and shrink as price trades in; filled gaps are faint. Display only.">
                   <input

@@ -67,6 +67,7 @@ import Engine25CompositeOverlay from "./overlays/Engine25CompositeOverlay";
 import DistributionPaneOverlay from "./overlays/DistributionPaneOverlay";
 import EsMasterLineOverlay from "./overlays/EsMasterLineOverlay";
 import EsMasterStrategyOverlay from "./overlays/EsMasterStrategyOverlay";
+import MissedGoOverlay from "./overlays/MissedGoOverlay";
 import FairValueGapOverlay from "./overlays/FairValueGapOverlay";
 import Engine29ChartIndicatorOverlay from "./overlays/Engine29ChartIndicatorOverlay";
 import { isEngine29ChartPreviewEnabled, ENGINE29_CHART_TIMEFRAMES } from "./engine29ChartIndicator";
@@ -1145,6 +1146,7 @@ export default function RowChart({
     esMasterNoVolLine: false,
     distributionPane: false,
     esMasterStrategyTrades: false,
+    missedGos: false,
     fairValueGaps: false,
     engine29CrossMarketPanel: false,
     // Engine 29 chart indicator (owner Dec 22 2026: live, in the Indicators menu).
@@ -2879,6 +2881,7 @@ export default function RowChart({
       esMasterNoVolLine: false,
       distributionPane: false,
       esMasterStrategyTrades: false,
+      missedGos: false,
       fairValueGaps: false,
       engine29CrossMarketPanel: false,
       engine29ChartIndicator: false,
@@ -2942,6 +2945,7 @@ export default function RowChart({
     esMasterNoVolLine: state.esMasterNoVolLine,
     distributionPane: state.distributionPane,
     esMasterStrategyTrades: state.esMasterStrategyTrades,
+    missedGos: state.missedGos,
     fairValueGaps: state.fairValueGaps,
     engine25Timeline: state.engine25Timeline,
     engine25VolumeTurn: state.engine25VolumeTurn,
@@ -3373,6 +3377,14 @@ export default function RowChart({
             chartReady={chartReady}
             bars={bars}
             timeframe={state.timeframe}
+          />
+
+          <MissedGoOverlay
+            visible={!!state.missedGos && normalizeSymbol(state.symbol) === "ES"}
+            chart={chartRef.current}
+            priceSeries={seriesRef.current}
+            chartReady={chartReady}
+            bars={bars}
           />
 
           <FairValueGapOverlay
