@@ -1,7 +1,7 @@
 // src/pages/rows/RowChart/overlays/EsMasterLineOverlay.jsx
 //
 // ES Master line (owner Dec 12 2026): a 20 EMA over the candles, colored by ES Master at each candle —
-// red below 45, yellow 45 to 63, green above 63, with a 2-point buffer (owner Dec 27 2026 18:28). Display only; off by default.
+// red below 48, yellow 48 to 61, green above 61, with a 2-point buffer (owner Dec 30 2026 11:04). Display only; off by default.
 // noVolume (owner Dec 29 2026): a separate copy read from ?variant=novolume (same meter, volume part left out).
 // dayOnly (owner Dec 29 2026): a separate copy drawn only in stock hours (9:30–16:00 New York); blank after hours.
 
@@ -79,7 +79,7 @@ export default function EsMasterLineOverlay({ visible = false, symbol = "ES", ch
         border: "1px solid rgba(148,163,184,0.35)", borderRadius: 8, background: "rgba(7,10,18,0.82)",
         color: "#e5e7eb", fontSize: 11, pointerEvents: "none", display: "flex", gap: 8, alignItems: "center",
       }}
-      title="ES Master line: 20 EMA colored by ES Master (red below 45, yellow 45–63, green above 63; 2-pt buffer: green holds down to 61, red holds up to 47). Display only."
+      title="ES Master line: 20 EMA colored by ES Master (red below 48, yellow 48–61, green above 61; 2-pt buffer: green holds down to 59, red holds up to 50). Display only."
     >
       <strong style={{ letterSpacing: 0.4 }}>{noVolume ? "ES MASTER · NO VOLUME" : dayOnly ? "ES MASTER · DAY ONLY" : "ES MASTER"}</strong>
       <span style={{ fontSize: 16, fontWeight: 900, color: band ? ES_MASTER_COLORS[band] : "#e5e7eb" }}>

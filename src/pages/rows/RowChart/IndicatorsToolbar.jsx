@@ -746,7 +746,7 @@ export default function IndicatorsToolbar({
               </div>
 
               <div style={{ display: "grid", gap: 6 }}>
-                <label title="20 EMA over the candles, colored by ES Master: red under 50, yellow 50–62, green 62+. Since Nov 23 2026. Display only.">
+                <label title="20 EMA over the candles, colored by ES Master: red below 48, yellow 48–61, green above 61. Since Jun 23 2026. Display only.">
                   <input
                     type="checkbox"
                     checked={!!esMasterLine}
