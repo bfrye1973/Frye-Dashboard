@@ -1565,6 +1565,25 @@ export default function Engine22MarketStructureCard({
         levels:[],rules:["Stage not recognised by this card: no levels shown."]
       };
     }
+    // Brian 12/30: a count that comes from the saved counts (any wave, up or down): its own direction, boxes and lines, as the backend sent them.
+    if(w.botCard===true){
+      const shown=(Array.isArray(w.levels)?w.levels:[]).filter(l=>typeof l?.price==="number"&&Number.isFinite(l.price)&&l.price>0&&l.notAllowed!==true);
+      const line=l=>l&&Number.isFinite(l.price)?"10M CLOSE "+(String(l.type).includes("ABOVE")?"ABOVE ":"BELOW ")+wavePrice(l.price):null;
+      const wrong=[line(w.invalidation),line(w.hardLimit)].filter(Boolean).join(" OR ");
+      return {
+        degree,label,active:true,direction:w.direction==="UP"?"UP":w.direction==="DOWN"?"DOWN":"NEUTRAL",
+        badge:[String(w.activeWave||"NO COUNT"),w.direction].filter(Boolean).join(" "),hideLegacyFib:true,hideV3Shadow:true,
+        subtitle:(w.madeBy==="owner"?"Brian's count":"Bot count, not proven")+" — research only",headline:w.headline,
+        fibTitle:String(w.levelsLabel||(degree.toUpperCase()+" LEVELS")).toUpperCase(),
+        rows:[
+          {label:"Parent",value:String(w.parentLabel||"").toUpperCase()},
+          ...(done.length?[{label:"Waves",value:done.join(" · ")}]:[]),
+          ...(wrong?[{label:"Wrong if",value:wrong}]:[]),
+          ...(w.next?.label?[{label:"Next",value:String(w.next.label).toUpperCase()}]:[]),
+          {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
+        ],levels:shown,rules:["Boxes are places to look, not a promise that the wave ends there."]
+      };
+    }
     if(w.stage==="W4_DOWN_END_CANDIDATE"){
       const fin=x=>typeof x==="number"&&Number.isFinite(x)&&x>0;
       const mk=n=>engine22WaveMark(waves,n);
