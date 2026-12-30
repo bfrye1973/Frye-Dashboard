@@ -8,7 +8,7 @@ const API_BASE = String(
   "https://frye-market-backend-1.onrender.com"
 ).replace(/\/+$/, "");
 export const CHAT_URL = `${API_BASE}/api/v1/engine22/wave-reader-v2/chat`;
-const MOST = 1500, NAMES = {BRIAN: "You", MANAGER: "Engine 22 Manager", BOT: "Wave bot"};
+const MOST = 1500, NAMES = {BRIAN: "Brian", MANAGER: "Engine 22 Manager", BOT: "Wave bot"};
 const COLORS = {BRIAN: "#1d4ed8", MANAGER: "#4c1d95", BOT: "#111827"};
 const azTime = ms => new Date(ms).toLocaleString("en-US", {timeZone: "America/Phoenix", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"});
 
@@ -36,7 +36,7 @@ export default function Engine22BotChat({fetchImpl}) {
     setSending(true); setNote("");
     try {
       const r = await get(CHAT_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({from: "BRIAN", text: words})}), d = await r.json();
-      if (d && d.ok) { setText(""); setChat(c => ({...c, thinking: true})); await load(); }
+      if (d && d.ok) { setText(t => (t.trim() === words ? "" : t)); setChat(c => ({...c, thinking: true})); await load(); }
       else setNote(`Not sent: ${(d && d.why) || "please try again"}.`);
     } catch { setNote("Not sent: the server cannot be reached. Your message is still here."); }
     if (alive.current) setSending(false);
