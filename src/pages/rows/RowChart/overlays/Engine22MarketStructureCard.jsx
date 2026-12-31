@@ -1640,7 +1640,7 @@ export default function Engine22MarketStructureCard({
         ...(w.endNote?[{label:"Ends",value:String(w.endNote).toUpperCase()}]:[]),
         ...(w.note?[{label:"Next",value:String(w.note).toUpperCase()}]:[]),
         ...(w.stopLineOff?.removedLabel?[{label:"Stop line",value:String(w.stopLineOff.removedLabel).toUpperCase()}]:[]),
-        {label:"Targets",value:nextRowLevels(w).length?String(w.next?.rows?.[0]?.mark||"NEXT")+" — NOT STARTED (OWNER CONFIRMS; DISPLAY ONLY)":"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
+        {label:"Targets",value:nextRowLevels(w).length?w.next?.rows?.[0]?.status==="IN_PROGRESS"?"SEE THE BOXES BELOW (DISPLAY ONLY)":String(w.next?.rows?.[0]?.mark||"NEXT")+" — NOT STARTED (OWNER CONFIRMS; DISPLAY ONLY)":"NONE PUBLISHED (OWNER GAVE NO LEVELS FOR THIS DEGREE)"},
         {label:"Authority",value:"NO TRADING SIGNAL / NO ENGINE6 PERMISSION"}
       ],levels:nextRowLevels(w),
       ...(nextRowLevels(w).length?{fibTitle:String(w.next?.rows?.[0]?.label||w.next?.label||"NEXT").toUpperCase()}:{}),
