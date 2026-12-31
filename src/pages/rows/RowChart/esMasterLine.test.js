@@ -4,11 +4,11 @@ import { isStockHours, dayOnlySessions } from "./esMasterLine";
 const T0 = 1795392000; // Nov 23 2026 00:00 UTC
 const bars = Array.from({ length: 60 }, (_, i) => ({ time: T0 + i * 600, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
 
-test("bands (owner Dec 27 2026 18:28): red below 45, yellow 45 to 63, green above 63", () => {
-  expect(esMasterBand(44.9)).toBe("RED");
-  expect(esMasterBand(45)).toBe("YELLOW");
-  expect(esMasterBand(63)).toBe("YELLOW");
-  expect(esMasterBand(63.1)).toBe("GREEN");
+test("bands (owner Dec 30 2026 11:04): red below 48, yellow 48 to 61, green above 61", () => {
+  expect(esMasterBand(47.9)).toBe("RED");
+  expect(esMasterBand(48)).toBe("YELLOW");
+  expect(esMasterBand(61)).toBe("YELLOW");
+  expect(esMasterBand(61.1)).toBe("GREEN");
 });
 
 test("each candle is colored by the last reading at or before its close", () => {
@@ -33,15 +33,15 @@ test("works with millisecond times and returns nothing without readings", () => 
   expect(buildEsMasterLine(bars, [])).toEqual([]);
 });
 
-test("buffer (owner Dec 27 2026 18:28): green above 63 holds down to 61; red below 45 holds up to 47", () => {
-  expect(esMasterBandsBuffered([55, 63.5, 62.8, 63.4, 62.9, 61, 60.9])).toEqual(["YELLOW", "GREEN", "GREEN", "GREEN", "GREEN", "GREEN", "YELLOW"]);
-  expect(esMasterBandsBuffered([50, 44.5, 45.6, 44.2, 46.1, 46.9, 47])).toEqual(["YELLOW", "RED", "RED", "RED", "RED", "RED", "YELLOW"]);
+test("buffer (owner Dec 30 2026 11:04): green above 61 holds down to 59; red below 48 holds up to 50", () => {
+  expect(esMasterBandsBuffered([55, 61.5, 60.8, 61.4, 60.9, 59, 58.9])).toEqual(["YELLOW", "GREEN", "GREEN", "GREEN", "GREEN", "GREEN", "YELLOW"]);
+  expect(esMasterBandsBuffered([53, 47.5, 48.6, 47.2, 49.1, 49.9, 50])).toEqual(["YELLOW", "RED", "RED", "RED", "RED", "RED", "YELLOW"]);
   expect(esMasterBandsBuffered([64, 44])).toEqual(["GREEN", "RED"]); // a big drop goes straight to red
   expect(esMasterBandsBuffered([44, 64])).toEqual(["RED", "GREEN"]);
 });
 
-test("sideways Dec 22 2026: reds of 45.6-48 and greens of 58-62.8 all stay yellow", () => {
-  expect(esMasterBandsBuffered([53, 46.9, 47.9, 52, 47.8, 55, 61.5, 58.1, 62.3, 51, 45.6, 49.7])).toEqual(Array(12).fill("YELLOW"));
+test("sideways Dec 22 2026: with 48/61 these readings change colour (all yellow under 45/63)", () => {
+  expect(esMasterBandsBuffered([53, 46.9, 47.9, 52, 47.8, 55, 61.5, 58.1, 62.3, 51, 45.6, 49.7])).toEqual(["YELLOW", "RED", "RED", "YELLOW", "RED", "YELLOW", "GREEN", "YELLOW", "GREEN", "YELLOW", "RED", "RED"]);
 });
 
 test("day-only line: blank outside 9:30-16:00 New York, Mon-Fri (owner Dec 29 2026)", () => {
