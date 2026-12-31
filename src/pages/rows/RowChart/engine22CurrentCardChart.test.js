@@ -49,7 +49,7 @@ test("Submicro / Micro nodes come only from the current card; November nodes are
   expect(mic.map(n => [n.label, n.ownerPrice])).toEqual([["A start", 7434.5]]);
   expect([...sub, ...mic].some(n => [7390.25, 7614.75].includes(n.ownerPrice) || [7390.25, 7614.75].includes(n.price))).toBe(false);
   expect(sub.every(n => n.currentCard === true && n.reader?.status === "ON_CANDLE")).toBe(true);
-  expect(p.degrees.minor).toBe(OLD.degrees.minor); // other degrees unchanged (not switched yet)
+  expect(p.degrees.minor.nodes).toEqual([]); // no current card for a degree: nothing drawn
 });
 
 test("no current card (or no packet) -> that degree draws nothing; never falls back to the old nodes", () => {
@@ -94,7 +94,7 @@ test("labels carry the owner's price in the degree notation", () => {
 });
 
 test("panel line: all on candle -> 'Submicro 7/7 on candle ✓'; an off node is named with its gap", () => {
-  expect(currentCardReaderLines(chart())).toEqual({ micro: "Micro 1/1 on candle ✓", submicro: "Submicro 7/7 on candle ✓" });
+  expect(currentCardReaderLines(chart())).toMatchObject({ micro: "Micro 1/1 on candle ✓", submicro: "Submicro 7/7 on candle ✓" });
   const off = SUB.map(n => n.label === "5 end" ? { ...n, reader: { status: "OFF_CANDLE", gapPts: 2.5, reason: "TIME",
     text: "off by +2.50 (time: that wick is on the 07:40 AZ bar (+10 min))" } } : n);
   const lines = currentCardReaderLines(chart({ submicro: { ...card("S", off, SUB_LEVELS), degree: "submicro" } }));
@@ -113,4 +113,18 @@ test("backend NO_BAR nodes are re-checked on the chart's loaded 10m candles (sam
   expect(currentCardReaderLines(c, { bars10m: bars, nowSec: now }).submicro)
     .toBe("Submicro 6/7 on candle — 3 end 7360.00 off by -1.50 (inside the candle, not at the high; chart 10m bars)");
   expect(chartReadNode(SUB[1], bars, t("2026-12-18 07:55")).status).toBe("NO_BAR"); // bar still open: no lookahead
+});
+
+test("every degree the backend sends a card for is drawn: Minor and Minute nodes and fibs too (owner 12/31)", () => {
+  const n = (label, price, az, kind, extra) => ({ ...node(label, price, az, kind, "NO_BAR", extra), nodeId: "n-" + label + price });
+  const p = chart({
+    minute: { ...card("MINUTE_W4_DOWN_RUNNING", [n("1 start", 6948.75, "2026-12-16 09:10", "BOTTOM"), n("1 end", 7276.75, "2026-12-17 14:00", "TOP"),
+      n("2 end", 7218.5, "2026-12-17 19:40", "BOTTOM"), n("3 end", 7499.75, "2026-12-24 10:20", "TOP"), n("4 low so far", 7346.25, "2026-12-31 06:00", "BOTTOM", { running: true })],
+      [{ key: "r618", ratio: 0.618, label: "0.618", price: 7326, status: "WATCH" }]), degree: "minute" },
+    minor: { ...card("MINOR_1_UP", [n("1 start", 6948.75, "2026-12-16 09:10", "BOTTOM")], [{ key: "minor1.r618", ratio: 0.618, label: "0.618", price: 7549, status: "WATCH" }]), degree: "minor" } });
+  const w = currentCardWorkingNodes(OLD, p), f = withCurrentCardFibs(null, p);
+  expect(currentEngine22DegreeAnchors(w, "minute").map(x => x.ownerPrice)).toEqual([6948.75, 7276.75, 7218.5, 7499.75, 7346.25]);
+  expect(currentEngine22DegreeAnchors(w, "minor").map(x => x.ownerPrice)).toEqual([6948.75]);
+  expect(f.degrees.minute.levels.map(l => l.price)).toEqual([7326]); expect(f.degrees.minor.levels.map(l => l.price)).toEqual([7549]);
+  for (const d of Object.keys(p.degrees)) { expect(currentEngine22DegreeAnchors(w, d).length).toBeGreaterThan(0); expect(f.degrees[d].available).toBe(true); }
 });

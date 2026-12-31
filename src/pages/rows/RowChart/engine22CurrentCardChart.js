@@ -6,8 +6,9 @@ import { nodeDisplayPrice } from "./esRollCalendar";
 import { shortWaveLabel } from "./waveNodePresentation";
 
 export const CURRENT_CARD_CHART_SCHEMA = "engine22.currentCardChart.v1";
-// Degrees switched to the current card on the chart (owner 12/22). Others stay on their earlier source for now.
-export const CURRENT_CARD_DEGREES = Object.freeze(["micro", "submicro"]);
+// Every degree the backend sends a current card for (owner 12/22; Minute, Minor and Subminute since owner 12/31: "so i can see the
+// nodes on chart make sure u always do this"). A card with a count always shows its own nodes and fibs, never an older source.
+export const CURRENT_CARD_DEGREES = Object.freeze(["minor", "minute", "subminute", "micro", "submicro"]);
 const ON_CANDLE_TOLERANCE = 0.25, ROLL_GAP = 63.75, BAR_SEC = 600, TIME_SEARCH_BARS = 6;
 const esTick = v => typeof v === "number" && Number.isFinite(v) && v > 0 && Math.abs(v * 4 - Math.round(v * 4)) < 1e-8;
 const q = v => Math.round(v * 4) / 4;
